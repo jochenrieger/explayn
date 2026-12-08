@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kreislauf – π, Bogenmaß, Sinus und Kosinus zum Anfassen</title>
+<meta name="description" content="Mathe zum Anfassen: π, Bogenmaß, Einheitskreis, Sinuskurve, Sinus- und Kosinussatz in sechs interaktiven Levels mit 3D-Spirale und Winkel-Challenge.">
+<meta name="theme-color" content="#1A1442">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kreislauf">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kreislauf – π, Bogenmaß, Sinus und Kosinus zum Anfassen">
+<meta property="og:description" content="Sechs interaktive Levels: Rad abrollen, Radius aufwickeln, Einheitskreis drehen, 3D-Spirale, Sinus- und Kosinussatz, Winkel-Sniper.">
+<meta property="og:image" content="https://jochenrieger.github.io/kreislauf/og.png">
+<meta property="og:url" content="https://jochenrieger.github.io/kreislauf/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1442; --ink-2:#221B55; --ink-3:#2E2470; --deep:#130E33;
+  --line:rgba(238,235,255,.13); --grid:rgba(238,235,255,.045);
+  --text:#EEEBFF; --muted:#ABA4DC;
+  --cos:#36E2FF; --sin:#FF4FA3; --rad:#FFD23F; --ok:#7CF29A;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:72px}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0; color:var(--text); font:17px/1.6 var(--body);
+  background-color:var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+h1,h2,h3{font-family:var(--display); margin:0; font-weight:800; letter-spacing:-.025em}
+p{margin:0 0 1em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cos); outline-offset:3px; border-radius:6px}
+.c-cos{color:var(--cos)} .c-sin{color:var(--sin)} .c-rad{color:var(--rad)} .c-ok{color:var(--ok)}
+
+/* Top bar */
+.top{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:20px; padding:10px 24px;
+  background:rgba(26,20,66,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:800; font-size:1.2rem; text-decoration:none}
+.levels{display:flex; gap:6px; margin-left:auto}
+.levels a{width:30px; height:30px; display:grid; place-items:center; border-radius:50%; border:1.5px solid var(--line);
+  font-family:var(--display); font-weight:700; font-size:.85rem; text-decoration:none; color:var(--muted)}
+.levels a.done{background:var(--ok); border-color:var(--ok); color:var(--deep)}
+.xp{display:flex; align-items:center; gap:10px; min-width:0}
+.xp-text{line-height:1.15}
+.xp-text strong{display:block; font-family:var(--display); font-size:.95rem}
+.xp-text span{font-size:.8rem; color:var(--muted)}
+.xp svg{flex:none}
+@media (max-width:640px){ .levels{display:none} .xp{margin-left:auto} .top{padding:8px 16px} }
+
+/* Hero */
+.hero{max-width:1180px; margin:0 auto; padding:72px 24px 40px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:center}
+.hero h1{font-size:clamp(3rem,7.4vw,6.4rem); line-height:.94; letter-spacing:-.03em}
+.hero h1 .turn{display:inline-block; color:var(--rad)}
+.hero p{font-size:1.15rem; max-width:34em; color:var(--muted); margin-top:1.4em}
+.hero canvas{width:100%; height:380px; display:block}
+.hero .cap{font-size:.92rem; color:var(--muted); margin-top:6px}
+@media (max-width:900px){ .hero{grid-template-columns:1fr; padding-top:40px} .hero canvas{height:300px} }
+
+/* Buttons */
+.btn{font:700 1rem var(--display); color:var(--text); background:var(--ink-3); border:1.5px solid var(--line);
+  border-radius:999px; padding:10px 20px; cursor:pointer; text-decoration:none; display:inline-block; transition:transform .12s, background .2s}
+.btn:hover{background:#3A2E88}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--rad); color:var(--deep); border-color:transparent}
+.btn.primary:hover{background:#FFE07A}
+.btn:disabled{opacity:.4; cursor:default; transform:none}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+
+/* Levels */
+.level{max-width:1180px; margin:0 auto; padding:88px 24px 24px}
+.level-head{display:flex; align-items:baseline; gap:18px; margin-bottom:28px; flex-wrap:wrap}
+.level-no{font:800 1rem var(--display); color:var(--deep); background:var(--muted); border-radius:999px; padding:3px 12px; white-space:nowrap}
+.level.complete .level-no{background:var(--ok)}
+.level h2{font-size:clamp(2rem,4.4vw,3.4rem); line-height:1.02; max-width:16em}
+.level-body{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:48px; align-items:start}
+.level-body + .level-body{margin-top:56px}
+@media (max-width:900px){ .level-body{grid-template-columns:1fr; gap:28px} .level{padding-top:64px} }
+.explain{max-width:36em}
+.explain h3{font-size:1.5rem; margin-bottom:.5em}
+
+.stage{background:var(--ink-2); border:1px solid var(--line); border-radius:24px; padding:14px}
+.stage canvas{display:block; width:100%; background:var(--deep); border-radius:14px; touch-action:none; cursor:crosshair}
+.stage .row{margin-top:12px}
+.hint{font-size:.9rem; color:var(--muted); margin:10px 4px 0}
+
+.merke{margin:1.4em 0; padding:14px 18px; border-radius:14px; background:rgba(255,210,63,.08); border:1px solid rgba(255,210,63,.3)}
+.merke b{font-family:var(--display); color:var(--rad); display:block; margin-bottom:2px}
+.formula{font-family:var(--display); font-weight:600; font-size:1.1rem}
+
+.quests{list-style:none; padding:0; margin:1.2em 0 0; display:grid; gap:8px}
+.quests li{display:flex; gap:12px; align-items:center; padding:9px 14px; border-radius:12px; background:rgba(238,235,255,.04); border:1px solid var(--line)}
+.quests .check{width:22px; height:22px; flex:none; border-radius:50%; border:2px solid var(--muted); display:grid; place-items:center; font-size:.8rem; color:var(--deep); transition:background .3s, border-color .3s}
+.quests li.done .check{background:var(--ok); border-color:var(--ok)}
+.quests li.done .check::after{content:"✓"; font-weight:700}
+.quests li.done{color:var(--muted)}
+.quests .pts{margin-left:auto; font:700 .85rem var(--display); color:var(--muted); white-space:nowrap}
+
+.readout{display:flex; flex-wrap:wrap; gap:8px 26px; margin:14px 4px 0}
+.readout div{min-width:0}
+.readout small{display:block; color:var(--muted); font-size:.8rem}
+.readout output{font:700 1.5rem/1.2 var(--display); font-variant-numeric:tabular-nums}
+
+input[type=range]{-webkit-appearance:none; appearance:none; width:180px; height:6px; border-radius:3px; background:rgba(238,235,255,.22); cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--rad); border:3px solid var(--deep)}
+input[type=range]::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--rad); border:3px solid var(--deep)}
+label.tog{display:flex; gap:8px; align-items:center; color:var(--muted); font-size:.95rem; cursor:pointer}
+label.tog input{accent-color:var(--rad); width:18px; height:18px}
+
+/* 3D */
+#three-wrap{position:relative; height:440px; background:var(--deep); border-radius:14px; overflow:hidden; cursor:grab}
+#three-wrap canvas{display:block}
+#three-wrap .legend{position:absolute; left:12px; bottom:10px; font-size:.85rem; line-height:1.5; pointer-events:none; text-shadow:0 1px 4px var(--deep)}
+.btn.view.on{background:var(--text); color:var(--deep)}
+@media (max-width:640px){ #three-wrap{height:360px} }
+
+/* Triangle */
+.calc{font-variant-numeric:tabular-nums; margin-top:12px; display:grid; gap:4px}
+.calc .ln{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline}
+.calc .ln b{font-family:var(--display)}
+.bars{display:grid; gap:5px; margin:8px 0 4px}
+.bars span{display:block; height:8px; border-radius:4px; background:var(--rad); transition:width .1s}
+.quiz{display:grid; gap:10px; margin-top:10px}
+.quiz .q{padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:rgba(238,235,255,.03)}
+.quiz .q p{margin:0 0 8px}
+.quiz .q .btn{padding:6px 14px; font-size:.9rem}
+.quiz .q.right{border-color:var(--ok)}
+.quiz .q.wrong{border-color:var(--sin)}
+.quiz .fb{font-size:.9rem; color:var(--muted); margin-top:6px; min-height:1.3em}
+
+/* Challenge */
+.snipe-q{font:800 clamp(2.2rem,6vw,3.6rem)/1 var(--display); color:var(--rad); margin:6px 0 4px}
+.snipe-sub{color:var(--muted); min-height:1.6em}
+.snipe-fb{font-family:var(--display); font-weight:600; font-size:1.15rem; min-height:3em; margin:8px 0}
+#snipe-cv{aspect-ratio:1; max-width:460px; margin:0 auto}
+
+/* Footer + toast */
+footer{max-width:1180px; margin:96px auto 0; padding:32px 24px 64px; border-top:1px solid var(--line); color:var(--muted); font-size:.95rem; display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center}
+.toast{position:fixed; left:50%; bottom:24px; z-index:50; transform:translate(-50%,calc(100% + 40px)); visibility:hidden; background:var(--text); color:var(--deep);
+  border-radius:999px; padding:10px 22px 10px 12px; display:flex; gap:12px; align-items:center; font-family:var(--display); font-weight:700;
+  box-shadow:0 10px 40px rgba(0,0,0,.4); transition:transform .45s cubic-bezier(.2,1.4,.4,1), visibility .45s}
+.toast.show{transform:translate(-50%,0); visibility:visible}
+.toast .xpb{background:var(--ok); border-radius:999px; padding:3px 10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="#EEEBFF" stroke-width="2.5"/><line x1="13" y1="13" x2="21.7" y2="8" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/><circle cx="21.7" cy="8" r="3" fill="#FFD23F"/></svg>
+    Kreislauf
+  </a>
+  <nav class="levels" aria-label="Levels">
+    <a href="#l1" data-lv="l1" title="π">1</a><a href="#l2" data-lv="l2" title="Bogenmaß">2</a><a href="#l3" data-lv="l3" title="Einheitskreis">3</a><a href="#l4" data-lv="l4" title="3D-Spirale">4</a><a href="#l5" data-lv="l5" title="Sinus- und Kosinussatz">5</a><a href="#l6" data-lv="l6" title="Challenge">6</a>
+  </nav>
+  <div class="xp" aria-live="polite">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(238,235,255,.15)" stroke-width="5"/><circle id="xp-ring" cx="20" cy="20" r="16" fill="none" stroke="#7CF29A" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)" style="transition:stroke-dashoffset .6s"/></svg>
+    <div class="xp-text"><strong id="rank">Kreis-Neuling</strong><span id="xp-num">0 XP</span></div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div>
+    <h1>Alles <span class="turn">dreht</span> sich um den Kreis.</h1>
+    <p>π, Bogenmaß, Sinus und Kosinus sind eigentlich eine einzige Geschichte: Ein Punkt läuft im Kreis. In sechs Levels rollst, ziehst und drehst du selbst, bis es Klick macht. Für jede gelöste Aufgabe gibt es XP.</p>
+    <a class="btn primary" href="#l1">Level 1 starten</a>
+  </div>
+  <div>
+    <canvas id="hero-cv" aria-label="Ein Punkt läuft im Kreis und zeichnet dabei eine Sinuswelle"></canvas>
+    <p class="cap">Die <span class="c-sin">pinke Linie</span> ist die Höhe des Punkts. Lässt du ihn laufen, malt sie eine Sinuswelle.</p>
+  </div>
+</section>
+
+<!-- Level 1 -->
+<section class="level" id="l1" data-level="l1">
+  <div class="level-head"><span class="level-no">Level 1</span><h2>π: Wie oft passt der Durchmesser um den Kreis?</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>Roll ein Rad genau einmal ab. Die gelbe Strecke auf dem Boden ist sein Umfang. Jetzt vergleich sie mit dem Durchmesser <b>d</b>: Er passt gut dreimal hinein, plus ein kleines Stück.</p>
+      <p>Das Verrückte: Das gilt für jedes Rad, egal wie groß. Der Umfang ist immer <b>3,14159…</b> mal so lang wie der Durchmesser. Diese Zahl heißt <b class="c-rad">π</b> (Pi).</p>
+      <div class="merke"><b>Merke</b><span class="formula">U = π · d = 2 · π · r</span><br>π hat unendlich viele Nachkommastellen und wiederholt sich nie.</div>
+      <ul class="quests">
+        <li data-quest="l1-roll"><span class="check"></span>Roll das Rad einmal ab<span class="pts">+20 XP</span></li>
+        <li data-quest="l1-size"><span class="check"></span>Roll ein deutlich größeres oder kleineres Rad ab<span class="pts">+10 XP</span></li>
+        <li data-quest="l1-rain"><span class="check"></span>Lass 2.000 Tropfen fallen (rechts unten)<span class="pts">+20 XP</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <canvas id="roll-cv" style="height:300px" aria-label="Ein Rad rollt ab"></canvas>
+      <div class="row">
+        <button class="btn primary" id="roll-btn">Rad abrollen</button>
+        <label class="tog">Radgröße <input type="range" id="roll-size" min="35" max="100" value="70"></label>
+      </div>
+    </div>
+  </div>
+  <div class="level-body">
+    <div class="explain">
+      <h3>Bonus: π mit Regen messen</h3>
+      <p>Tropfen fallen zufällig auf ein Quadrat. Der Viertelkreis darin bedeckt genau π/4 der Fläche. Also landet etwa π/4 aller Tropfen im Kreis.</p>
+      <p>Rechnung: <span class="formula">π ≈ 4 · Tropfen im Kreis ÷ alle Tropfen</span>. Je mehr Tropfen, desto näher kommst du an π heran. Zufall kann rechnen!</p>
+    </div>
+    <div class="stage">
+      <canvas id="rain-cv" style="aspect-ratio:1; max-width:380px; margin:0 auto" aria-label="Zufällige Tropfen in einem Quadrat mit Viertelkreis"></canvas>
+      <div class="readout">
+        <div><small>Tropfen</small><output id="rain-n">0</output></div>
+        <div><small>im Kreis</small><output id="rain-in" class="c-rad">0</output></div>
+        <div><small>Schätzung für π</small><output id="rain-pi">–</output></div>
+        <div><small>daneben um</small><output id="rain-err">–</output></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="rain-100">100 Tropfen</button>
+        <button class="btn primary" id="rain-go">Dauerregen</button>
+        <button class="btn" id="rain-reset">Neu</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Level 2 -->
+<section class="level" id="l2" data-level="l2">
+  <div class="level-head"><span class="level-no">Level 2</span><h2>Bogenmaß: Winkel mit dem Radius messen</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>Grad sind ausgedacht: Irgendwer hat den Kreis mal in 360 Stücke geteilt. Das Bogenmaß nimmt stattdessen ein Maß, das jeder Kreis schon mitbringt: seinen <b class="c-rad">Radius</b>.</p>
+      <p>Leg den Radius wie ein biegsames Maßband auf den Kreisrand. Der Winkel, der dabei entsteht, ist <b>1 rad</b> (Radiant), ungefähr 57,3°. Und wie viele Radien passen einmal ganz herum? Drück auf „Radius aufwickeln“.</p>
+      <div class="merke"><b>Merke</b>
+        <span class="formula">360° = 2π &nbsp; 180° = π &nbsp; 90° = π/2</span><br>
+        <span class="formula">Bogenmaß = Gradzahl · π / 180</span><br>
+        <span class="formula">Gradmaß = Bogenmaß · 180 / π</span>
+      </div>
+      <ul class="quests">
+        <li data-quest="l2-wrap"><span class="check"></span>Wickle den Radius einmal um den Kreis<span class="pts">+20 XP</span></li>
+        <li data-quest="l2-one"><span class="check"></span>Stell genau 1 rad ein<span class="pts">+20 XP</span></li>
+        <li data-quest="l2-pi"><span class="check"></span>Stell π ein<span class="pts">+10 XP</span></li>
+        <li data-quest="l2-32"><span class="check"></span>Stell 3π/2 ein<span class="pts">+10 XP</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <canvas id="rad-cv" style="height:420px" aria-label="Kreis mit verstellbarem Winkel im Bogenmaß"></canvas>
+      <div class="readout">
+        <div><small>Grad</small><output id="rad-deg">0°</output></div>
+        <div><small>Bogenmaß</small><output id="rad-rad" class="c-rad">0</output></div>
+        <div><small>als Vielfaches von π</small><output id="rad-pi">0</output></div>
+      </div>
+      <p class="hint" id="rad-calc"></p>
+      <div class="row">
+        <button class="btn primary" id="rad-wrap">Radius aufwickeln</button>
+        <label class="tog"><input type="checkbox" id="rad-snap"> In 15°-Schritten einrasten</label>
+      </div>
+      <p class="hint">Zieh den gelben Punkt am Kreis entlang.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Level 3 -->
+<section class="level" id="l3" data-level="l3">
+  <div class="level-head"><span class="level-no">Level 3</span><h2>Sinus und Kosinus: Wo steht der Punkt?</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>Ein Punkt läuft auf einem Kreis mit Radius 1, dem <b>Einheitskreis</b>. Für jeden Winkel θ fragen wir nur zwei Dinge:</p>
+      <p>Wie weit rechts oder links steht er? Das ist <b class="c-cos">cos θ</b>.<br>Wie weit oben oder unten? Das ist <b class="c-sin">sin θ</b>.</p>
+      <p>Im Diagramm siehst du die Sinuskurve wachsen. Ihre Nullstellen liegen bei 0, π und 2π, also bei 0°, 180° und 360°. Du kannst auch direkt im Diagramm ziehen.</p>
+      <div class="merke"><b>Merke</b>
+        cos und sin sind die Seiten eines rechtwinkligen Dreiecks mit der Länge 1 als längster Seite. Darum gilt immer
+        <span class="formula">cos²θ + sin²θ = 1</span> (Pythagoras!). Und darum kann sin nie größer als 1 sein.
+      </div>
+      <ul class="quests">
+        <li data-quest="l3-turn"><span class="check"></span>Dreh einmal ganz herum<span class="pts">+20 XP</span></li>
+        <li data-quest="l3-equal"><span class="check"></span>Finde einen Winkel, bei dem cos und sin gleich sind<span class="pts">+20 XP</span></li>
+        <li data-quest="l3-minus"><span class="check"></span>Finde den Winkel mit cos θ = −1<span class="pts">+10 XP</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <canvas id="unit-cv" class="unit-cv" aria-label="Einheitskreis mit Sinus- und Kosinuskurve"></canvas>
+      <div class="readout">
+        <div><small>Winkel θ</small><output id="u-th">0°</output></div>
+        <div><small>cos θ</small><output id="u-cos" class="c-cos">1</output></div>
+        <div><small>sin θ</small><output id="u-sin" class="c-sin">0</output></div>
+        <div><small>cos² + sin²</small><output id="u-pyth">1</output></div>
+      </div>
+      <div class="row"><button class="btn primary" id="unit-play">Abspielen</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Level 4 -->
+<section class="level" id="l4" data-level="l4">
+  <div class="level-head"><span class="level-no">Level 4</span><h2>3D: Woher die Welle kommt</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>Jetzt bekommt der Punkt eine dritte Richtung dazu: die <b>Zeit</b>. Er läuft im Kreis und wandert dabei nach rechts. So entsteht eine Spirale.</p>
+      <p>Schau sie von drei Seiten an. Von vorn siehst du nur den Kreis. Von der Seite wird daraus die <b class="c-sin">Sinuswelle</b>, von unten die <b class="c-cos">Kosinuswelle</b>. Drei Ansichten, eine einzige Bewegung.</p>
+      <p>Genau so sehen Schallwellen, Wechselstrom oder ein Riesenrad aus, wenn man die Zeit mitzeichnet.</p>
+      <ul class="quests">
+        <li data-quest="l4-views"><span class="check"></span>Schau dir alle drei Ansichten an<span class="pts">+30 XP</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <div id="three-wrap"><p class="hint" style="padding:16px" id="three-fallback">3D wird geladen …</p>
+        <div class="legend"><span class="c-rad">Spirale:</span> der Punkt über die Zeit<br><span class="c-sin">Wand:</span> sein Schatten = sin<br><span class="c-cos">Boden:</span> sein Schatten = cos</div>
+      </div>
+      <div class="row">
+        <button class="btn view" data-view="front">Von vorn: Kreis</button>
+        <button class="btn view" data-view="side">Von der Seite: Sinus</button>
+        <button class="btn view" data-view="below">Von unten: Kosinus</button>
+        <button class="btn view" data-view="free">Schräg</button>
+      </div>
+      <p class="hint">Zieh in der 3D-Ansicht, um die Spirale selbst zu drehen. Scrollen oder zwei Finger zoomen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Level 5 -->
+<section class="level" id="l5" data-level="l5">
+  <div class="level-head"><span class="level-no">Level 5</span><h2>Sinussatz und Kosinussatz: Dreiecke ohne rechten Winkel</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>In schiefen Dreiecken hilft Pythagoras nicht mehr direkt. Dafür gibt es zwei Sätze. Zieh an den Ecken und schau, was passiert.</p>
+      <p><b class="c-rad">Sinussatz:</b> Jede Seite geteilt durch den Sinus des gegenüberliegenden Winkels ergibt dieselbe Zahl. Die drei gelben Balken bleiben immer gleich lang, egal wie du ziehst.</p>
+      <div class="merke"><span class="formula">a / sin α = b / sin β = c / sin γ</span></div>
+      <p><b class="c-cos">Kosinussatz:</b> Pythagoras mit Korrektur. Steht bei γ ein rechter Winkel, ist cos 90° = 0 und die Korrektur verschwindet.</p>
+      <div class="merke"><span class="formula">c² = a² + b² − 2ab · cos γ</span><br>Umgestellt: cos γ = (c² − a² − b²) / (−2ab), dann mit arccos im Taschenrechner γ ausrechnen.</div>
+      <ul class="quests">
+        <li data-quest="l5-right"><span class="check"></span>Mach γ zu 90°: Der Kosinussatz wird zu Pythagoras<span class="pts">+20 XP</span></li>
+        <li data-quest="l5-obtuse"><span class="check"></span>Mach γ stumpf (über 100°) und schau auf das Vorzeichen<span class="pts">+10 XP</span></li>
+        <li data-quest="l5-quiz"><span class="check"></span>Beantworte alle fünf „Welcher Satz?“-Fragen richtig<span class="pts">+30 XP</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <canvas id="tri-cv" style="height:360px" aria-label="Dreieck mit verschiebbaren Ecken"></canvas>
+      <div class="calc" id="tri-calc"></div>
+      <p class="hint">Zieh die Ecken A, B und C.</p>
+    </div>
+  </div>
+  <div class="level-body">
+    <div class="explain">
+      <h3>Welcher Satz hilft?</h3>
+      <p>Faustregel: Kennst du einen Winkel <b>und</b> die Seite gegenüber, nimm den Sinussatz. Kennst du zwei Seiten mit dem Winkel <b>dazwischen</b> oder alle drei Seiten, nimm den Kosinussatz.</p>
+      <p class="hint">S = Seite, W = Winkel. Bei SsW ist der Winkel gegenüber der längeren der beiden Seiten gegeben.</p>
+    </div>
+    <div class="quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- Level 6 -->
+<section class="level" id="l6" data-level="l6">
+  <div class="level-head"><span class="level-no">Level 6</span><h2>Challenge: Winkel-Sniper</h2></div>
+  <div class="level-body">
+    <div class="explain">
+      <p>Zehn Runden. Du bekommst einen Winkel im Bogenmaß oder einen Hinweis zu cos und sin. Tipp auf die Stelle am Kreis, an der der Punkt dann steht. Gezählt wird ab rechts, gegen den Uhrzeigersinn.</p>
+      <p>Je näher du triffst, desto mehr Punkte, höchstens 100 pro Runde. Ab 25° daneben gibt es nichts mehr.</p>
+      <ul class="quests">
+        <li data-quest="l6-600"><span class="check"></span>Schaff 600 Punkte in einem Spiel<span class="pts">+40 XP</span></li>
+        <li data-quest="l6-900"><span class="check"></span>Schaff 900 Punkte in einem Spiel<span class="pts">+40 XP</span></li>
+      </ul>
+      <div class="readout">
+        <div><small>Runde</small><output id="sn-round">1/10</output></div>
+        <div><small>Punkte</small><output id="sn-score" class="c-ok">0</output></div>
+        <div><small>Rekord</small><output id="sn-best">0</output></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="snipe-q" id="sn-q">–</div>
+      <div class="snipe-sub" id="sn-sub"></div>
+      <canvas id="snipe-cv" aria-label="Kreis zum Antippen"></canvas>
+      <div class="snipe-fb" id="sn-fb" aria-live="polite"></div>
+      <div class="row"><button class="btn primary" id="sn-next" disabled>Nächste Runde</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Dein Fortschritt wird nur in diesem Browser gespeichert.</span>
+  <button class="btn" id="reset">Fortschritt zurücksetzen</button>
+</footer>
+<div class="toast" id="toast" role="status"><span class="xpb" id="toast-xp"></span><span id="toast-msg"></span></div>
+
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const TAU = Math.PI*2, PI = Math.PI;
+const C = {cos:'#36E2FF', sin:'#FF4FA3', rad:'#FFD23F', ok:'#7CF29A', text:'#EEEBFF', muted:'#ABA4DC', faint:'rgba(238,235,255,.16)', deep:'#130E33', orange:'#FF9F1C'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf = (x,d=2) => x.toLocaleString('de-DE',{minimumFractionDigits:d, maximumFractionDigits:d});
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+const gcd = (a,b) => b ? gcd(b, a%b) : a;
+const FONT = w => `700 ${w}px "Bricolage Grotesque", system-ui, sans-serif`;
+const BODY = w => `${w}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+
+function piFrac(th, tol=0.006){
+  const q = th/PI;
+  for (const d of [1,2,3,4,6]){
+    const n = Math.round(q*d);
+    if (Math.abs(q - n/d) < tol){
+      if (n === 0) return '0';
+      const g = gcd(Math.abs(n), d), N = n/g, D = d/g;
+      const num = N===1 ? 'π' : `${N}π`;
+      return D===1 ? num : `${num}/${D}`;
+    }
+  }
+  return null;
+}
+const deg = th => th*180/PI;
+const angDiff = (a,b) => { let d = (a-b) % TAU; if (d < -PI) d += TAU; if (d > PI) d -= TAU; return d; };
+
+/* ---------- Drawing helpers ---------- */
+function line(ctx,x1,y1,x2,y2,color,lw=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.lineCap='round'; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function dot(ctx,x,y,r,color,stroke){ ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fillStyle=color; ctx.fill(); if(stroke){ ctx.lineWidth=2.5; ctx.strokeStyle=stroke; ctx.stroke(); } }
+function text(ctx,str,x,y,color,font,align='center',base='middle'){ ctx.fillStyle=color; ctx.font=font; ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(str,x,y); }
+function makeCanvas(cv, draw){
+  const s = {ctx: cv.getContext('2d'), w:0, h:0};
+  new ResizeObserver(() => {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2);
+    if (!r.width) return;
+    s.w = r.width; s.h = r.height;
+    cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr);
+    s.ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }).observe(cv);
+  return s;
+}
+function pos(cv, e){ const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function drag(cv, onMove, onUp){
+  let down = false;
+  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); onMove(...pos(cv,e), true); });
+  cv.addEventListener('pointermove', e => { if (down) onMove(...pos(cv,e), false); });
+  const up = () => { if (down){ down = false; onUp && onUp(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- Animation loop (runs only for visible canvases) ---------- */
+const tickers = [];
+function addTicker(el, fn){
+  const t = {fn, vis:false}; tickers.push(t);
+  new IntersectionObserver(([e]) => t.vis = e.isIntersecting).observe(el);
+}
+let last = performance.now();
+requestAnimationFrame(function loop(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  for (const t of tickers) if (t.vis) t.fn(dt, now);
+  requestAnimationFrame(loop);
+});
+
+/* ---------- XP and quests ---------- */
+const QUESTS = {'l1-roll':20,'l1-size':10,'l1-rain':20,'l2-wrap':20,'l2-one':20,'l2-pi':10,'l2-32':10,'l3-turn':20,'l3-equal':20,'l3-minus':10,'l4-views':30,'l5-right':20,'l5-obtuse':10,'l5-quiz':30,'l6-600':40,'l6-900':40};
+const RANKS = [[0,'Kreis-Neuling'],[50,'Radius-Rookie'],[120,'Bogen-Profi'],[200,'Sinus-Surfer'],[280,'π-Meister']];
+const KEY = 'kreislauf-v1';
+let save; try { save = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
+save = save || {done:{}, best:0};
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)) } catch(e){} };
+const totalXp = () => Object.keys(save.done).reduce((s,k) => s + (QUESTS[k]||0), 0);
+const rankOf = xp => RANKS.filter(r => xp >= r[0]).pop();
+
+function renderProgress(){
+  const xp = totalXp(), rank = rankOf(xp), i = RANKS.indexOf(rank), next = RANKS[i+1];
+  $('#rank').textContent = rank[1];
+  $('#xp-num').textContent = next ? `${xp} XP, nächster Rang ab ${next[0]}` : `${xp} XP, höchster Rang`;
+  const frac = next ? (xp - rank[0]) / (next[0] - rank[0]) : 1;
+  $('#xp-ring').style.strokeDashoffset = 100.5 * (1 - frac);
+  document.querySelectorAll('[data-quest]').forEach(li => li.classList.toggle('done', !!save.done[li.dataset.quest]));
+  for (const lv of ['l1','l2','l3','l4','l5','l6']){
+    const all = Object.keys(QUESTS).filter(k => k.startsWith(lv+'-')).every(k => save.done[k]);
+    document.querySelector(`[data-lv="${lv}"]`).classList.toggle('done', all);
+    document.querySelector(`[data-level="${lv}"]`).classList.toggle('complete', all);
+  }
+}
+let toastTimer;
+function toast(xpLabel, msg){
+  const t = $('#toast');
+  $('#toast-xp').textContent = xpLabel; $('#toast-msg').textContent = msg;
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function award(id){
+  if (save.done[id]) return;
+  const before = rankOf(totalXp());
+  save.done[id] = 1; persist(); renderProgress();
+  const li = document.querySelector(`[data-quest="${id}"]`);
+  const after = rankOf(totalXp());
+  toast(`+${QUESTS[id]} XP`, after !== before ? `Neuer Rang: ${after[1]}` : li.childNodes[1].textContent.trim());
+}
+renderProgress();
+$('#reset').onclick = () => { if (confirm('Alle XP und Aufgaben zurücksetzen?')){ localStorage.removeItem(KEY); location.reload(); } };
+
+/* ---------- Hero ---------- */
+(function(){
+  const cv = $('#hero-cv'); let th = .9;
+  const s = makeCanvas(cv, draw);
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const R = Math.min(h*.33, w*.19), cx = R+24, cy = h/2;
+    line(ctx,cx-R-14,cy,cx+R+14,cy,C.faint); line(ctx,cx,cy-R-14,cx,cy+R+14,C.faint);
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.strokeStyle='rgba(238,235,255,.4)'; ctx.lineWidth=2; ctx.stroke();
+    const px = cx+R*Math.cos(th), py = cy-R*Math.sin(th);
+    line(ctx,cx,cy,px,py,C.text,2);
+    line(ctx,cx,cy,px,cy,C.cos,5); line(ctx,px,cy,px,py,C.sin,5);
+    const xs = cx+R+44;
+    const g = ctx.createLinearGradient(xs,0,w,0); g.addColorStop(0,C.sin); g.addColorStop(1,'rgba(255,79,163,0)');
+    ctx.beginPath();
+    for (let x = xs; x <= w; x += 2){ const y = cy - R*Math.sin(th - (x-xs)/R); x===xs ? ctx.moveTo(x,y) : ctx.lineTo(x,y); }
+    ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.stroke();
+    line(ctx,px,py,xs,py,'rgba(255,79,163,.6)',2,[4,6]);
+    dot(ctx,xs,py,6,C.sin); dot(ctx,px,py,9,C.rad,C.deep);
+  }
+  addTicker(cv, dt => { if (!reduce) th += dt*.9; draw(); });
+})();
+
+/* ---------- Level 1: rolling wheel ---------- */
+(function(){
+  const cv = $('#roll-cv'), size = $('#roll-size');
+  let phi = 0, rolling = false, firstSize = null;
+  const s = makeCanvas(cv, draw);
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const m = 22, rMax = Math.min((w-2*m)/(TAU+2), h*.3), r = rMax*size.value/100, d = 2*r;
+    const gy = h*.64, x0 = m + r, cx = x0 + r*phi, cy = gy - r;
+    line(ctx,8,gy,w-8,gy,C.faint,2);
+    line(ctx,x0,gy-8,x0,gy+8,C.muted,2);
+    if (phi > 0) line(ctx,x0,gy,x0+r*phi,gy,C.rad,6);
+    const fin = phi >= TAU, a = fin ? 1 : .22;
+    for (let k = 0; k < 3; k++){
+      line(ctx,x0+k*d+3,gy+28,x0+(k+1)*d-3,gy+28,`rgba(238,235,255,${a})`,6);
+      text(ctx,`${k+1}. d`,x0+k*d+r,gy+50,`rgba(171,164,220,${a})`,BODY(14));
+    }
+    line(ctx,x0+3*d+3,gy+28,x0+PI*d,gy+28,`rgba(255,210,63,${a})`,6);
+    text(ctx,'0,14 d',x0+3*d+.07*d,gy+50,`rgba(255,210,63,${a})`,BODY(14));
+    // wheel
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fillStyle='rgba(238,235,255,.04)'; ctx.fill();
+    ctx.strokeStyle=C.faint; ctx.lineWidth=6; ctx.stroke();
+    if (phi < TAU){ ctx.beginPath(); ctx.arc(cx,cy,r,PI/2+phi,PI/2+TAU); ctx.strokeStyle=C.rad; ctx.stroke(); }
+    for (let i = 0; i < 6; i++){ const an = phi + i*TAU/6; line(ctx,cx,cy,cx+.86*r*Math.cos(an),cy+.86*r*Math.sin(an),'rgba(238,235,255,.12)',2); }
+    line(ctx,cx-r,cy,cx+r,cy,C.text,2.5);
+    text(ctx,'d',cx,cy-14,C.text,FONT(18));
+    dot(ctx,cx,cy,4,C.text);
+    text(ctx,`abgerollt: ${nf(phi/2)} · d`, m, 26, C.text, FONT(20), 'left');
+    if (fin) text(ctx,'U = π · d ≈ 3,14 · d', w-m, 26, C.rad, FONT(22), 'right');
+  }
+  $('#roll-btn').onclick = () => { phi = 0; rolling = true; };
+  size.oninput = () => { phi = 0; rolling = false; };
+  addTicker(cv, dt => {
+    if (rolling){
+      phi += dt*TAU/(reduce ? 1.2 : 3.4);
+      if (phi >= TAU){
+        phi = TAU; rolling = false; award('l1-roll');
+        if (firstSize === null) firstSize = +size.value;
+        else if (Math.abs(size.value - firstSize) >= 15) award('l1-size');
+      }
+    }
+    draw();
+  });
+})();
+
+/* ---------- Level 1: Monte-Carlo rain ---------- */
+(function(){
+  const cv = $('#rain-cv'); let pts = [], inside = 0, raining = false;
+  const s = makeCanvas(cv, redraw);
+  const side = () => Math.min(s.w, s.h) - 4;
+  function frame(){
+    const {ctx} = s, S = side();
+    ctx.beginPath(); ctx.arc(2, 2+S, S, -PI/2, 0); ctx.strokeStyle = C.rad; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = C.faint; ctx.lineWidth = 1.5; ctx.strokeRect(2,2,S,S);
+  }
+  function plot(x,y,inn){ const {ctx} = s, S = side(); ctx.fillStyle = inn ? 'rgba(255,210,63,.85)' : 'rgba(171,164,220,.5)'; ctx.fillRect(2+x*S-1.2, 2+(1-y)*S-1.2, 2.4, 2.4); }
+  function redraw(){ const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h); for (let i = 0; i < pts.length; i += 3) plot(pts[i],pts[i+1],pts[i+2]); frame(); }
+  function add(n){
+    for (let i = 0; i < n; i++){ const x = Math.random(), y = Math.random(), inn = x*x + y*y <= 1 ? 1 : 0; pts.push(x,y,inn); inside += inn; plot(x,y,inn); }
+    frame(); show();
+  }
+  function show(){
+    const n = pts.length/3;
+    $('#rain-n').textContent = n.toLocaleString('de-DE');
+    $('#rain-in').textContent = inside.toLocaleString('de-DE');
+    $('#rain-pi').textContent = n ? nf(4*inside/n, 4) : '–';
+    $('#rain-err').textContent = n ? nf(Math.abs(4*inside/n - PI), 4) : '–';
+    if (n >= 2000) award('l1-rain');
+    if (n >= 60000 && raining) toggle();
+  }
+  const go = $('#rain-go');
+  function toggle(){ raining = !raining; go.textContent = raining ? 'Stopp' : 'Dauerregen'; }
+  $('#rain-100').onclick = () => add(100);
+  go.onclick = toggle;
+  $('#rain-reset').onclick = () => { pts = []; inside = 0; if (raining) toggle(); redraw(); show(); };
+  addTicker(cv, () => { if (raining) add(80); });
+})();
+
+/* ---------- Level 2: radians ---------- */
+(function(){
+  const cv = $('#rad-cv'), snap = $('#rad-snap');
+  let th = .75, wrapT = -1, dragging = false;
+  const STEP = .85, WRAP_END = 6*STEP + .9;
+  const s = makeCanvas(cv, draw);
+  const geo = () => ({cx: s.w/2, cy: s.h/2, R: Math.min(s.w, s.h)/2 - 52});
+  drag(cv, (x,y) => {
+    const {cx,cy} = geo();
+    let a = Math.atan2(-(y-cy), x-cx); if (a < 0) a += TAU;
+    if (snap.checked) a = (Math.round(a/(PI/12))*PI/12) % TAU;
+    th = a; wrapT = -1; dragging = true;
+    if (Math.abs(th-1) < .012) award('l2-one');
+    if (Math.abs(th-PI) < .012) award('l2-pi');
+    if (Math.abs(th-1.5*PI) < .012) award('l2-32');
+  }, () => dragging = false);
+  $('#rad-wrap').onclick = () => { wrapT = 0; };
+
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const {cx,cy,R} = geo();
+    line(ctx,cx-R-20,cy,cx+R+20,cy,C.faint); line(ctx,cx,cy-R-20,cx,cy+R+20,C.faint);
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.strokeStyle='rgba(238,235,255,.3)'; ctx.lineWidth=2; ctx.stroke();
+    line(ctx,cx,cy,cx+R,cy,C.rad,3); if (wrapT < WRAP_END) text(ctx,'r',cx+R/2,cy+16,C.rad,FONT(18));
+    if (wrapT >= 0) drawWrap(ctx,cx,cy,R); else drawAngle(ctx,cx,cy,R);
+    const shown = wrapT >= 0 ? TAU : th;
+    $('#rad-deg').textContent = nf(deg(shown),1) + '°';
+    $('#rad-rad').textContent = nf(shown,2);
+    $('#rad-pi').textContent = piFrac(shown) || `≈ ${nf(shown/PI,2)}π`;
+    $('#rad-calc').textContent = `${nf(deg(shown),1)}° · π / 180 = ${nf(shown,2)} rad. Der gelbe Bogen ist ${nf(shown,2)}-mal so lang wie der Radius.`;
+  }
+  function drawAngle(ctx,cx,cy,R){
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,0,-th,true); ctx.closePath(); ctx.fillStyle='rgba(255,210,63,.07)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,-th,true); ctx.strokeStyle=C.rad; ctx.lineWidth=7; ctx.lineCap='round'; ctx.stroke();
+    for (let k = 1; k <= Math.floor(th + 1e-9); k++){
+      const c = Math.cos(k), sn = Math.sin(k);
+      line(ctx,cx+(R-10)*c,cy-(R-10)*sn,cx+(R+10)*c,cy-(R+10)*sn,C.text,3);
+      text(ctx,`${k} r`,cx+(R+28)*c,cy-(R+28)*sn,C.text,FONT(15));
+    }
+    ctx.beginPath(); ctx.arc(cx,cy,30,0,-th,true); ctx.strokeStyle=C.muted; ctx.lineWidth=1.5; ctx.stroke();
+    const px = cx+R*Math.cos(th), py = cy-R*Math.sin(th);
+    line(ctx,cx,cy,px,py,C.text,3);
+    if (Math.abs(th-1) < .012) text(ctx,'1 rad: Bogen = Radius!',cx,cy+R/2,C.ok,FONT(20));
+    if (dragging){ dot(ctx,px,py,20,'rgba(255,210,63,.2)'); }
+    dot(ctx,px,py,11,C.rad,C.deep);
+  }
+  function drawWrap(ctx,cx,cy,R){
+    for (let k = 0; k < 7; k++){
+      const len = Math.min(1, TAU-k), start = k*STEP;
+      if (wrapT < start) break;
+      const u = ease(clamp((wrapT-start-.25)/.55, 0, 1));
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++){
+        const sv = i/40*len;
+        const sx = Math.cos(k) - sv*Math.sin(k), sy = Math.sin(k) + sv*Math.cos(k);
+        const ax = Math.cos(k+sv), ay = Math.sin(k+sv);
+        const X = cx + R*(sx + (ax-sx)*u), Y = cy - R*(sy + (ay-sy)*u);
+        i ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y);
+      }
+      ctx.strokeStyle = k%2 ? C.orange : C.rad; ctx.lineWidth = 8; ctx.lineCap = 'butt'; ctx.stroke();
+      if (u === 1){ const m = k + len/2; text(ctx, k < 6 ? String(k+1) : 'Rest', cx+(R+26)*Math.cos(m), cy-(R+26)*Math.sin(m), k%2 ? C.orange : C.rad, FONT(16)); }
+    }
+    if (wrapT >= WRAP_END){
+      text(ctx,'6 Radien + ein Rest',cx,cy-50,C.text,FONT(20));
+      text(ctx,'= 6,28… = 2π',cx,cy-22,C.rad,FONT(24));
+    }
+  }
+  addTicker(cv, dt => {
+    if (wrapT >= 0 && wrapT < WRAP_END){ wrapT += reduce ? WRAP_END : dt; if (wrapT >= WRAP_END) award('l2-wrap'); }
+    draw();
+  });
+})();
+
+/* ---------- Level 3: unit circle + curves ---------- */
+(function(){
+  const cv = $('#unit-cv'), play = $('#unit-play');
+  let th = .6, playing = false, turned = 0;
+  const s = makeCanvas(cv, draw);
+  function size(){ const narrow = cv.parentElement.clientWidth < 560; cv.style.height = narrow ? '560px' : '400px'; }
+  size(); new ResizeObserver(size).observe(cv.parentElement);
+  function lay(){
+    const {w,h} = s;
+    if (w >= 640){ const R = Math.min(h/2-44, w*.2); return {R, cx:44+R, cy:h/2, gx0:44+2*R+56, gx1:w-28, gy:h/2, A:R, side:true}; }
+    const R = Math.min(w/2-44, 125); return {R, cx:w/2, cy:R+40, gx0:44, gx1:w-20, gy:2*R+80+100, A:95, side:false};
+  }
+  function setTh(a){ const d = angDiff(a, th); turned += Math.abs(d); th = ((a % TAU) + TAU) % TAU; checks(); }
+  function checks(){
+    if (turned >= TAU - .05) award('l3-turn');
+    if (Math.abs(Math.cos(th) - Math.sin(th)) < .015) award('l3-equal');
+    if (Math.cos(th) < -.999) award('l3-minus');
+  }
+  drag(cv, (x,y) => {
+    const L = lay();
+    if (x >= L.gx0 - 10 && (L.side ? true : y > L.cy + L.R + 30)) setTh(clamp((x-L.gx0)/(L.gx1-L.gx0),0,.9999)*TAU);
+    else setTh(Math.atan2(-(y-L.cy), x-L.cx));
+    if (playing) togglePlay();
+  });
+  function togglePlay(){ playing = !playing; play.textContent = playing ? 'Pause' : 'Abspielen'; }
+  play.onclick = togglePlay;
+
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const {R,cx,cy,gx0,gx1,gy,A,side} = lay();
+    const co = Math.cos(th), si = Math.sin(th), px = cx+R*co, py = cy-R*si;
+    // axes with 0,2 ticks like on graph paper
+    line(ctx,cx-R-18,cy,cx+R+18,cy,C.faint); line(ctx,cx,cy-R-18,cx,cy+R+18,C.faint);
+    for (let v = -1; v <= 1.001; v += .2){
+      if (Math.abs(v) < .01) continue;
+      line(ctx,cx+v*R,cy-3,cx+v*R,cy+3,C.faint,1.5); line(ctx,cx-3,cy-v*R,cx+3,cy-v*R,C.faint,1.5);
+    }
+    text(ctx,'1',cx+R+8,cy+14,C.muted,BODY(13)); text(ctx,'−1',cx-R-10,cy+14,C.muted,BODY(13));
+    text(ctx,'1',cx-12,cy-R-8,C.muted,BODY(13)); text(ctx,'−1',cx-14,cy+R+8,C.muted,BODY(13));
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.strokeStyle='rgba(238,235,255,.35)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,cy); ctx.lineTo(px,py); ctx.closePath(); ctx.fillStyle='rgba(238,235,255,.06)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,24,0,-th,true); ctx.strokeStyle=C.rad; ctx.lineWidth=2; ctx.stroke();
+    line(ctx,cx,cy,px,py,C.text,2.5);
+    line(ctx,cx,cy,px,cy,C.cos,5); line(ctx,px,cy,px,py,C.sin,5);
+    if (Math.abs(co) > .12) text(ctx,'cos θ',(cx+px)/2, cy + (si >= 0 ? 18 : -14), C.cos, FONT(15));
+    if (Math.abs(si) > .12) text(ctx,'sin θ',px + (co >= 0 ? 10 : -10), (cy+py)/2, C.sin, FONT(15), co >= 0 ? 'left' : 'right');
+    // graph
+    const X = t => gx0 + t/TAU*(gx1-gx0), Y = v => gy - v*A;
+    line(ctx,gx0,gy,gx1+8,gy,C.faint); line(ctx,gx0,gy-A-14,gx0,gy+A+14,C.faint);
+    line(ctx,gx0-4,Y(1),gx0+4,Y(1),C.faint); line(ctx,gx0-4,Y(-1),gx0+4,Y(-1),C.faint);
+    text(ctx,'1',gx0-10,Y(1),C.muted,BODY(13),'right'); text(ctx,'−1',gx0-10,Y(-1),C.muted,BODY(13),'right');
+    [['π/2','90°'],['π','180°'],['3π/2','270°'],['2π','360°']].forEach(([l,d],i) => {
+      const x = X((i+1)*PI/2); line(ctx,x,gy-4,x,gy+4,C.faint,1.5);
+      text(ctx,l,x,gy+16,C.muted,FONT(13)); text(ctx,d,x,gy+32,'rgba(171,164,220,.6)',BODY(11));
+    });
+    const curve = (f, col, to, lw) => { ctx.beginPath(); for (let i = 0; i <= 200; i++){ const t = i/200*to; i ? ctx.lineTo(X(t),Y(f(t))) : ctx.moveTo(X(t),Y(f(t))); } ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); };
+    curve(Math.cos,'rgba(54,226,255,.22)',TAU,2); curve(Math.sin,'rgba(255,79,163,.22)',TAU,2);
+    curve(Math.cos,C.cos,th,3.5); curve(Math.sin,C.sin,th,3.5);
+    [0,PI,TAU].forEach(z => { ctx.beginPath(); ctx.arc(X(z),gy,5,0,TAU); ctx.strokeStyle=C.sin; ctx.lineWidth=1.5; ctx.stroke(); });
+    text(ctx,'Nullstellen von sin: 0, π, 2π',gx1,gy+A+16,'rgba(255,79,163,.7)',BODY(12),'right');
+    line(ctx,X(th),gy-A-10,X(th),gy+A+10,'rgba(238,235,255,.22)',1.5);
+    if (side) line(ctx,px,py,X(th),Y(si),'rgba(255,79,163,.55)',1.5,[4,6]);
+    dot(ctx,X(th),Y(co),6,C.cos); dot(ctx,X(th),Y(si),6,C.sin);
+    text(ctx,'sin',gx1+4,Y(Math.sin(TAU))-12,C.sin,FONT(13),'right'); text(ctx,'cos',gx1+4,Y(1)-12,C.cos,FONT(13),'right');
+    dot(ctx,px,py,10,C.rad,C.deep);
+    const fr = piFrac(th);
+    $('#u-th').textContent = `${nf(deg(th),0)}°` + (fr ? ` = ${fr}` : ` = ${nf(th,2)} rad`);
+    $('#u-cos').textContent = nf(co); $('#u-sin').textContent = nf(si); $('#u-pyth').textContent = nf(co*co+si*si);
+  }
+  addTicker(cv, dt => {
+    if (playing){ const d = dt*.8; turned += d; th = (th + d) % TAU; checks(); }
+    draw();
+  });
+})();
+
+/* ---------- Level 5: triangle laws ---------- */
+(function(){
+  const cv = $('#tri-cv'), out = $('#tri-calc');
+  // relative positions so the triangle survives resizes
+  let P = {A:[.5,.16], B:[.14,.84], C:[.84,.84]}, active = null;
+  const s = makeCanvas(cv, draw);
+  const scale = () => Math.min(s.w, 560) / 11;  // px per length unit
+  drag(cv, (x,y,first) => {
+    const {w,h} = s;
+    if (first){
+      active = null; let best = 40;
+      for (const k in P){ const d = Math.hypot(P[k][0]*w - x, P[k][1]*h - y); if (d < best){ best = d; active = k; } }
+    }
+    if (active) P[active] = [clamp(x/w,.05,.95), clamp(y/h,.1,.9)];
+  }, () => active = null);
+  function geom(){
+    const {w,h} = s, u = scale(), pt = k => [P[k][0]*w, P[k][1]*h];
+    const A = pt('A'), B = pt('B'), Cc = pt('C');
+    const len = (p,q) => Math.hypot(p[0]-q[0], p[1]-q[1]) / u;
+    const a = len(B,Cc), b = len(Cc,A), c = len(A,B);
+    const ang = (o,p,q) => { const v1 = [p[0]-o[0],p[1]-o[1]], v2 = [q[0]-o[0],q[1]-o[1]]; return Math.acos(clamp((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)),-1,1)); };
+    return {A,B,Cc,a,b,c,al:ang(A,B,Cc), be:ang(B,Cc,A), ga:ang(Cc,A,B)};
+  }
+  let lastHtml = '';
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const g = geom(), {A,B,Cc} = g;
+    const cen = [(A[0]+B[0]+Cc[0])/3, (A[1]+B[1]+Cc[1])/3];
+    ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.lineTo(...Cc); ctx.closePath();
+    ctx.fillStyle = 'rgba(238,235,255,.05)'; ctx.fill(); ctx.strokeStyle = C.text; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+    const arcAt = (o,p,q,col,label,value) => {
+      const a1 = Math.atan2(p[1]-o[1],p[0]-o[0]), a2 = Math.atan2(q[1]-o[1],q[0]-o[0]);
+      let d = a2 - a1; while (d > PI) d -= TAU; while (d < -PI) d += TAU;
+      ctx.beginPath(); ctx.moveTo(...o); ctx.arc(o[0],o[1],30,a1,a1+d,d<0); ctx.closePath();
+      ctx.fillStyle = col.replace(')', ',.18)').replace('rgb','rgba'); ctx.fill();
+      const m = a1 + d/2; text(ctx,`${label} ${nf(deg(value),0)}°`,o[0]+48*Math.cos(m),o[1]+48*Math.sin(m),C.text,FONT(14));
+    };
+    const rightish = Math.abs(deg(g.ga) - 90) < .5;
+    arcAt(A,B,Cc,'rgb(171,164,220)','α',g.al); arcAt(B,Cc,A,'rgb(171,164,220)','β',g.be); arcAt(Cc,A,B, rightish ? 'rgb(124,242,154)' : 'rgb(54,226,255)','γ',g.ga);
+    const side = (p,q,l,v) => { const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2, dx = mx-cen[0], dy = my-cen[1], d = Math.hypot(dx,dy)||1; text(ctx,`${l} = ${nf(v,1)}`,mx+dx/d*22,my+dy/d*22,C.rad,FONT(15)); };
+    side(B,Cc,'a',g.a); side(Cc,A,'b',g.b); side(A,B,'c',g.c);
+    for (const [k,p] of [['A',A],['B',B],['C',Cc]]){ dot(ctx,p[0],p[1],active===k?13:10,C.rad,C.deep); text(ctx,k,p[0],p[1]+1,C.deep,FONT(12)); }
+
+    const r1 = g.a/Math.sin(g.al), r2 = g.b/Math.sin(g.be), r3 = g.c/Math.sin(g.ga);
+    const max = Math.max(r1,r2,r3) * 1.05, cg = Math.cos(g.ga), corr = -2*g.a*g.b*cg;
+    const cosG = (g.c**2 - g.a**2 - g.b**2) / (-2*g.a*g.b);
+    const html = `
+      <div class="ln"><b class="c-rad">Sinussatz</b></div>
+      <div class="ln">a / sin α = ${nf(g.a,1)} / ${nf(Math.sin(g.al))} = <b>${nf(r1)}</b></div>
+      <div class="ln">b / sin β = ${nf(g.b,1)} / ${nf(Math.sin(g.be))} = <b>${nf(r2)}</b></div>
+      <div class="ln">c / sin γ = ${nf(g.c,1)} / ${nf(Math.sin(g.ga))} = <b>${nf(r3)}</b></div>
+      <div class="bars"><span style="width:${r1/max*100}%"></span><span style="width:${r2/max*100}%"></span><span style="width:${r3/max*100}%"></span></div>
+      <div class="ln" style="margin-top:8px"><b class="c-cos">Kosinussatz</b></div>
+      <div class="ln">c² = ${nf(g.c**2,1)}</div>
+      <div class="ln">a² + b² − 2ab · cos γ = ${nf(g.a**2,1)} + ${nf(g.b**2,1)} ${corr >= 0 ? '+' : '−'} ${nf(Math.abs(corr),1)} = <b>${nf(g.a**2+g.b**2+corr,1)}</b></div>
+      <div class="ln" style="color:${rightish ? C.ok : C.muted}">${rightish ? 'γ = 90°: cos γ = 0, die Korrektur fällt weg. Übrig bleibt Pythagoras: c² = a² + b²'
+        : cg > 0 ? 'γ spitz: cos γ ist positiv, also wird etwas abgezogen. c ist kürzer als bei Pythagoras.'
+        : 'γ stumpf: cos γ ist negativ, minus mal minus gibt plus. c ist länger als bei Pythagoras.'}</div>
+      <div class="ln">Rückwärts: cos γ = (c² − a² − b²) / (−2ab) = ${nf(cosG)} → γ = arccos(${nf(cosG)}) = ${nf(deg(g.ga),1)}°</div>`;
+    if (html !== lastHtml){ out.innerHTML = html; lastHtml = html; }
+    if (rightish) award('l5-right');
+    if (deg(g.ga) > 100) award('l5-obtuse');
+  }
+  addTicker(cv, draw);
+
+  // quiz
+  const Q = [
+    ['Gegeben: zwei Winkel und die Seite dazwischen (WSW).','sin','Mit der Winkelsumme 180° bekommst du den dritten Winkel. Dann hast du einen Winkel mit der Seite gegenüber: Sinussatz.'],
+    ['Gegeben: zwei Winkel und eine Seite, die nicht dazwischen liegt (WWS).','sin','Winkel und gegenüberliegende Seite sind bekannt: Sinussatz.'],
+    ['Gegeben: zwei Seiten und der Winkel dazwischen (SWS).','cos','Der Winkel liegt zwischen den Seiten, keiner gegenüber: Kosinussatz.'],
+    ['Gegeben: alle drei Seiten, kein Winkel (SSS).','cos','Ohne Winkel geht der Sinussatz nicht. Kosinussatz nach cos γ umstellen, dann arccos.'],
+    ['Gegeben: zwei Seiten und der Winkel gegenüber der längeren (SsW).','sin','Winkel und Seite gegenüber sind bekannt: Sinussatz.']
+  ];
+  const right = new Set();
+  $('#quiz').innerHTML = Q.map((q,i) => `<div class="q" data-i="${i}"><p>${q[0]}</p><div class="row"><button class="btn" data-a="sin">Sinussatz</button><button class="btn" data-a="cos">Kosinussatz</button></div><div class="fb"></div></div>`).join('');
+  $('#quiz').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const box = b.closest('.q'), i = +box.dataset.i, ok = b.dataset.a === Q[i][1];
+    box.classList.toggle('right', ok); box.classList.toggle('wrong', !ok);
+    box.querySelector('.fb').textContent = (ok ? 'Richtig. ' : 'Nicht ganz. ') + Q[i][2];
+    ok ? right.add(i) : right.delete(i);
+    if (right.size === Q.length) award('l5-quiz');
+  });
+})();
+
+/* ---------- Level 6: angle sniper ---------- */
+(function(){
+  const cv = $('#snipe-cv'), next = $('#sn-next');
+  const FR = [];
+  for (const d of [2,3,4,6]) for (let n = 1; n < 2*d; n++) if (gcd(n,d) === 1) FR.push({th:n*PI/d, q:`θ = ${n===1?'':n}π/${d}`, sub:'Wo steht der Punkt?'});
+  const RADS = [1,2,3,4,5].map(k => ({th:k, q:`θ = ${k} rad`, sub:'Ganz ohne π. Denk an 1 rad ≈ 57°.'}));
+  const HINTS = [
+    {th:PI/2, q:'sin θ = 1', sub:'Wo ist der Punkt ganz oben?'},
+    {th:PI, q:'cos θ = −1', sub:'Ganz links.'},
+    {th:1.5*PI, q:'sin θ = −1', sub:'Wo ist der Punkt ganz unten?'},
+    {th:PI/4, q:'cos θ = sin θ > 0', sub:'Beide gleich und positiv.'},
+    {th:5*PI/4, q:'cos θ = sin θ < 0', sub:'Beide gleich und negativ.'},
+    {th:PI/3, q:'cos θ = ½, sin θ > 0', sub:'Halb nach rechts, oberhalb der Achse.'},
+    {th:PI/6, q:'sin θ = ½, cos θ > 0', sub:'Halb nach oben, rechts der Achse.'}
+  ];
+  const pick = (arr,n) => [...arr].sort(() => Math.random() - .5).slice(0,n);
+  let rounds = [], idx = 0, total = 0, guess = null, hover = null, over = false;
+  const s = makeCanvas(cv, draw);
+  const geo = () => ({cx:s.w/2, cy:s.h/2, R:s.w/2 - 34});
+  function newGame(){ rounds = pick([...pick(FR,6), ...pick(RADS,2), ...pick(HINTS,2)], 10); idx = 0; total = 0; over = false; startRound(); }
+  function startRound(){
+    guess = null; const r = rounds[idx];
+    $('#sn-q').textContent = r.q; $('#sn-sub').textContent = r.sub;
+    $('#sn-fb').textContent = 'Tipp auf den Kreis.';
+    $('#sn-round').textContent = `${idx+1}/10`; $('#sn-score').textContent = total;
+    next.disabled = true; next.textContent = idx === 9 ? 'Ergebnis zeigen' : 'Nächste Runde';
+  }
+  const angleAt = (x,y) => { const {cx,cy} = geo(); let a = Math.atan2(-(y-cy), x-cx); return a < 0 ? a + TAU : a; };
+  cv.addEventListener('pointermove', e => { hover = angleAt(...pos(cv,e)); });
+  cv.addEventListener('pointerleave', () => hover = null);
+  cv.addEventListener('pointerdown', e => {
+    if (guess !== null || over) return;
+    guess = angleAt(...pos(cv,e));
+    const r = rounds[idx], err = Math.abs(deg(angDiff(guess, r.th)));
+    const pts = Math.round(100 * Math.max(0, 1 - err/25));
+    total += pts; $('#sn-score').textContent = total;
+    const word = pts >= 95 ? 'Volltreffer! ' : pts >= 70 ? 'Stark. ' : pts > 0 ? 'Knapp. ' : 'Daneben. ';
+    $('#sn-fb').textContent = `${word}${pts} Punkte, ${nf(err,1)}° daneben. Gesucht war ${nf(deg(r.th),0)}°.`;
+    next.disabled = false; next.focus({preventScroll:true});
+  });
+  next.onclick = () => {
+    if (over){ newGame(); return; }
+    idx++;
+    if (idx < 10){ startRound(); return; }
+    over = true; guess = null;
+    if (total > save.best){ save.best = total; persist(); }
+    $('#sn-best').textContent = save.best;
+    $('#sn-q').textContent = `${total} Punkte`;
+    $('#sn-sub').textContent = total >= 900 ? 'Das ist Profi-Niveau.' : total >= 600 ? 'Sehr solide. Schaffst du 900?' : 'Übung macht den Sniper. Noch eine Runde?';
+    $('#sn-fb').textContent = '';
+    if (total >= 600) award('l6-600');
+    if (total >= 900) award('l6-900');
+    next.textContent = 'Nochmal spielen';
+  };
+  function draw(){
+    const {ctx,w,h} = s; if (!w) return; ctx.clearRect(0,0,w,h);
+    const {cx,cy,R} = geo();
+    line(ctx,cx-R-16,cy,cx+R+16,cy,C.faint); line(ctx,cx,cy-R-16,cx,cy+R+16,C.faint);
+    for (let i = 0; i < 24; i++){ const a = i*PI/12, l = i%6 ? 6 : 12; line(ctx,cx+(R-l)*Math.cos(a),cy-(R-l)*Math.sin(a),cx+(R+l)*Math.cos(a),cy-(R+l)*Math.sin(a),i%6?C.faint:C.muted,2); }
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.strokeStyle='rgba(238,235,255,.4)'; ctx.lineWidth=2; ctx.stroke();
+    dot(ctx,cx+R,cy,5,C.rad);
+    const P = a => [cx+R*Math.cos(a), cy-R*Math.sin(a)];
+    if (!over && guess === null && hover !== null){ const [x,y] = P(hover); line(ctx,cx,cy,x,y,'rgba(238,235,255,.25)',2,[4,6]); dot(ctx,x,y,8,'rgba(238,235,255,.35)'); }
+    if (guess !== null && !over){
+      const t = rounds[idx].th, [tx,ty] = P(t), [gx,gy] = P(guess);
+      ctx.beginPath(); ctx.arc(cx,cy,R*.35,0,-t,true); ctx.strokeStyle='rgba(255,210,63,.6)'; ctx.lineWidth=3; ctx.stroke();
+      const d = angDiff(t, guess);
+      ctx.beginPath(); ctx.arc(cx,cy,R,-guess,-(guess+d),d>0); ctx.strokeStyle=C.sin; ctx.lineWidth=6; ctx.stroke();
+      line(ctx,cx,cy,gx,gy,C.text,2.5); dot(ctx,gx,gy,9,C.text,C.deep);
+      line(ctx,cx,cy,tx,ty,C.ok,3); dot(ctx,tx,ty,10,C.ok,C.deep);
+    }
+  }
+  $('#sn-best').textContent = save.best;
+  newGame();
+  addTicker(cv, draw);
+})();
+
+window.KL = {award, addTicker, C};
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const {award, addTicker, C} = window.KL;
+const wrap = document.getElementById('three-wrap');
+document.getElementById('three-fallback').remove();
+const T = 4*Math.PI, L = T, WALL = -1.6;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+wrap.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const center = new THREE.Vector3(L/2, 0, 0);
+const cam = new THREE.OrthographicCamera(-1,1,1,-1,.1,400);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.target.copy(center); controls.enableDamping = true; controls.enablePan = false;
+controls.minZoom = .5; controls.maxZoom = 6;
+
+class Fn extends THREE.Curve { constructor(f, span=T){ super(); this.f = f; this.span = span; } getPoint(u, o = new THREE.Vector3()){ return this.f(u*this.span, o); } }
+const tube = (f, color, r, span, opacity=1) => {
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new Fn(f, span), 500, r, 10, false), new THREE.MeshBasicMaterial({color, transparent: opacity < 1, opacity}));
+  scene.add(m); return m;
+};
+tube((t,o) => o.set(t, Math.sin(t), Math.cos(t)), C.rad, .05);
+tube((t,o) => o.set(t, Math.sin(t), WALL), C.sin, .035);
+tube((t,o) => o.set(t, WALL, Math.cos(t)), C.cos, .035);
+tube((t,o) => o.set(-.6, Math.sin(t), Math.cos(t)), C.text, .025, 2*Math.PI, .7);
+
+function grid(build){
+  const pts = []; build(pts);
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:0xEEEBFF, transparent:true, opacity:.09})));
+}
+grid(p => { for (let x = 0; x <= L+.01; x += Math.PI/4){ p.push(new THREE.Vector3(x,-1.2,WALL), new THREE.Vector3(x,1.2,WALL), new THREE.Vector3(x,WALL,-1.2), new THREE.Vector3(x,WALL,1.2)); }
+  for (const v of [-1,-.5,0,.5,1]){ p.push(new THREE.Vector3(0,v,WALL), new THREE.Vector3(L,v,WALL), new THREE.Vector3(0,WALL,v), new THREE.Vector3(L,WALL,v)); } });
+const axis = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.6,0,0), new THREE.Vector3(L+.6,0,0)]);
+scene.add(new THREE.Line(axis, new THREE.LineBasicMaterial({color:0xEEEBFF, transparent:true, opacity:.35})));
+
+const ball = (r, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({color})); scene.add(m); return m; };
+const P = ball(.13, C.rad), Ps = ball(.09, C.sin), Pc = ball(.09, C.cos), Pf = ball(.08, C.text);
+const seg = (color, opacity=.6) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({color, transparent:true, opacity})); scene.add(l); return l; };
+const toWall = seg(C.sin), toFloor = seg(C.cos), spoke = seg(C.text, .8);
+const setSeg = (l, a, b) => { const p = l.geometry.attributes.position; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, b.x, b.y, b.z); p.needsUpdate = true; };
+
+let halfH = 3;
+function resize(){
+  const w = wrap.clientWidth, h = wrap.clientHeight, a = w/h;
+  renderer.setSize(w, h);
+  halfH = Math.max(2.8, (L+3)/(2*a));
+  cam.left = -halfH*a; cam.right = halfH*a; cam.top = halfH; cam.bottom = -halfH; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(wrap); resize();
+
+const VIEWS = {
+  front: {dir:new THREE.Vector3(-1,0,0), zoom:() => halfH/2.3},
+  side:  {dir:new THREE.Vector3(0,0,1), zoom:() => 1},
+  below: {dir:new THREE.Vector3(0,-1,.0002).normalize(), zoom:() => 1},
+  free:  {dir:new THREE.Vector3(-.55,.42,.72).normalize(), zoom:() => 1}
+};
+const DIST = 40, seen = new Set();
+cam.position.copy(center).addScaledVector(VIEWS.free.dir, DIST); cam.zoom = 1; cam.updateProjectionMatrix();
+let tween = null;
+function go(name){
+  const v = VIEWS[name];
+  const s0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(controls.target));
+  const s1 = new THREE.Spherical().setFromVector3(v.dir.clone().multiplyScalar(DIST));
+  let dT = s1.theta - s0.theta; while (dT > Math.PI) dT -= 2*Math.PI; while (dT < -Math.PI) dT += 2*Math.PI;
+  tween = {t:0, s0, s1, dT, z0:cam.zoom, z1:v.zoom(), name};
+  document.querySelectorAll('.btn.view').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+}
+document.querySelectorAll('.btn.view').forEach(b => b.onclick = () => go(b.dataset.view));
+controls.addEventListener('start', () => { tween = null; document.querySelectorAll('.btn.view').forEach(b => b.classList.remove('on')); });
+
+let t = 0;
+const tmp = new THREE.Vector3();
+addTicker(wrap, dt => {
+  if (!reduce) t = (t + dt*1.1) % T;
+  const s = Math.sin(t), c = Math.cos(t);
+  P.position.set(t, s, c); Ps.position.set(t, s, WALL); Pc.position.set(t, WALL, c); Pf.position.set(-.6, s, c);
+  setSeg(toWall, P.position, Ps.position); setSeg(toFloor, P.position, Pc.position); setSeg(spoke, tmp.set(t,0,0), P.position);
+  if (tween){
+    tween.t = Math.min(1, tween.t + dt/1.1);
+    const e = tween.t < .5 ? 2*tween.t*tween.t : 1 - Math.pow(-2*tween.t+2, 2)/2;
+    const sp = new THREE.Spherical(DIST, tween.s0.phi + (tween.s1.phi - tween.s0.phi)*e, tween.s0.theta + tween.dT*e);
+    cam.position.setFromSpherical(sp).add(controls.target);
+    cam.zoom = tween.z0 + (tween.z1 - tween.z0)*e; cam.updateProjectionMatrix();
+    if (tween.t >= 1){
+      if (tween.name !== 'free'){ seen.add(tween.name); if (seen.size === 3) award('l4-views'); }
+      tween = null;
+    }
+  }
+  controls.update();
+  renderer.render(scene, cam);
+});
+</script>
+</body>
+</html>
