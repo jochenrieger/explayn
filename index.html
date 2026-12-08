@@ -115,7 +115,7 @@ input[type=range]{-webkit-appearance:none; appearance:none; width:180px; height:
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--rad); border:3px solid var(--deep)}
 input[type=range]::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--rad); border:3px solid var(--deep)}
 label.tog{display:flex; gap:8px; align-items:center; color:var(--muted); font-size:.95rem; cursor:pointer}
-label.tog input{accent-color:var(--rad); width:18px; height:18px}
+label.tog input[type=checkbox]{accent-color:var(--rad); width:18px; height:18px}
 
 /* 3D */
 #three-wrap{position:relative; height:440px; background:var(--deep); border-radius:14px; overflow:hidden; cursor:grab}
@@ -673,11 +673,12 @@ $('#reset').onclick = () => { if (confirm('Alle XP und Aufgaben zurücksetzen?')
   const cv = $('#unit-cv'), play = $('#unit-play');
   let th = .6, playing = false, turned = 0;
   const s = makeCanvas(cv, draw);
-  function size(){ const narrow = cv.parentElement.clientWidth < 560; cv.style.height = narrow ? '560px' : '400px'; }
-  size(); new ResizeObserver(size).observe(cv.parentElement);
+  const SIDE_MIN = 700; // below this width the graph goes under the circle
+  function size(){ const h = cv.clientWidth >= SIDE_MIN ? '400px' : '560px'; if (cv.style.height !== h) cv.style.height = h; }
+  size(); new ResizeObserver(size).observe(cv);
   function lay(){
     const {w,h} = s;
-    if (w >= 640){ const R = Math.min(h/2-44, w*.2); return {R, cx:44+R, cy:h/2, gx0:44+2*R+56, gx1:w-28, gy:h/2, A:R, side:true}; }
+    if (w >= SIDE_MIN){ const R = Math.min(h/2-44, w*.2); return {R, cx:44+R, cy:h/2, gx0:44+2*R+56, gx1:w-28, gy:h/2, A:R, side:true}; }
     const R = Math.min(w/2-44, 125); return {R, cx:w/2, cy:R+40, gx0:44, gx1:w-20, gy:2*R+80+100, A:95, side:false};
   }
   function setTh(a){ const d = angDiff(a, th); turned += Math.abs(d); th = ((a % TAU) + TAU) % TAU; checks(); }
