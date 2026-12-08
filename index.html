@@ -120,9 +120,9 @@ label.tog input[type=checkbox]{accent-color:var(--rad); width:18px; height:18px}
 /* 3D */
 #three-wrap{position:relative; height:440px; background:var(--deep); border-radius:14px; overflow:hidden; cursor:grab}
 #three-wrap canvas{display:block}
-#three-wrap .legend{position:absolute; left:12px; bottom:10px; font-size:.85rem; line-height:1.5; pointer-events:none; text-shadow:0 1px 4px var(--deep)}
+.legend{display:flex; flex-wrap:wrap; gap:2px 18px; font-size:.9rem; margin:10px 4px 0}
 .btn.view.on{background:var(--text); color:var(--deep)}
-@media (max-width:640px){ #three-wrap{height:360px} }
+@media (max-width:640px){ #three-wrap{height:300px} }
 
 /* Triangle */
 .calc{font-variant-numeric:tabular-nums; margin-top:12px; display:grid; gap:4px}
@@ -308,8 +308,8 @@ footer{max-width:1180px; margin:96px auto 0; padding:32px 24px 64px; border-top:
     </div>
     <div class="stage">
       <div id="three-wrap"><p class="hint" style="padding:16px" id="three-fallback">3D wird geladen …</p>
-        <div class="legend"><span class="c-rad">Spirale:</span> der Punkt über die Zeit<br><span class="c-sin">Wand:</span> sein Schatten = sin<br><span class="c-cos">Boden:</span> sein Schatten = cos</div>
       </div>
+      <p class="legend"><span><b class="c-rad">Spirale:</b> der Punkt über die Zeit</span> <span><b class="c-sin">Wand:</b> sein Schatten = sin</span> <span><b class="c-cos">Boden:</b> sein Schatten = cos</span> <span><b>Weißer Kreis:</b> dreht sich mit, damit du ihn immer von vorn siehst</span></p>
       <div class="row">
         <button class="btn view" data-view="front">Von vorn: Kreis</button>
         <button class="btn view" data-view="side">Von der Seite: Sinus</button>
@@ -926,7 +926,8 @@ const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 wrap.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const center = new THREE.Vector3(L/2, 0, 0);
+const DISC_X = -1.9;  // centre of the turned circle in side and bottom view
+const center = new THREE.Vector3((L + DISC_X - 1)/2, 0, 0);
 const cam = new THREE.OrthographicCamera(-1,1,1,-1,.1,400);
 const controls = new OrbitControls(cam, renderer.domElement);
 controls.target.copy(center); controls.enableDamping = true; controls.enablePan = false;
@@ -940,7 +941,33 @@ const tube = (f, color, r, span, opacity=1) => {
 tube((t,o) => o.set(t, Math.sin(t), Math.cos(t)), C.rad, .05);
 tube((t,o) => o.set(t, Math.sin(t), WALL), C.sin, .035);
 tube((t,o) => o.set(t, WALL, Math.cos(t)), C.cos, .035);
-tube((t,o) => o.set(-.6, Math.sin(t), Math.cos(t)), C.text, .025, 2*Math.PI, .7);
+
+// The reference circle turns towards the camera, so it stays a circle in every view.
+// Pose: point = c + cos(t)·u + sin(t)·v
+const V3 = (x,y,z) => new THREE.Vector3(x,y,z);
+const POSES = {
+  front: {c:V3(-.6,0,0), u:V3(0,0,1), v:V3(0,1,0)},          // the helix itself seen head-on
+  side:  {c:V3(DISC_X,0,0), u:V3(1,0,0), v:V3(0,1,0)},       // height = sin, next to the sine wave
+  below: {c:V3(DISC_X,0,0), u:V3(0,0,1), v:V3(-1,0,0)}       // up = cos, next to the cosine wave
+};
+POSES.free = POSES.front;
+const disc = new THREE.Group(); disc.matrixAutoUpdate = false; scene.add(disc);
+const basic = (color, opacity=1) => new THREE.MeshBasicMaterial({color, transparent: opacity < 1, opacity});
+disc.add(new THREE.Mesh(new THREE.TubeGeometry(new Fn((t,o) => o.set(Math.cos(t), Math.sin(t), 0), 2*Math.PI), 120, .028, 8, true), basic(C.text, .8)));
+const discCos = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .02), basic(C.cos));
+const discSin = new THREE.Mesh(new THREE.BoxGeometry(.07, 1, .02), basic(C.sin));
+const discDot = new THREE.Mesh(new THREE.SphereGeometry(.11, 20, 14), basic(C.rad));
+disc.add(discCos, discSin, discDot);
+const cur = {c:V3(), u:V3(), v:V3()};
+function setPose(a, b, e){
+  cur.c.lerpVectors(a.c, b.c, e);
+  cur.u.lerpVectors(a.u, b.u, e).normalize();
+  cur.v.lerpVectors(a.v, b.v, e); cur.v.addScaledVector(cur.u, -cur.u.dot(cur.v)).normalize();
+  disc.matrix.makeBasis(cur.u, cur.v, V3().crossVectors(cur.u, cur.v)).setPosition(cur.c);
+  disc.matrixWorldNeedsUpdate = true;
+}
+let poseFrom = POSES.free, poseTo = POSES.free;
+setPose(poseTo, poseTo, 1);
 
 function grid(build){
   const pts = []; build(pts);
@@ -953,16 +980,16 @@ const axis = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.6,0,0
 scene.add(new THREE.Line(axis, new THREE.LineBasicMaterial({color:0xEEEBFF, transparent:true, opacity:.35})));
 
 const ball = (r, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({color})); scene.add(m); return m; };
-const P = ball(.13, C.rad), Ps = ball(.09, C.sin), Pc = ball(.09, C.cos), Pf = ball(.08, C.text);
+const P = ball(.13, C.rad), Ps = ball(.09, C.sin), Pc = ball(.09, C.cos);
 const seg = (color, opacity=.6) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({color, transparent:true, opacity})); scene.add(l); return l; };
-const toWall = seg(C.sin), toFloor = seg(C.cos), spoke = seg(C.text, .8);
+const toWall = seg(C.sin), toFloor = seg(C.cos), spoke = seg(C.text, .8), toDisc = seg(C.rad, .5), discSpoke = seg(C.text, .9);
 const setSeg = (l, a, b) => { const p = l.geometry.attributes.position; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, b.x, b.y, b.z); p.needsUpdate = true; };
 
 let halfH = 3;
 function resize(){
   const w = wrap.clientWidth, h = wrap.clientHeight, a = w/h;
   renderer.setSize(w, h);
-  halfH = Math.max(2.8, (L+3)/(2*a));
+  halfH = Math.max(2.8, (L - DISC_X + 2.4)/(2*a));
   cam.left = -halfH*a; cam.right = halfH*a; cam.top = halfH; cam.bottom = -halfH; cam.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(wrap); resize();
@@ -982,17 +1009,23 @@ function go(name){
   const s1 = new THREE.Spherical().setFromVector3(v.dir.clone().multiplyScalar(DIST));
   let dT = s1.theta - s0.theta; while (dT > Math.PI) dT -= 2*Math.PI; while (dT < -Math.PI) dT += 2*Math.PI;
   tween = {t:0, s0, s1, dT, z0:cam.zoom, z1:v.zoom(), name};
+  poseFrom = {c:cur.c.clone(), u:cur.u.clone(), v:cur.v.clone()}; poseTo = POSES[name];
   document.querySelectorAll('.btn.view').forEach(b => b.classList.toggle('on', b.dataset.view === name));
 }
 document.querySelectorAll('.btn.view').forEach(b => b.onclick = () => go(b.dataset.view));
 controls.addEventListener('start', () => { tween = null; document.querySelectorAll('.btn.view').forEach(b => b.classList.remove('on')); });
 
 let t = 0;
-const tmp = new THREE.Vector3();
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
 addTicker(wrap, dt => {
   if (!reduce) t = (t + dt*1.1) % T;
   const s = Math.sin(t), c = Math.cos(t);
-  P.position.set(t, s, c); Ps.position.set(t, s, WALL); Pc.position.set(t, WALL, c); Pf.position.set(-.6, s, c);
+  P.position.set(t, s, c); Ps.position.set(t, s, WALL); Pc.position.set(t, WALL, c);
+  discCos.scale.x = Math.max(Math.abs(c), 1e-3); discCos.position.set(c/2, 0, 0);
+  discSin.scale.y = Math.max(Math.abs(s), 1e-3); discSin.position.set(c, s/2, 0);
+  discDot.position.set(c, s, 0);
+  const dw = tmp2.copy(cur.c).addScaledVector(cur.u, c).addScaledVector(cur.v, s);
+  setSeg(toDisc, dw, P.position); setSeg(discSpoke, cur.c, dw);
   setSeg(toWall, P.position, Ps.position); setSeg(toFloor, P.position, Pc.position); setSeg(spoke, tmp.set(t,0,0), P.position);
   if (tween){
     tween.t = Math.min(1, tween.t + dt/1.1);
@@ -1000,6 +1033,7 @@ addTicker(wrap, dt => {
     const sp = new THREE.Spherical(DIST, tween.s0.phi + (tween.s1.phi - tween.s0.phi)*e, tween.s0.theta + tween.dT*e);
     cam.position.setFromSpherical(sp).add(controls.target);
     cam.zoom = tween.z0 + (tween.z1 - tween.z0)*e; cam.updateProjectionMatrix();
+    setPose(poseFrom, poseTo, e);
     if (tween.t >= 1){
       if (tween.name !== 'free'){ seen.add(tween.name); if (seen.size === 3) award('l4-views'); }
       tween = null;
