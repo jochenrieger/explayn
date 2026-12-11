@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><Lesson Title> – explayn</title>
 <meta name="description" content="<Short lesson description>">
-<meta name="theme-color" content="#1A1442">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
@@ -14,147 +13,50 @@
 <meta property="og:image" content="https://jochenrieger.github.io/explayn/<subject>/<lesson>/og.png">
 <meta property="og:url" content="https://jochenrieger.github.io/explayn/<subject>/<lesson>/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --ink:#1A1442; --ink-2:#221B55; --ink-3:#2E2470; --deep:#130E33;
-  --line:rgba(238,235,255,.13); --grid:rgba(238,235,255,.045);
-  --text:#EEEBFF; --muted:#ABA4DC;
-  --accent:#36E2FF; --gold:#FFD23F; --ok:#7CF29A;
-  --display:"Bricolage Grotesque", system-ui, sans-serif;
-  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:72px}
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-body{
-  margin:0; color:var(--text); font:17px/1.6 var(--body);
-  background-color:var(--ink);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px;
-}
-h1,h2,h3{font-family:var(--display); margin:0; font-weight:800; letter-spacing:-.025em}
-p{margin:0 0 1em}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
-
-.top{
-  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; padding:10px 24px;
-  background:rgba(26,20,66,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
-}
-.hub-back{
-  display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px;
-  border:1px solid var(--line); background:rgba(238,235,255,.04);
-  font:700 .85rem var(--display); color:var(--muted); text-decoration:none; white-space:nowrap;
-}
-.hub-back:hover{color:var(--text); border-color:rgba(238,235,255,.3)}
-.brand{font-family:var(--display); font-weight:800; font-size:1.15rem; text-decoration:none}
-.progress-pill{margin-left:auto; font:700 .88rem var(--display); color:var(--ok)}
-@media (max-width:640px){ .hub-back span{display:none} .top{padding:8px 16px} }
-
-main{max-width:1180px; margin:0 auto; padding:56px 24px 80px}
-.hero{max-width:44em; margin-bottom:56px}
-.hero h1{font-size:clamp(2.4rem,6vw,4.5rem); line-height:.98; margin-bottom:16px}
-.hero p{font-size:1.12rem; color:var(--muted)}
-
-.level{padding-top:48px}
-.level-body{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px; align-items:start; margin-top:20px}
-@media (max-width:900px){ .level-body{grid-template-columns:1fr; gap:24px} }
-.stage{background:var(--ink-2); border:1px solid var(--line); border-radius:24px; padding:16px}
-.stage canvas{display:block; width:100%; height:320px; background:var(--deep); border-radius:14px; touch-action:none}
-
-.merke{margin:1.4em 0; padding:14px 18px; border-radius:14px; background:rgba(255,210,63,.08); border:1px solid rgba(255,210,63,.3)}
-.merke b{font-family:var(--display); color:var(--gold); display:block; margin-bottom:2px}
-
-.quests{list-style:none; padding:0; margin:1.2em 0 0; display:grid; gap:8px}
-.quests li{display:flex; gap:12px; align-items:center; padding:9px 14px; border-radius:12px; background:rgba(238,235,255,.04); border:1px solid var(--line)}
-.quests li.done{color:var(--muted)}
-.quests .check{width:20px; height:20px; flex:none; border-radius:50%; border:2px solid var(--muted); display:grid; place-items:center; font-size:.75rem; color:var(--deep)}
-.quests li.done .check{background:var(--ok); border-color:var(--ok)}
-.quests li.done .check::after{content:"✓"; font-weight:700}
-
-.btn{font:700 .95rem var(--display); color:var(--deep); background:var(--gold); border:0; border-radius:999px; padding:10px 18px; cursor:pointer}
-footer{max-width:1180px; margin:72px auto 0; padding:24px; border-top:1px solid var(--line); color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px}
+  /* Neutral structural starter — replace freely with whatever palette,
+     typography, and layout fit the subject best (light or dark). */
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #ddd; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  footer { max-width: 1120px; margin: 48px auto 0; padding: 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
-<header class="top">
-  <a class="hub-back" href="../../" aria-label="Zurück zu explayn">← <span>explayn</span></a>
-  <a class="brand" href="#top"><Lesson Title></a>
-  <span class="progress-pill" id="prog">0 / 1</span>
+<header>
+  <a href="../../" aria-label="Back to explayn">← explayn</a>
+  <strong><Lesson Title></strong>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <h1><Headline></h1>
-    <p><One-paragraph hook explaining what the learner will explore hands-on.></p>
-  </section>
-
-  <section class="level" id="l1">
-    <h2>Level 1: <First Discovery></h2>
-    <div class="level-body">
-      <div>
-        <p><Short guided explanation encouraging experimentation before formulas.></p>
-        <div class="merke"><b>Merke</b><Key takeaway></div>
-        <ul class="quests">
-          <li data-quest="l1-demo"><span class="check"></span><First interactive quest></li>
-        </ul>
-      </div>
-      <div class="stage">
-        <canvas id="stage-1" aria-label="<Accessible description of interactive stage>"></canvas>
-        <div style="margin-top:12px">
-          <button class="btn" id="demo-btn" type="button">Ausprobieren</button>
-        </div>
-      </div>
-    </div>
-  </section>
+<main>
+  <h1><Lesson Title></h1>
+  <p><Build the visual world and interactions that fit this subject best.></p>
 </main>
 
 <footer>
-  <span>Fortschritt wird nur lokal im Browser gespeichert.</span>
-  <button class="btn" id="reset" type="button" style="background:var(--ink-3);color:var(--text)">Fortschritt zurücksetzen</button>
+  <span>Progress stays locally in this browser.</span>
+  <button id="reset" type="button">Reset progress</button>
 </footer>
 
 <script>
+// Optional hub-compatible progress hook (remove if this lesson has no tracked tasks).
 const STORAGE_KEY = "explayn:<subject>:<lesson>:v1";
-const QUEST_IDS = ["l1-demo"];
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 let save = { done: {} };
 try { save = JSON.parse(localStorage.getItem(STORAGE_KEY)) || save; } catch {}
 save.done = save.done || {};
 
-function persist() {
+function completeTask(id) {
+  if (save.done[id]) return;
+  save.done[id] = 1;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch {}
 }
 
-function renderProgress() {
-  const count = QUEST_IDS.filter(id => save.done[id]).length;
-  document.getElementById("prog").textContent = `${count} / ${QUEST_IDS.length}`;
-  document.querySelectorAll("[data-quest]").forEach(el => {
-    el.classList.toggle("done", Boolean(save.done[el.dataset.quest]));
-  });
-}
-
-function completeQuest(id) {
-  if (save.done[id]) return;
-  save.done[id] = 1;
-  persist();
-  renderProgress();
-}
-
-document.getElementById("demo-btn").onclick = () => completeQuest("l1-demo");
 document.getElementById("reset").onclick = () => {
-  if (confirm("Fortschritt für diese Lektion zurücksetzen?")) {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  }
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
 };
-
-renderProgress();
 </script>
 </body>
 </html>
