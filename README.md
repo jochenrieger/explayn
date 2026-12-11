@@ -1,39 +1,44 @@
-# Kreislauf
+# explayn
 
-Interaktive Lernseite: π, Bogenmaß, Einheitskreis, Sinuskurve, Sinus- und Kosinussatz zum Ausprobieren statt Auswendiglernen
+Didactically crafted, interactive learning pages across multiple subjects — *explain it by playing with it*.
 
-**Live:** https://jochenrieger.github.io/kreislauf/
+**Live:** https://jochenrieger.github.io/explayn/
 
-![Startseite von Kreislauf](og.png)
+## Lessons
 
-## Levels
+### Mathematics (`math/`)
+- **[Kreislauf](math/kreislauf/)** *(DE)* — π, radians, the unit circle, a 3D helix, laws of sines & cosines, and an angle sniper challenge across 6 interactive levels.
 
-1. **π** – Rad einmal abrollen, Umfang mit dem Durchmesser vergleichen; π mit Zufallsregen schätzen (Monte-Carlo)
-2. **Bogenmaß** – Radius als Maßband um den Kreis wickeln, Winkel ziehen und in Grad, rad und Vielfachen von π ablesen
-3. **Sinus und Kosinus** – Punkt auf dem Einheitskreis drehen, cos und sin als Koordinaten sehen, Sinus- und Kosinuskurve live mitzeichnen
-4. **3D-Spirale** – Kreisbewegung über die Zeit: von vorn ein Kreis, von der Seite die Sinuswelle, von unten die Kosinuswelle
-5. **Sinussatz und Kosinussatz** – Dreieck mit ziehbaren Ecken, alle Werte live; Quiz „Welcher Satz hilft?“ (WSW, WWS, SsW, SWS, SSS)
-6. **Winkel-Sniper** – 10 Runden: Winkel im Bogenmaß oder Hinweis zu cos und sin, Stelle am Kreis antippen
+## Repository Structure
 
-## Funktionen
+```text
+explayn/
+├── index.html                  # GitHub Pages splash screen / lesson catalog
+├── catalog.js                  # Single source of truth for subjects & lessons
+├── AGENTS.md                   # Didactic & technical authoring guidelines
+├── templates/
+│   └── lesson-starter/         # Self-contained HTML starter + brief.md template
+└── <subject>/
+    ├── index.html              # Redirects /<subject>/ → /?subject=<subject>
+    └── <lesson>/               # Self-contained lesson (index.html, assets, og.png)
+        └── raw/                # Local-only notes & scans (gitignored)
+```
 
-- Aufgaben pro Level mit XP und Rängen
-- Fortschritt bleibt im Browser gespeichert (localStorage), kein Konto, keine Datenübertragung
-- Für Handy und Tablet gebaut; auf iPhone und iPad über „Teilen → Zum Home-Bildschirm“ als App-Symbol ablegen
-- Berücksichtigt die Systemeinstellung „Bewegung reduzieren“
+## Philosophy
 
-## Technik
+- **Zero build step:** Plain HTML, CSS, and JavaScript served directly by GitHub Pages from `main:/`.
+- **Self-contained lessons:** Each lesson is an independent folder with its own assets and design freedom.
+- **Local-only progress:** Quests and progress stay in `localStorage` on the learner's device — no accounts, no tracking. Because all lessons share the same origin, the splash screen reads progress directly to show completion status.
+- **English slugs, multilingual-ready:** Folder paths and documentation are in English (`math/kreislauf/`), while lessons can be authored in German (`de`), English (`en`), or both.
 
-- Eine HTML-Datei, kein Build-Schritt
-- Canvas 2D für die Levels 1–3, 5 und 6
-- Three.js 0.187 per Import Map von jsDelivr für Level 4
-- Schriften: Bricolage Grotesque, Atkinson Hyperlegible (Google Fonts)
-- Braucht Internet für Schriften und Three.js; ohne Internet laufen alle Levels außer der 3D-Spirale
-
-## Lokal starten
+## Local Preview
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Dann http://localhost:8000 öffnen. Direkt per Doppelklick geht auch, solange Internet da ist.
+Open http://localhost:8000 (or open `index.html` directly). Add `?drafts=1` to preview lessons marked `status: "draft"` in `catalog.js`.
+
+## Adding a New Lesson
+
+See [AGENTS.md](AGENTS.md) for didactic standards and the step-by-step authoring checklist.

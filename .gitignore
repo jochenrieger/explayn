@@ -1,2 +1,55 @@
-notizen-markiert.jpg
+# Local working material & raw sources (scans, handwritten notes, reference photos)
+**/raw/
+**/_local/
+
+# Heavy media (keep videos, audio, and 3D assets out of git for now)
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.m4v
+*.wav
+*.aiff
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.glb
+*.gltf
+*.obj
+*.fbx
+*.usdz
+
+# Camera RAW, uncompressed images & source design files
+# (Small optimized .svg, .png, .webp, .jpg outside raw/ are tracked normally)
+*.heic
+*.heif
+*.tif
+*.tiff
+*.bmp
+*.dng
+*.cr2
+*.nef
+*.psd
+*.ai
+*.afdesign
+*.afphoto
+*.fig
+*.sketch
+*.xcf
+*.blend
+
+# Heavy documents & archives
+*.pdf
+*.pptx
+*.key
+*.zip
+*.tar.gz
+*.dmg
+
+# OS & editor noise
 .DS_Store
+Thumbs.db
+*.swp
+*~

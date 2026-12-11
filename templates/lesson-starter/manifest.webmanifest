@@ -1,0 +1,10 @@
+{
+  "name": "<Lesson Title> – explayn",
+  "short_name": "<Lesson Title>",
+  "description": "<Short lesson description>",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1A1442",
+  "theme_color": "#1A1442",
+  "lang": "de"
+}
