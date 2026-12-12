@@ -1,3 +1,6 @@
+# Generated standalone single-file bundles (run: python3 scripts/bundle.py)
+dist/
+
 # Local working material & raw sources (scans, handwritten notes, reference photos)
 **/raw/
 **/_local/

@@ -44,6 +44,15 @@ python3 -m http.server 8000
 
 Open http://localhost:8000 (or open `index.html` directly). Append `?drafts=1` to preview lessons marked `status: "draft"` in `catalog.js`.
 
+## Standalone Offline Bundles (`dist/`)
+
+To export any lesson as a single self-contained `index.html` (all local images embedded, no server or extra folders needed — ready to email or double-click):
+
+```sh
+python3 scripts/bundle.py crafts/kekshaus   # single lesson → dist/crafts/kekshaus/index.html
+python3 scripts/bundle.py                   # all lessons
+```
+
 ## Creating New Lessons
 
 Read [AGENTS.md](AGENTS.md) (also symlinked as [CLAUDE.md](CLAUDE.md)) for the full didactic philosophy, technical baseline, and step-by-step checklist for adding new subjects and lessons.
