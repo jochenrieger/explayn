@@ -1,0 +1,2955 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Kekshaus – Bastel-Film für Kinder | explayn</title>
+<meta name="description" content="Ein interaktiver Bastel-Film für Grundschulkinder (ab 6 Jahren): So baust du aus 3 Butterkeksen, Zuckerkleber, Gummibärchen und Smarties dein eigenes Kekshaus!">
+<meta name="theme-color" content="#F59E0B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mein Kekshaus – Bastel-Film für Kinder | explayn">
+<meta property="og:description" content="Aus 3 Butterkeksen, Zuckerkleber, Gummibärchen und Smarties ein süßes Kekshaus bauen – Schritt für Schritt als interaktiver Kinder-Film.">
+<meta property="og:image" content="https://jochenrieger.github.io/explayn/crafts/kekshaus/og.png">
+<meta property="og:url" content="https://jochenrieger.github.io/explayn/crafts/kekshaus/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFF7E8;
+  --bg-dot: rgba(232, 166, 82, 0.22);
+  --wood-1: #F3BA67;
+  --wood-2: #DF953F;
+  --wood-3: #B56E22;
+  --cream: #FFFDF8;
+  --card: #FFFFFF;
+  --ink: #3D2614;
+  --ink-soft: #7A583B;
+  --green: #22C55E;
+  --green-dark: #15803D;
+  --berry: #FF4D6D;
+  --berry-dark: #C81E45;
+  --sky: #38BDF8;
+  --sky-dark: #0284C7;
+  --sun: #FACC15;
+  --sun-dark: #CA8A04;
+  --purple: #A855F7;
+  --display: "Fredoka", ui-rounded, "SF Pro Rounded", "Comic Sans MS", system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--body);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 220, 148, 0.45) 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(255, 182, 193, 0.32) 0%, transparent 34%),
+    radial-gradient(circle at 80% 90%, rgba(167, 243, 208, 0.34) 0%, transparent 40%),
+    radial-gradient(var(--bg-dot) 2px, transparent 2px);
+  background-size: auto, auto, auto, 28px 28px;
+}
+
+button, a { font-family: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3.5px solid var(--sky-dark);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+/* ===== Top Kids Chrome Bar ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: rgba(255, 249, 237, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 3px solid rgba(223, 149, 63, 0.25);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 2px solid rgba(181, 110, 34, 0.22);
+  text-decoration: none;
+  font: 700 0.92rem var(--display);
+  color: var(--ink-soft);
+  box-shadow: 0 3px 0 rgba(181, 110, 34, 0.16);
+  transition: transform 0.12s, background 0.12s;
+}
+.back-link:hover { background: #FFF5DF; color: var(--ink); }
+.back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(181, 110, 34, 0.16); }
+
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 clamp(1.18rem, 2.4vw, 1.55rem) var(--display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.brand-title svg { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 2px 3px rgba(181,110,34,.22)); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background: #F6E6C9;
+  border: 2px solid rgba(181, 110, 34, 0.22);
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 15px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 700 0.96rem var(--display);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+.mode-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(181, 110, 34, 0.22);
+}
+.mode-btn:active { transform: scale(0.96); }
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(181, 110, 34, 0.24);
+  background: var(--card);
+  font: 700 0.92rem var(--display);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(181, 110, 34, 0.18);
+  transition: transform 0.12s, background 0.15s;
+}
+.icon-pill:hover { background: #FFF5E0; }
+.icon-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(181, 110, 34, 0.18); }
+.icon-pill[aria-pressed="false"] { opacity: 0.72; background: #F5ECE0; }
+
+/* ===== Main Layout ===== */
+main {
+  width: 100%;
+  max-width: 920px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 14px 16px 26px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===== Storybook Wooden Cinema Frame ===== */
+.cinema-frame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(155deg, #F8CB7C 0%, var(--wood-1) 42%, var(--wood-2) 100%);
+  border: 4px solid var(--wood-3);
+  box-shadow:
+    0 14px 0 #C47B2B,
+    0 24px 44px rgba(102, 57, 15, 0.22),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Cute corner candy pins on the wooden storybook frame */
+.pin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 4px rgba(61, 38, 20, 0.3), inset 0 3px 4px rgba(255, 255, 255, 0.55);
+  z-index: 6;
+  pointer-events: none;
+}
+.pin.tl { top: 8px; left: 8px; background: var(--berry); }
+.pin.tr { top: 8px; right: 8px; background: var(--sky); }
+.pin.bl { bottom: 8px; left: 8px; background: var(--sun); }
+.pin.br { bottom: 8px; right: 8px; background: var(--green); }
+
+/* Stage wrapper (16:9 photorealistic cinema screen) */
+.stage-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #E8D5B9;
+  border: 4px solid #FFFFFF;
+  box-shadow: inset 0 0 0 2px rgba(61, 38, 20, 0.12), 0 4px 12px rgba(61, 38, 20, 0.18);
+  user-select: none;
+}
+
+.stage-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#decorate-svg {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Top-left floating step pill inside cinema */
+.step-chip {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 5px 14px rgba(61, 38, 20, 0.22);
+  font: 700 clamp(0.9rem, 1.8vw, 1.08rem) var(--display);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.step-num-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--berry);
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ingredient-pills {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 8;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.93);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(61, 38, 20, 0.18);
+  font: 700 0.9rem var(--display);
+  color: var(--ink);
+}
+
+/* Inviting Big Play Curtain Overlay (before first play & on Finale) */
+.cinema-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(61, 38, 20, 0.28) 0%, rgba(61, 38, 20, 0.56) 100%);
+  text-align: center;
+  transition: opacity 0.28s ease;
+}
+.cinema-overlay[hidden] { display: none; }
+
+.overlay-card {
+  background: rgba(255, 252, 244, 0.96);
+  border: 4px solid #FFFFFF;
+  border-radius: 28px;
+  padding: clamp(16px, 3vw, 26px) clamp(20px, 4vw, 36px);
+  box-shadow: 0 14px 36px rgba(61, 38, 20, 0.34);
+  max-width: 520px;
+}
+
+.overlay-card h2 {
+  margin: 0 0 6px;
+  font: 700 clamp(1.35rem, 3.2vw, 2.05rem) var(--display);
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.overlay-card p {
+  margin: 0 0 18px;
+  font: 700 clamp(0.98rem, 2vw, 1.16rem) var(--body);
+  color: var(--ink-soft);
+}
+
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ===== Chunky Candy 3D Buttons ===== */
+.candy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 12px 24px;
+  border: 3px solid #FFFFFF;
+  border-radius: 999px;
+  font: 700 clamp(1.02rem, 2vw, 1.2rem) var(--display);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+  text-decoration: none;
+}
+.candy-btn:hover { filter: brightness(1.05); transform: translateY(-2px); }
+.candy-btn:active { transform: translateY(3px); }
+
+.candy-btn.green {
+  background: linear-gradient(180deg, #4ADE80 0%, var(--green) 100%);
+  box-shadow: 0 6px 0 var(--green-dark), 0 10px 20px rgba(21, 128, 61, 0.3);
+}
+.candy-btn.green:active { box-shadow: 0 2px 0 var(--green-dark); }
+
+.candy-btn.berry {
+  background: linear-gradient(180deg, #FF758F 0%, var(--berry) 100%);
+  box-shadow: 0 6px 0 var(--berry-dark), 0 10px 20px rgba(200, 30, 69, 0.28);
+}
+.candy-btn.berry:active { box-shadow: 0 2px 0 var(--berry-dark); }
+
+.candy-btn.sky {
+  background: linear-gradient(180deg, #7DD3FC 0%, var(--sky) 100%);
+  box-shadow: 0 6px 0 var(--sky-dark), 0 10px 20px rgba(2, 132, 199, 0.28);
+}
+.candy-btn.sky:active { box-shadow: 0 2px 0 var(--sky-dark); }
+
+.candy-btn.sun {
+  background: linear-gradient(180deg, #FDE047 0%, var(--sun) 100%);
+  color: var(--ink);
+  box-shadow: 0 6px 0 var(--sun-dark), 0 10px 18px rgba(202, 138, 4, 0.25);
+}
+.candy-btn.sun:active { box-shadow: 0 2px 0 var(--sun-dark); }
+
+.candy-btn.soft {
+  background: var(--card);
+  color: var(--ink);
+  border-color: rgba(181, 110, 34, 0.24);
+  box-shadow: 0 5px 0 rgba(181, 110, 34, 0.25);
+}
+.candy-btn.soft:active { box-shadow: 0 2px 0 rgba(181, 110, 34, 0.25); }
+
+.candy-btn.pulse {
+  animation: gentlePulse 1.8s ease-in-out infinite;
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+/* ===== Video Story Caption & Controls Panel ===== */
+.story-panel {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 3px solid rgba(223, 149, 63, 0.34);
+  box-shadow: 0 7px 0 rgba(223, 149, 63, 0.22), 0 12px 24px rgba(102, 57, 15, 0.08);
+  padding: 13px 18px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.story-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.story-text-wrap { flex: 1; min-width: 0; }
+
+.story-heading {
+  margin: 0 0 3px;
+  font: 700 clamp(1.2rem, 2.5vw, 1.55rem) var(--display);
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.story-sentence {
+  margin: 0;
+  font: 700 clamp(1.05rem, 2.1vw, 1.32rem) var(--body);
+  color: #5C3A1E;
+  line-height: 1.42;
+}
+
+/* ===== Timeline Scrubber + 7 Candy Step Pearls ===== */
+.timeline-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scrubber-track {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: #F4E6CE;
+  border: 2px solid rgba(181, 110, 34, 0.22);
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.scrubber-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #FF5C7A,
+    #FF5C7A 12px,
+    #FF85A1 12px,
+    #FF85A1 24px
+  );
+  transition: width 0.06s linear;
+}
+
+.step-pearls {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pearl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  border: 2.5px solid rgba(181, 110, 34, 0.18);
+  background: #FFF9EE;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.pearl:hover { background: #FFF0D4; transform: translateY(-2px); }
+.pearl:active { transform: scale(0.96); }
+
+.pearl-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 0.98rem var(--display);
+  background: #F2DEC0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pearl-label {
+  font: 700 0.78rem var(--display);
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pearl.done .pearl-num {
+  background: var(--green);
+  color: #FFFFFF;
+}
+.pearl.active {
+  background: #FFF1CC;
+  border-color: var(--berry);
+  box-shadow: 0 4px 0 rgba(255, 77, 109, 0.28);
+}
+.pearl.active .pearl-num {
+  background: var(--berry);
+  color: #FFFFFF;
+  transform: scale(1.1);
+}
+.pearl.active .pearl-label { color: var(--ink); }
+
+/* Transport Bar */
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.transport .candy-btn.play-main {
+  min-width: 196px;
+  font-size: 1.2rem;
+}
+
+/* ===== Interactive Decorate Sandbox ("Selber verzieren!") ===== */
+.decorate-panel {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 3px solid rgba(223, 149, 63, 0.34);
+  box-shadow: 0 8px 0 rgba(223, 149, 63, 0.22), 0 14px 28px rgba(102, 57, 15, 0.08);
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.decorate-panel[hidden], .cinema-mode-only[hidden], .decorate-mode-only[hidden] { display: none !important; }
+
+.decorate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.decorate-head h2 {
+  margin: 0;
+  font: 700 clamp(1.18rem, 2.3vw, 1.45rem) var(--display);
+}
+.decorate-head p {
+  margin: 2px 0 0;
+  font: 700 0.98rem var(--body);
+  color: var(--ink-soft);
+}
+
+.candy-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #FFF6E3;
+  border: 2.5px dashed rgba(223, 149, 63, 0.5);
+}
+
+.tray-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tray-divider {
+  width: 2px;
+  height: 38px;
+  background: rgba(181, 110, 34, 0.2);
+  margin: 0 4px;
+}
+
+.treat-btn {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  border: 3px solid transparent;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 rgba(181, 110, 34, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.treat-btn:hover { transform: translateY(-2px); }
+.treat-btn:active { transform: scale(0.94); }
+.treat-btn[aria-pressed="true"] {
+  border-color: var(--berry);
+  background: #FFF1F4;
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 6px 0 rgba(255, 77, 109, 0.32);
+}
+.treat-btn svg { width: 38px; height: 38px; display: block; pointer-events: none; }
+
+.decorate-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.decorate-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  border: 2px solid #86EFAC;
+  color: #166534;
+  font: 700 1rem var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating celebrate toast in decorate mode */
+.decorate-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 3px solid #FACC15;
+  box-shadow: 0 8px 20px rgba(61, 38, 20, 0.25);
+  font: 700 1.05rem var(--display);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.decorate-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+/* ===== Footer ===== */
+footer {
+  max-width: 1080px;
+  width: 100%;
+  margin: 4px auto 24px;
+  padding: 12px 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.reset-link {
+  border: 2px solid rgba(181, 110, 34, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font: 700 0.85rem var(--display);
+  cursor: pointer;
+}
+.reset-link:hover { background: #FFFFFF; color: var(--ink); }
+
+/* ===== SVG Stage Micro-Animations ===== */
+@keyframes popScale {
+  0% { transform: scale(0.18) rotate(-10deg); opacity: 0; }
+  55% { transform: scale(1.22) rotate(5deg); opacity: 1; }
+  78% { transform: scale(0.93) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes hintSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes hintBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+.placed-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popScale 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.hint-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hintSpin 14s linear infinite;
+}
+.hint-bob {
+  animation: hintBob 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candy-btn.pulse, .hint-spin, .hint-bob { animation: none; }
+  .placed-pop { animation: none; }
+  .candy-btn:hover, .pearl:hover, .treat-btn:hover { transform: none; }
+}
+
+/* Fullscreen teacher smartboard view */
+.cinema-frame:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #3B2311;
+  border-radius: 0;
+  border: 0;
+  padding: 18px;
+}
+.cinema-frame:fullscreen .stage-shell {
+  max-height: 88vh;
+  margin: 0 auto;
+}
+
+/* Responsive tweaks */
+@media (max-width: 720px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .topbar-right { width: 100%; margin-left: 0; justify-content: space-between; }
+  .mode-btn { padding: 6px 12px; font-size: 0.9rem; }
+  #audio-label, #music-label { display: none; }
+  .icon-pill { min-height: 38px; padding: 6px 11px; }
+  main { padding: 10px 10px 22px; gap: 10px; }
+  .cinema-frame { padding: 8px; border-radius: 20px; box-shadow: 0 8px 0 #C47B2B, 0 12px 20px rgba(102, 57, 15, 0.2); }
+  .stage-shell { border-radius: 13px; border-width: 3px; }
+  .pin { width: 12px; height: 12px; }
+  .step-chip { top: 8px; left: 8px; padding: 4px 10px 4px 6px; font-size: 0.82rem; }
+  .step-num-dot { width: 22px; height: 22px; font-size: 0.82rem; }
+  .ingredient-pills { display: none; }
+  .cinema-overlay { padding: 10px; }
+  .overlay-card { padding: 11px 15px; border-radius: 18px; border-width: 3px; max-width: 94%; }
+  .overlay-card h2 { font-size: 1.08rem; margin-bottom: 6px; }
+  .overlay-card p { display: none; }
+  .overlay-actions { gap: 8px; }
+  .overlay-actions .candy-btn { min-height: 42px; padding: 8px 16px; font-size: 0.95rem; }
+  .story-panel, .decorate-panel { padding: 12px 12px 14px; gap: 10px; }
+  .step-pearls { gap: 4px; }
+  .pearl { padding: 5px 2px; border-radius: 11px; }
+  .pearl-num { width: 26px; height: 26px; font-size: 0.86rem; }
+  .pearl-label { display: none; }
+  .transport { gap: 8px; }
+  .transport .candy-btn { min-height: 46px; padding: 9px 13px; font-size: 0.94rem; }
+  .transport .candy-btn.play-main { min-width: 138px; font-size: 1rem; }
+  .tray-divider { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-link" href="../../" aria-label="Zurück zu explayn">← explayn</a>
+  <div class="brand-title">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="18" fill="#FFECC7"/>
+      <rect x="8" y="48" width="48" height="8" rx="4" fill="#D49546" stroke="#9C6423" stroke-width="2"/>
+      <polygon points="32,14 14,48 50,48" fill="#70421A"/>
+      <circle cx="32" cy="36" r="4.5" fill="#FF3B5C"/>
+      <circle cx="29" cy="32" r="2" fill="#FF3B5C"/>
+      <circle cx="35" cy="32" r="2" fill="#FF3B5C"/>
+      <ellipse cx="32" cy="43" rx="5.2" ry="5.5" fill="#FF3B5C"/>
+      <ellipse cx="32" cy="47.5" rx="6" ry="2" fill="#FFFFFF"/>
+      <path d="M12 49 L32 13 L52 49" fill="none" stroke="#E0A24E" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 49 L32 13 L52 49" fill="none" stroke="#9C6423" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M25 22 Q32 9 39 22" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="21" cy="36" r="3.4" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="43" cy="36" r="3.4" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="32" cy="14" r="3.2" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="1.2"/>
+    </svg>
+    <span>Mein Kekshaus</span>
+  </div>
+
+  <div class="topbar-right">
+    <div class="mode-switch" role="group" aria-label="Modus wählen">
+      <button id="mode-movie" class="mode-btn" type="button" aria-pressed="true">🎬 Bastel-Film</button>
+      <button id="mode-decorate" class="mode-btn" type="button" aria-pressed="false">🎨 Verzieren</button>
+    </div>
+    <button id="music-toggle" class="icon-pill" type="button" aria-pressed="true" title="Kinder-Musik an oder aus">
+      <span id="music-icon" aria-hidden="true">🎵</span>
+      <span id="music-label">Musik an</span>
+    </button>
+    <button id="audio-toggle" class="icon-pill" type="button" aria-pressed="true" title="Lustige Töne an oder aus">
+      <span id="audio-icon" aria-hidden="true">🔊</span>
+      <span id="audio-label">Töne an</span>
+    </button>
+    <button id="fullscreen-btn" class="icon-pill" type="button" title="Großbild für die Tafel">
+      <span aria-hidden="true">⛶</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Storybook Wooden Cinema Frame -->
+  <section id="cinema-frame" class="cinema-frame" aria-label="Kekshaus Bastel-Kino">
+    <i class="pin tl" aria-hidden="true"></i>
+    <i class="pin tr" aria-hidden="true"></i>
+    <i class="pin bl" aria-hidden="true"></i>
+    <i class="pin br" aria-hidden="true"></i>
+
+    <div class="stage-shell">
+      <!-- ===== MOVIE STAGE (Photorealistic Nano Banana Stop-Motion Compositor) ===== -->
+      <div id="movie-stage-wrap" class="cinema-mode-only" style="width:100%;height:100%;position:relative;">
+        <div class="step-chip" aria-live="polite">
+          <span id="chip-num" class="step-num-dot">1</span>
+          <span id="chip-title">Alles liegt bereit!</span>
+        </div>
+        <div id="ingredient-pills" class="ingredient-pills" aria-hidden="true"></div>
+
+        <svg id="movie-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fotorealistische Bauanleitung für ein Kekshaus aus drei Butterkeksen">
+          <defs>
+            <filter id="soft-mask" x="-12%" y="-12%" width="124%" height="124%">
+              <feGaussianBlur stdDeviation="8"/>
+            </filter>
+            <filter id="glow-gold" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="5" result="b"/>
+              <feMerge>
+                <feMergeNode in="b"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="drop-soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#3D2614" flood-opacity="0.34"/>
+            </filter>
+
+            <filter id="soft-edge" x="-6%" y="-6%" width="112%" height="112%">
+              <feGaussianBlur stdDeviation="4"/>
+            </filter>
+
+            <!-- Cookie & house cutout masks for live cartoon jiggle animations -->
+            <mask id="mask-s1-c0">
+              <rect width="1280" height="720" fill="black"/>
+              <rect x="252" y="376" width="248" height="236" rx="22" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-s1-c1">
+              <rect width="1280" height="720" fill="black"/>
+              <rect x="524" y="376" width="234" height="236" rx="22" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-s1-c2">
+              <rect width="1280" height="720" fill="black"/>
+              <rect x="780" y="376" width="248" height="236" rx="22" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-s2-base">
+              <rect width="1280" height="720" fill="black"/>
+              <polygon points="356,492 642,298 920,410 638,640" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-s3-wait-l">
+              <rect width="1280" height="720" fill="black"/>
+              <polygon points="0,174 268,268 72,404 0,366" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-s3-wait-r">
+              <rect width="1280" height="720" fill="black"/>
+              <polygon points="78,154 256,64 480,152 300,262" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+            <mask id="mask-house-bounce">
+              <rect width="1280" height="720" fill="black"/>
+              <polygon points="348,494 494,230 732,110 890,382 920,418 640,644" fill="white" filter="url(#soft-edge)"/>
+            </mask>
+
+            <!-- Step 2: Live glue stripe painting mask -->
+            <mask id="mask-glue">
+              <rect width="1280" height="720" fill="black"/>
+              <line id="mask-glue-left" x1="404" y1="470" x2="676" y2="336" stroke="white" stroke-width="84" stroke-linecap="round" filter="url(#soft-mask)"/>
+              <line id="mask-glue-right" x1="614" y1="554" x2="878" y2="420" stroke="white" stroke-width="84" stroke-linecap="round" filter="url(#soft-mask)"/>
+            </mask>
+
+            <!-- Step 4: Live snowy roof ridge icing mask -->
+            <mask id="mask-snow">
+              <rect width="1280" height="720" fill="black"/>
+              <line id="mask-snow-line" x1="510" y1="292" x2="752" y2="128" stroke="white" stroke-width="126" stroke-linecap="round" filter="url(#soft-mask)"/>
+            </mask>
+
+            <!-- Step 5: Staggered gummy bear pop-in masks -->
+            <mask id="mask-bears">
+              <rect width="1280" height="720" fill="black"/>
+              <circle id="mask-bear-0" cx="550" cy="420" r="0" fill="white" filter="url(#soft-mask)"/>
+              <circle id="mask-bear-1" cx="496" cy="456" r="0" fill="white" filter="url(#soft-mask)"/>
+              <circle id="mask-bear-2" cx="576" cy="488" r="0" fill="white" filter="url(#soft-mask)"/>
+              <rect id="mask-bears-all" width="1280" height="720" fill="white" opacity="0"/>
+            </mask>
+
+            <!-- Step 6: 13 individual Smartie pop-in masks (exact diff coordinates) -->
+            <mask id="mask-smarties">
+              <rect width="1280" height="720" fill="black"/>
+              <g id="mask-smarties-circles" filter="url(#soft-mask)"></g>
+              <rect id="mask-smarties-all" width="1280" height="720" fill="white" opacity="0"/>
+            </mask>
+          </defs>
+
+          <!-- Subtle camera life group -->
+          <g id="camera-rig" transform="translate(0,0) scale(1)">
+            <!-- Base photo layer -->
+            <image id="img-base" href="frames/step1_ingredients.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>
+            <!-- Animated reveal / crossfade top photo layer -->
+            <image id="img-top" href="frames/step1_ingredients.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+
+            <!-- Animated cutout layers so real cookies & house physically jiggle! -->
+            <g id="jiggle-s1-cookies" opacity="0">
+              <g id="jiggle-c0"><image href="frames/step1_ingredients.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s1-c0)"/></g>
+              <g id="jiggle-c1"><image href="frames/step1_ingredients.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s1-c1)"/></g>
+              <g id="jiggle-c2"><image href="frames/step1_ingredients.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s1-c2)"/></g>
+            </g>
+            <g id="jiggle-s2-base" opacity="0">
+              <image href="frames/step2_plain_base.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s2-base)"/>
+            </g>
+            <g id="jiggle-s3-waits" opacity="0">
+              <g id="jiggle-wait-l"><image href="frames/step2_base_glue.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s3-wait-l)"/></g>
+              <g id="jiggle-wait-r"><image href="frames/step2_base_glue.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-s3-wait-r)"/></g>
+            </g>
+            <g id="jiggle-house" opacity="0">
+              <image id="img-house-jiggle" href="frames/step3_roof.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice" mask="url(#mask-house-bounce)"/>
+            </g>
+
+            <!-- Step 1: Counting badges 1-2-3, spinning circles & bouncing arrows -->
+            <g id="fx-step1" opacity="0"></g>
+
+            <!-- Step 2: Base highlight circle, animated glue arrows & wooden spatula -->
+            <g id="fx-step2" opacity="0">
+              <ellipse id="s2-cookie-ring" cx="636" cy="466" rx="228" ry="132" transform="rotate(-10 636 466)" fill="none" stroke="#FACC15" stroke-width="8" stroke-dasharray="22 14" opacity="0" filter="url(#drop-soft)"/>
+              <path id="guide-glue-1" d="M 416 460 L 664 344" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="16 14" stroke-linecap="round" opacity="0.85"/>
+              <path id="guide-glue-2" d="M 625 544 L 868 428" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="16 14" stroke-linecap="round" opacity="0.85"/>
+              <g id="s2-arrow-1" opacity="0" filter="url(#drop-soft)">
+                <path d="M 354 514 Q 378 486 410 468" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="424,458 394,458 408,484" fill="#FACC15" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+              <g id="s2-arrow-2" opacity="0" filter="url(#drop-soft)">
+                <path d="M 564 598 Q 588 570 620 552" fill="none" stroke="#FF4D6D" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="634,542 604,542 618,568" fill="#FACC15" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+              <g id="spatula-2" filter="url(#drop-soft)">
+                <rect x="-12" y="-140" width="26" height="132" rx="12" fill="#E8C391" stroke="#B68A52" stroke-width="3"/>
+                <path d="M -12 -24 Q 1 12 14 -24 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+                <circle cx="1" cy="2" r="10" fill="#FFFFFF" opacity="0.92"/>
+              </g>
+            </g>
+
+            <!-- Step 3: Folding arrows, pulsing target rings & celebratory roof highlight -->
+            <g id="fx-step3" opacity="0">
+              <circle id="s3-ring-l" cx="128" cy="296" r="106" fill="none" stroke="#FF4D6D" stroke-width="8" stroke-dasharray="18 12" opacity="0" filter="url(#drop-soft)"/>
+              <circle id="s3-ring-r" cx="278" cy="166" r="110" fill="none" stroke="#38BDF8" stroke-width="8" stroke-dasharray="18 12" opacity="0" filter="url(#drop-soft)"/>
+              <path id="arrow-roof-l" d="M 188 308 Q 304 176 472 246" fill="none" stroke="#FFFDF5" stroke-width="12" stroke-linecap="round" stroke-dasharray="20 14" filter="url(#drop-soft)"/>
+              <polygon id="arrowhead-l" points="486,252 454,226 456,262" fill="#FACC15" stroke="#FFFFFF" stroke-width="3" filter="url(#drop-soft)"/>
+              <path id="arrow-roof-r" d="M 332 184 Q 560 72 670 218" fill="none" stroke="#FFFDF5" stroke-width="12" stroke-linecap="round" stroke-dasharray="20 14" filter="url(#drop-soft)"/>
+              <polygon id="arrowhead-r" points="678,232 678,192 646,210" fill="#FACC15" stroke="#FFFFFF" stroke-width="3" filter="url(#drop-soft)"/>
+              <!-- Celebratory golden triangle roof highlight + apex ring -->
+              <path id="roof-tri-glow" d="M 434 452 L 520 264 L 642 544" fill="none" stroke="#FACC15" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow-gold)" opacity="0"/>
+              <circle id="s3-peak-ring" cx="536" cy="252" r="44" fill="none" stroke="#FACC15" stroke-width="7" stroke-dasharray="14 10" opacity="0" filter="url(#glow-gold)"/>
+            </g>
+
+            <!-- Step 4: Animated ridge arrow, pulsing snow ring, spatula & twinkling snowflakes -->
+            <g id="fx-step4" opacity="0">
+              <ellipse id="s4-ridge-ring" cx="630" cy="212" rx="158" ry="44" transform="rotate(-33 630 212)" fill="none" stroke="#38BDF8" stroke-width="7" stroke-dasharray="18 12" opacity="0" filter="url(#drop-soft)"/>
+              <g id="s4-arrow" opacity="0" filter="url(#drop-soft)">
+                <path d="M 442 212 Q 470 242 504 268" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="518,278 504,248 486,274" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+              <g id="spatula-4" filter="url(#drop-soft)">
+                <rect x="-12" y="-140" width="26" height="132" rx="12" fill="#E8C391" stroke="#B68A52" stroke-width="3"/>
+                <path d="M -12 -24 Q 1 12 14 -24 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+                <circle cx="1" cy="4" r="12" fill="#FFFFFF" opacity="0.95"/>
+              </g>
+              <g id="snowflakes-4"></g>
+            </g>
+
+            <!-- Step 5: Doorway target circle & bouncy arrow guiding gummy bears inside -->
+            <g id="fx-step5" opacity="0">
+              <circle id="s5-door-ring" cx="542" cy="454" r="78" fill="none" stroke="#22C55E" stroke-width="8" stroke-dasharray="18 12" filter="url(#drop-soft)"/>
+              <g id="s5-arrow" filter="url(#drop-soft)">
+                <path d="M 358 430 Q 418 416 458 438" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+                <polygon points="476,448 456,418 442,448" fill="#22C55E" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+              <path id="s5-hop-arc" d="M 880 78 Q 700 22 544 420" fill="none" stroke="#FACC15" stroke-width="7" stroke-dasharray="14 14" stroke-linecap="round" opacity="0"/>
+            </g>
+
+            <!-- Step 6: Smarties bowl-to-roof guiding arrow & pulsing roof circle -->
+            <g id="fx-step6" opacity="0">
+              <circle id="s6-roof-ring" cx="705" cy="322" r="136" fill="none" stroke="#FF4D6D" stroke-width="8" stroke-dasharray="20 14" filter="url(#drop-soft)"/>
+              <g id="s6-arrow" filter="url(#drop-soft)">
+                <path d="M 1030 92 Q 920 132 824 224" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 12"/>
+                <polygon points="810,238 842,228 820,204" fill="#FF4D6D" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+            </g>
+
+            <!-- Step 7: Pulsing golden celebration halo -->
+            <g id="fx-step7" opacity="0">
+              <circle id="s7-halo" cx="630" cy="390" r="265" fill="none" stroke="#FACC15" stroke-width="9" stroke-dasharray="26 16" filter="url(#glow-gold)"/>
+            </g>
+
+            <!-- Step 5 & Step 6: Pop sparkles & glue rings -->
+            <g id="fx-sparkles"></g>
+
+            <!-- Step 7: Confetti & celebration stars -->
+            <g id="fx-confetti"></g>
+          </g>
+        </svg>
+
+        <!-- Start Curtain / Finale Overlay -->
+        <div id="cinema-overlay" class="cinema-overlay">
+          <div class="overlay-card">
+            <h2 id="overlay-title">Wir bauen ein Kekshaus! 🏠</h2>
+            <p id="overlay-desc">3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties – schau zu, wie es geht!</p>
+            <div class="overlay-actions">
+              <button id="overlay-primary" class="candy-btn green pulse" type="button">▶ Film starten!</button>
+              <button id="overlay-secondary" class="candy-btn berry" type="button" hidden>🎨 Jetzt selbst verzieren!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DECORATE SANDBOX STAGE ("Selber verzieren!") ===== -->
+      <div id="decorate-stage-wrap" class="decorate-mode-only" hidden style="width:100%;height:100%;position:relative;">
+        <div class="step-chip">
+          <span class="step-num-dot" style="background:var(--sky-dark)">🎨</span>
+          <span>Tippe aufs Kekshaus zum Verzieren!</span>
+        </div>
+
+        <svg id="decorate-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="application" aria-label="Kekshaus selbst verzieren: Tippe aufs Dach oder in den Eingang, um Smarties und Gummibärchen anzukleben">
+          <defs>
+            <filter id="treat-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#3D2614" flood-opacity="0.38"/>
+            </filter>
+          </defs>
+          <image href="frames/step4_snow_ridge.webp" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>
+          <!-- Subtle helpful drop hint glows (fade out once child places first treat) -->
+          <g id="decorate-hints" opacity="0.92" pointer-events="none">
+            <circle class="hint-spin" cx="705" cy="340" r="118" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="16 12" opacity="0.9"/>
+            <g class="hint-bob">
+              <path d="M 705 224 L 705 280" fill="none" stroke="#FF4D6D" stroke-width="10" stroke-linecap="round"/>
+              <polygon points="705,302 686,272 724,272" fill="#FF4D6D" stroke="#FFFFFF" stroke-width="3"/>
+            </g>
+            <g transform="translate(705,346)">
+              <rect x="-90" y="-23" width="180" height="46" rx="23" fill="rgba(255,253,248,0.96)" stroke="#FF4D6D" stroke-width="3.5"/>
+              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="22" font-weight="700" fill="#3D2614">Smarties hier!</text>
+            </g>
+            <circle class="hint-spin" cx="536" cy="462" r="58" fill="none" stroke="#FACC15" stroke-width="6" stroke-dasharray="14 10" opacity="0.95"/>
+            <g transform="translate(536,538)">
+              <rect x="-94" y="-21" width="188" height="42" rx="21" fill="rgba(255,253,248,0.96)" stroke="#22C55E" stroke-width="3.5"/>
+              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="20" font-weight="700" fill="#3D2614">Bärchen rein!</text>
+            </g>
+          </g>
+          <!-- Layer for user-placed candies & gummy bears -->
+          <g id="placed-treats"></g>
+          <g id="decorate-fx" pointer-events="none"></g>
+        </svg>
+
+        <div id="decorate-toast" class="decorate-toast" aria-live="polite">⭐ Super verziert! Dein Kekshaus sieht lecker aus!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MOVIE CONTROLS & KID-FRIENDLY GERMAN INSTRUCTIONS ===== -->
+  <section id="movie-panel" class="story-panel cinema-mode-only" aria-label="Anleitung und Filmsteuerung">
+    <div class="story-row">
+      <div class="story-text-wrap">
+        <h1 id="story-heading" class="story-heading">1. Alles liegt bereit!</h1>
+        <p id="story-sentence" class="story-sentence">Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.</p>
+      </div>
+    </div>
+
+    <div class="timeline-box">
+      <div id="scrubber-track" class="scrubber-track" role="slider" aria-label="Film-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div id="scrubber-fill" class="scrubber-fill"></div>
+      </div>
+      <div id="step-pearls" class="step-pearls" role="tablist" aria-label="Bauschritte"></div>
+    </div>
+
+    <div class="transport">
+      <button id="btn-prev" class="candy-btn soft" type="button" aria-label="Vorheriger Schritt">◀ Zurück</button>
+      <button id="btn-play" class="candy-btn green play-main" type="button">▶ Abspielen</button>
+      <button id="btn-next" class="candy-btn sky" type="button" aria-label="Nächster Schritt">Weiter ▶</button>
+      <button id="btn-restart" class="candy-btn sun" type="button" aria-label="Film von vorn starten">🔁 Von vorn</button>
+    </div>
+  </section>
+
+  <!-- ===== DECORATE SANDBOX TRAY ("Selber verzieren!") ===== -->
+  <section id="decorate-panel" class="decorate-panel decorate-mode-only" hidden aria-label="Süßigkeiten-Auswahl zum Verzieren">
+    <div class="decorate-head">
+      <div>
+        <h2>🎨 Verziere dein eigenes Kekshaus!</h2>
+        <p>Wähle unten ein Smartie oder Gummibärchen aus und tippe dann auf dein Kekshaus.</p>
+      </div>
+      <div id="decorate-count" class="decorate-count-pill">✨ 0 Süßigkeiten</div>
+    </div>
+
+    <div id="candy-tray" class="candy-tray" role="group" aria-label="Süßigkeiten auswählen"></div>
+
+    <div class="decorate-actions">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button id="dec-undo" class="candy-btn soft" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">↩ Zurück</button>
+        <button id="dec-magic" class="candy-btn sun" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">✨ Zauber-Deko</button>
+        <button id="dec-clear" class="candy-btn berry" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">🗑️ Alles weg</button>
+      </div>
+      <button id="dec-back-movie" class="candy-btn sky" type="button" style="min-height:46px;padding:8px 20px;font-size:0.98rem;">🎬 Zurück zum Film</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>🍪 3 Butterkekse · Zuckerkleber (von der Lehrerin vorbereitet) · Gummibärchen · Smarties · Fortschritt bleibt nur in diesem Browser.</span>
+  <button id="reset-progress" class="reset-link" type="button">Fortschritt zurücksetzen</button>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "explayn:crafts:kekshaus:v1";
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // ===== Progress Persistence (explayn hub contract) =====
+  let save = { done: {} };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) save = JSON.parse(raw) || save;
+  } catch {}
+  save.done = save.done || {};
+
+  function markDone(id) {
+    if (save.done[id]) return;
+    save.done[id] = 1;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch {}
+    renderPearls();
+  }
+
+  // ===== Tutorial Storyboard (7 Steps, Kid-Friendly German) =====
+  const STEPS = [
+    {
+      id: "step1",
+      short: "Zutaten",
+      title: "Alles liegt bereit!",
+      text: "Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.",
+      badges: ["🍪 × 3", "🥣 Kleber", "🐻 Bärchen", "🍬 Smarties"],
+      duration: 8.6,
+      baseImg: "frames/step1_ingredients.webp",
+      topImg: "frames/step1_ingredients.webp"
+    },
+    {
+      id: "step2",
+      short: "Kleber",
+      title: "Kleber auf den Boden!",
+      text: "Lege 1 Keks flach hin. Streiche links und rechts einen dicken Streifen Zuckerkleber auf den Rand.",
+      badges: ["🍪 × 1", "🥣 2 Streifen"],
+      duration: 8.4,
+      baseImg: "frames/step2_plain_base.webp",
+      topImg: "frames/step2_base_glue.webp"
+    },
+    {
+      id: "step3",
+      short: "Dach",
+      title: "Das Dach aufstellen!",
+      text: "Stelle die anderen 2 Kekse schräg auf den Kleber und lehne sie oben zusammen – wie ein spitzes Dach!",
+      badges: ["🍪 × 2", "⛺ Dach"],
+      duration: 8.4,
+      baseImg: "frames/step2_base_glue.webp",
+      topImg: "frames/step3_roof.webp"
+    },
+    {
+      id: "step4",
+      short: "Schnee",
+      title: "Schnee aufs Dach!",
+      text: "Gib jetzt viel Zuckerkleber oben auf die Dachspitze. Das sieht aus wie Schnee und klebt das Dach fest!",
+      badges: ["🥣 Viel Kleber", "❄️ Wie Schnee"],
+      duration: 7.8,
+      baseImg: "frames/step3_roof.webp",
+      topImg: "frames/step4_snow_ridge.webp"
+    },
+    {
+      id: "step5",
+      short: "Bärchen",
+      title: "Gummibärchen ziehen ein!",
+      text: "Mache kleine Kleckse Zuckerkleber ins Haus und setze deine Gummibärchen darauf!",
+      badges: ["🥣 Klecks", "🐻 Ins Haus"],
+      duration: 8.0,
+      baseImg: "frames/step4_snow_ridge.webp",
+      topImg: "frames/step5_gummy_bears.webp"
+    },
+    {
+      id: "step6",
+      short: "Smarties",
+      title: "Smarties ans Dach kleben!",
+      text: "Tupfe kleine Kleckse Kleber aufs Dach und drücke viele bunte Smarties fest!",
+      badges: ["🥣 Tupfen", "🍬 Buntes Dach"],
+      duration: 9.6,
+      baseImg: "frames/step5_gummy_bears.webp",
+      topImg: "frames/step6_smarties.webp"
+    },
+    {
+      id: "step7",
+      short: "Fertig!",
+      title: "Hurra! Fertig ist dein Kekshaus!",
+      text: "Lass alles kurz trocknen. Dein süßes Kekshaus sieht wundervoll aus!",
+      badges: ["🏠 Fertig!", "⭐ Klasse!"],
+      duration: 7.6,
+      baseImg: "frames/step6_smarties.webp",
+      topImg: "frames/step7_finale.webp"
+    }
+  ];
+
+  // Exact diff-computed Smarties coordinates in Step 6 (1280x720)
+  const SMARTIE_POPS = [
+    { x: 621, y: 307, color: "#EC4899" },
+    { x: 694, y: 261, color: "#38BDF8" },
+    { x: 765, y: 222, color: "#EF4444" },
+    { x: 696, y: 356, color: "#FACC15" },
+    { x: 759, y: 314, color: "#22C55E" },
+    { x: 684, y: 450, color: "#A855F7" },
+    { x: 741, y: 405, color: "#F97316" },
+    { x: 817, y: 356, color: "#D946EF" },
+    { x: 485, y: 261, color: "#A855F7" },
+    { x: 438, y: 367, color: "#22C55E" },
+    { x: 570, y: 213, color: "#38BDF8" },
+    { x: 636, y: 172, color: "#FACC15" },
+    { x: 701, y: 138, color: "#EC4899" }
+  ];
+
+  const BEAR_POPS = [
+    { id: "mask-bear-0", x: 550, y: 420, rMax: 68, color: "#22C55E", at: 0.16 },
+    { id: "mask-bear-1", x: 496, y: 456, rMax: 76, color: "#EF4444", at: 0.38 },
+    { id: "mask-bear-2", x: 576, y: 488, rMax: 78, color: "#FACC15", at: 0.60 }
+  ];
+
+  const TOTAL_DURATION = STEPS.reduce((s, st) => s + st.duration, 0);
+  const STEP_STARTS = [];
+  {
+    let acc = 0;
+    for (const st of STEPS) { STEP_STARTS.push(acc); acc += st.duration; }
+  }
+
+  // Preload all 8 WebP frames into browser cache so transitions have zero flicker
+  [
+    "frames/step1_ingredients.webp",
+    "frames/step2_plain_base.webp",
+    "frames/step2_base_glue.webp",
+    "frames/step3_roof.webp",
+    "frames/step4_snow_ridge.webp",
+    "frames/step5_gummy_bears.webp",
+    "frames/step6_smarties.webp",
+    "frames/step7_finale.webp"
+  ].forEach(src => { const img = new Image(); img.src = src; });
+
+  // ===== Prominent Cartoon Kids Sound Effects + Playful Synthesized Kids Music (Web Audio) =====
+  let sfxEnabled = true;
+  let musicEnabled = true;
+  let audioCtx = null;
+  let masterComp = null;
+  let sfxBus = null;
+  let musicBus = null;
+  let noiseBuf = null;
+
+  function ensureAudio() {
+    if (!sfxEnabled && !musicEnabled) return null;
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterComp = audioCtx.createDynamicsCompressor();
+      masterComp.threshold.value = -10;
+      masterComp.knee.value = 18;
+      masterComp.ratio.value = 5;
+      masterComp.connect(audioCtx.destination);
+
+      sfxBus = audioCtx.createGain();
+      sfxBus.gain.value = sfxEnabled ? 1.0 : 0.0001;
+      sfxBus.connect(masterComp);
+
+      musicBus = audioCtx.createGain();
+      musicBus.gain.value = musicEnabled ? 0.24 : 0.0001;
+      musicBus.connect(masterComp);
+
+      // Reusable short white-noise buffer for shaker & comic squish/whoosh FX
+      const len = Math.floor(audioCtx.sampleRate * 0.5);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function ensureSfx() {
+    if (!sfxEnabled) return null;
+    const ctx = ensureAudio();
+    if (ctx && sfxBus) sfxBus.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
+    return ctx;
+  }
+
+  function playTone(freq, dur = 0.16, gainVal = 0.24, type = "triangle", delay = 0, targetBus = null) {
+    const ctx = targetBus ? ensureAudio() : ensureSfx();
+    if (!ctx) return;
+    const bus = targetBus || sfxBus;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0008, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    osc.connect(g).connect(bus);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  // Comic bubble/cork "BLOOP-POP!" for Smarties, badges, buttons
+  function sfxPop(pitchIdx = 0) {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const scale = [440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+    const target = scale[Math.abs(pitchIdx) % scale.length];
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(target * 0.42, now);
+    osc.frequency.exponentialRampToValueAtTime(target * 1.42, now + 0.055);
+    osc.frequency.exponentialRampToValueAtTime(target * 0.96, now + 0.13);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.42, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(g).connect(sfxBus);
+    osc.start(now);
+    osc.stop(now + 0.18);
+    // Crisp wooden overtone ping
+    playTone(target * 2, 0.08, 0.12, "triangle", 0.015);
+  }
+
+  // Goofy rubbery cartoon cookie wiggle ("wub-wub-wub!")
+  function sfxWiggle(idx = 0) {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const base = 310 + (idx % 4) * 55;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.linearRampToValueAtTime(base * 1.24, now + 0.14);
+    osc.frequency.linearRampToValueAtTime(base * 0.96, now + 0.30);
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(24, now);
+    lfoGain.gain.setValueAtTime(52, now);
+    lfoGain.gain.exponentialRampToValueAtTime(10, now + 0.30);
+    lfo.connect(lfoGain).connect(osc.frequency);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.36, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(g).connect(sfxBus);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 0.34);
+    lfo.stop(now + 0.34);
+  }
+
+  // Cartoon slide-whistle + airy whoosh for sweeping arrows & flying roof cookies
+  function sfxSwoosh(up = true) {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(up ? 340 : 840, now);
+    osc.frequency.exponentialRampToValueAtTime(up ? 1020 : 310, now + 0.26);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.28, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+    osc.connect(g).connect(sfxBus);
+    osc.start(now);
+    osc.stop(now + 0.31);
+    if (noiseBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(up ? 700 : 1800, now);
+      bp.frequency.exponentialRampToValueAtTime(up ? 2200 : 600, now + 0.25);
+      bp.Q.value = 2.2;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.001, now);
+      ng.gain.linearRampToValueAtTime(0.18, now + 0.05);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+      src.connect(bp).connect(ng).connect(sfxBus);
+      src.start(now);
+      src.stop(now + 0.28);
+    }
+  }
+
+  // Bubbly comic icing / sugar-glue smear ("schlurp-plop!")
+  function sfxSquish(variant = 0) {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const base = 260 + (variant % 3) * 65;
+    for (let i = 0; i < 3; i++) {
+      const t = now + i * 0.095;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(base + i * 70, t);
+      osc.frequency.exponentialRampToValueAtTime((base + i * 70) * 1.9, t + 0.075);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.26, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      osc.connect(g).connect(sfxBus);
+      osc.start(t);
+      osc.stop(t + 0.11);
+    }
+    if (noiseBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "bandpass";
+      lp.frequency.setValueAtTime(520, now);
+      lp.frequency.exponentialRampToValueAtTime(1400, now + 0.28);
+      lp.Q.value = 4;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.001, now);
+      ng.gain.linearRampToValueAtTime(0.22, now + 0.04);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      src.connect(lp).connect(ng).connect(sfxBus);
+      src.start(now);
+      src.stop(now + 0.32);
+    }
+  }
+
+  // Classic cartoon trampoline "BOIOIOING!" for gummy bears
+  function sfxBoing(idx = 0) {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const base = 195 + (idx % 4) * 48;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 2.45, now + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.85, now + 0.36);
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(19, now);
+    lfoGain.gain.setValueAtTime(68, now);
+    lfoGain.gain.exponentialRampToValueAtTime(8, now + 0.36);
+    lfo.connect(lfoGain).connect(osc.frequency);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.42, now + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
+    osc.connect(g).connect(sfxBus);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 0.42);
+    lfo.stop(now + 0.42);
+  }
+
+  // Crisp comic "KLACK-DING!" when the roof cookies snap into a tent
+  function sfxClapSnap() {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Woody cookie tap
+    const tap = ctx.createOscillator();
+    const tg = ctx.createGain();
+    tap.type = "triangle";
+    tap.frequency.setValueAtTime(420, now);
+    tap.frequency.exponentialRampToValueAtTime(140, now + 0.055);
+    tg.gain.setValueAtTime(0.44, now);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    tap.connect(tg).connect(sfxBus);
+    tap.start(now);
+    tap.stop(now + 0.08);
+    // Happy rising chime right after the snap
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, 0.24, "triangle", 0.045 + i * 0.055));
+  }
+
+  // Magical glockenspiel fairy shimmer
+  function sfxSparkle() {
+    const notes = [1046.5, 1318.5, 1567.98, 2093.0];
+    notes.forEach((f, i) => playTone(f, 0.22, 0.16, "sine", i * 0.045));
+  }
+
+  // Cheerful cartoon "TA-DAAA!" celebration fanfare
+  function sfxTada() {
+    const melody = [
+      { f: 523.25, d: 0.15, t: 0.00 },
+      { f: 659.25, d: 0.15, t: 0.11 },
+      { f: 783.99, d: 0.15, t: 0.22 },
+      { f: 1046.5, d: 0.55, t: 0.34 }
+    ];
+    melody.forEach(n => {
+      playTone(n.f, n.d, 0.32, "triangle", n.t);
+      playTone(n.f * 2, n.d * 0.75, 0.12, "sine", n.t + 0.01);
+    });
+    // Warm C-major chord shimmer at the peak
+    playTone(659.25, 0.50, 0.18, "triangle", 0.34);
+    playTone(783.99, 0.50, 0.18, "triangle", 0.34);
+    playTone(1318.5, 0.45, 0.12, "sine", 0.42);
+  }
+
+  // Playful comic slide-down ("bwoop!") for undo / clear
+  function sfxUndo() {
+    const ctx = ensureSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.30, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+    osc.connect(g).connect(sfxBus);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  // ===== Joyful Playful Kids' Craft Background Music (Marimba + Pizzicato Bass + Glockenspiel) =====
+  // Cheerful 8-bar C-major bouncy melody (32 eighth-note steps at 116 BPM)
+  const NOTE_HZ = {
+    G2: 98.00, A2: 110.00, B2: 123.47,
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, C6: 1046.50
+  };
+  const MUSIC_MELODY = [
+    // Bar 1 (C) - bouncy playful hook
+    "E5", null, "G5", "E5", "C5", "D5", "E5", null,
+    // Bar 2 (G) - cheerful answer
+    "D5", null, "G5", "D5", "B4", "C5", "D5", null,
+    // Bar 3 (F) - sunny lift
+    "F5", null, "A5", "F5", "E5", "D5", "C5", null,
+    // Bar 4 (G -> C turnaround)
+    "D5", "E5", "F5", "E5", "D5", null, "G4", null,
+    // Bar 5 (C) - playful skip up
+    "E5", "G5", "C6", null, "A5", "G5", "E5", null,
+    // Bar 6 (Am -> F)
+    "A5", null, "F5", "D5", "C5", "D5", "E5", null,
+    // Bar 7 (Dm -> G)
+    "F5", "E5", "D5", "C5", "D5", "E5", "G5", null,
+    // Bar 8 (C happy landing + upbeat)
+    "C5", null, "E5", "G5", "C6", null, null, null
+  ];
+  const MUSIC_BASS = [
+    "C3", null, "G2", null, "C3", null, "G2", null,
+    "G2", null, "D3", null, "G2", null, "B2", null,
+    "F3", null, "C3", null, "F3", null, "C3", null,
+    "G2", null, "D3", null, "G2", null, "G2", null,
+    "C3", null, "G2", null, "C3", null, "E3", null,
+    "A2", null, "E3", null, "F3", null, "C3", null,
+    "D3", null, "A2", null, "G2", null, "D3", null,
+    "C3", null, "G2", null, "C3", null, null, null
+  ];
+  const MUSIC_BELL = [
+    null, null, null, null, null, null, "C6", null,
+    null, null, null, null, null, null, "G5", null,
+    null, null, "C6", null, null, null, null, null,
+    null, null, null, null, "G5", null, null, null,
+    null, null, "C6", null, null, null, null, null,
+    null, null, "A5", null, null, null, "G5", null,
+    null, null, null, null, null, null, "G5", null,
+    null, null, null, null, "C6", null, null, null
+  ];
+
+  const EIGHTH_SEC = 60 / 118 / 2; // cheerful 118 BPM eighth-note grid
+  let musicTimer = null;
+  let musicStep = 0;
+  let musicNextTime = 0;
+  let musicPlaying = false;
+
+  function scheduleMarimba(freq, when, dur = 0.22, gainVal = 0.34) {
+    const ctx = audioCtx;
+    if (!ctx || !musicBus) return;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(2500, when);
+    lp.connect(musicBus);
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc1.type = "triangle";
+    osc2.type = "sine";
+    osc1.frequency.setValueAtTime(freq, when);
+    osc2.frequency.setValueAtTime(freq * 2, when);
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.22;
+
+    g.gain.setValueAtTime(0.0008, when);
+    g.gain.linearRampToValueAtTime(gainVal, when + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + dur);
+
+    osc1.connect(g);
+    osc2.connect(g2).connect(g);
+    g.connect(lp);
+    osc1.start(when);
+    osc2.start(when);
+    osc1.stop(when + dur + 0.02);
+    osc2.stop(when + dur + 0.02);
+  }
+
+  function scheduleBass(freq, when) {
+    const ctx = audioCtx;
+    if (!ctx || !musicBus) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0008, when);
+    g.gain.linearRampToValueAtTime(0.28, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + 0.28);
+    osc.connect(g).connect(musicBus);
+    osc.start(when);
+    osc.stop(when + 0.30);
+  }
+
+  function scheduleBell(freq, when) {
+    const ctx = audioCtx;
+    if (!ctx || !musicBus) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0008, when);
+    g.gain.linearRampToValueAtTime(0.14, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + 0.36);
+    osc.connect(g).connect(musicBus);
+    osc.start(when);
+    osc.stop(when + 0.38);
+  }
+
+  function scheduleShaker(when, accent) {
+    const ctx = audioCtx;
+    if (!ctx || !musicBus || !noiseBuf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(accent ? 5200 : 6800, when);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0008, when);
+    g.gain.linearRampToValueAtTime(accent ? 0.075 : 0.038, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + 0.045);
+    src.connect(hp).connect(g).connect(musicBus);
+    src.start(when);
+    src.stop(when + 0.055);
+  }
+
+  function tickMusic() {
+    if (!musicPlaying || !musicEnabled || !audioCtx) return;
+    while (musicNextTime < audioCtx.currentTime + 0.16) {
+      const idx = musicStep % MUSIC_MELODY.length;
+      const mel = MUSIC_MELODY[idx];
+      const bas = MUSIC_BASS[idx];
+      const bel = MUSIC_BELL[idx];
+      if (mel && NOTE_HZ[mel]) scheduleMarimba(NOTE_HZ[mel], musicNextTime);
+      if (bas && NOTE_HZ[bas]) scheduleBass(NOTE_HZ[bas], musicNextTime);
+      if (bel && NOTE_HZ[bel]) scheduleBell(NOTE_HZ[bel], musicNextTime);
+      if (idx % 2 === 1) scheduleShaker(musicNextTime, idx % 4 === 3);
+      musicStep++;
+      musicNextTime += EIGHTH_SEC;
+    }
+  }
+
+  function startMusic() {
+    if (!musicEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    if (musicBus) musicBus.gain.setTargetAtTime(0.24, ctx.currentTime, 0.08);
+    if (musicPlaying) return;
+    musicPlaying = true;
+    musicNextTime = ctx.currentTime + 0.05;
+    tickMusic();
+    musicTimer = setInterval(tickMusic, 55);
+  }
+
+  function stopMusic() {
+    musicPlaying = false;
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (audioCtx && musicBus) {
+      musicBus.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+    }
+  }
+
+  // ===== Build Static SVG Helper Elements (Step 1 Badges, Step 4 Snowflakes, Step 6 Masks, Step 7 Confetti) =====
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  // Step 1 highlights: 3 cookies (1, 2, 3) with spinning rings + 3 bowls with spinning rings & bouncing arrows
+  const fxStep1 = document.getElementById("fx-step1");
+  const STEP1_ITEMS = [
+    { type: "num", label: "1", x: 377, y: 494, color: "#FF4D6D", at: 0.06, cookieIdx: 0 },
+    { type: "num", label: "2", x: 641, y: 494, color: "#F59E0B", at: 0.18, cookieIdx: 1 },
+    { type: "num", label: "3", x: 904, y: 494, color: "#22C55E", at: 0.30, cookieIdx: 2 },
+    { type: "bowl", label: "Zuckerkleber", x: 332, y: 222, r: 124, color: "#FFFFFF", border: "#38BDF8", at: 0.44 },
+    { type: "bowl", label: "Gummibärchen", x: 640, y: 218, r: 124, color: "#FFFDF5", border: "#FF4D6D", at: 0.61 },
+    { type: "bowl", label: "Smarties", x: 946, y: 222, r: 124, color: "#FFFDF5", border: "#FACC15", at: 0.77 }
+  ];
+  const step1Els = STEP1_ITEMS.map(item => {
+    const g = svgEl("g", { opacity: "0", filter: "url(#drop-soft)" });
+    let ring = null;
+    let badge = null;
+    let arrow = null;
+    if (item.type === "num") {
+      ring = svgEl("circle", {
+        cx: item.x, cy: item.y, r: "130", fill: "none",
+        stroke: item.color, "stroke-width": "7", "stroke-dasharray": "20 14", opacity: "0.9"
+      });
+      g.appendChild(ring);
+      badge = svgEl("g", {});
+      badge.appendChild(svgEl("circle", { cx: item.x, cy: item.y, r: "44", fill: item.color, stroke: "#FFFFFF", "stroke-width": "6" }));
+      const t = svgEl("text", { x: item.x, y: item.y + 15, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-size": "46", "font-weight": "700", fill: "#FFFFFF" });
+      t.textContent = item.label;
+      badge.appendChild(t);
+      g.appendChild(badge);
+    } else {
+      ring = svgEl("circle", {
+        cx: item.x, cy: item.y, r: item.r, fill: "none",
+        stroke: item.border, "stroke-width": "8", "stroke-dasharray": "18 12"
+      });
+      g.appendChild(ring);
+      arrow = svgEl("g", {});
+      arrow.appendChild(svgEl("path", {
+        d: `M ${item.x} ${item.y - 178} L ${item.x} ${item.y - 134}`,
+        fill: "none", stroke: item.border, "stroke-width": "10", "stroke-linecap": "round"
+      }));
+      arrow.appendChild(svgEl("polygon", {
+        points: `${item.x},${item.y - 114} ${item.x - 19},${item.y - 144} ${item.x + 19},${item.y - 144}`,
+        fill: item.border, stroke: "#FFFFFF", "stroke-width": "3"
+      }));
+      g.appendChild(arrow);
+      badge = svgEl("g", {});
+      badge.appendChild(svgEl("rect", { x: item.x - 102, y: item.y + 92, width: "204", height: "44", rx: "22", fill: item.color, stroke: item.border, "stroke-width": "4.5" }));
+      const t = svgEl("text", { x: item.x, y: item.y + 122, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-size": "24", "font-weight": "700", fill: "#3D2614" });
+      t.textContent = item.label;
+      badge.appendChild(t);
+      g.appendChild(badge);
+    }
+    fxStep1.appendChild(g);
+    return { item, g, ring, badge, arrow };
+  });
+
+  // Step 4 snowflakes
+  const snowflakes4 = document.getElementById("snowflakes-4");
+  const SNOW_PTS = [
+    { x: 525, y: 250, s: 12, ph: 0.0 },
+    { x: 565, y: 205, s: 15, ph: 0.12 },
+    { x: 618, y: 172, s: 11, ph: 0.25 },
+    { x: 668, y: 144, s: 14, ph: 0.38 },
+    { x: 722, y: 112, s: 13, ph: 0.52 },
+    { x: 486, y: 294, s: 10, ph: 0.18 },
+    { x: 695, y: 185, s: 11, ph: 0.44 }
+  ];
+  const snowEls = SNOW_PTS.map(p => {
+    const g = svgEl("g", { transform: `translate(${p.x},${p.y})`, opacity: "0" });
+    g.appendChild(svgEl("path", {
+      d: `M 0 ${-p.s} L 0 ${p.s} M ${-p.s} 0 L ${p.s} 0 M ${-p.s*0.7} ${-p.s*0.7} L ${p.s*0.7} ${p.s*0.7} M ${p.s*0.7} ${-p.s*0.7} L ${-p.s*0.7} ${p.s*0.7}`,
+      stroke: "#FFFFFF", "stroke-width": "3.5", "stroke-linecap": "round", filter: "url(#glow-gold)"
+    }));
+    snowflakes4.appendChild(g);
+    return { p, g };
+  });
+
+  // Step 6 Smarties SVG mask circles
+  const smartieMaskGroup = document.getElementById("mask-smarties-circles");
+  const smartieMaskCircles = SMARTIE_POPS.map(sp => {
+    const c = svgEl("circle", { cx: sp.x, cy: sp.y, r: "0", fill: "white" });
+    smartieMaskGroup.appendChild(c);
+    return c;
+  });
+
+  // Step 7 Confetti pieces
+  const fxConfetti = document.getElementById("fx-confetti");
+  const CONFETTI_COLORS = ["#FF4D6D", "#38BDF8", "#FACC15", "#22C55E", "#A855F7", "#F97316"];
+  const CONFETTI = Array.from({ length: 38 }, (_, i) => {
+    const x = 40 + ((i * 113) % 1200);
+    const y0 = -30 - (i % 5) * 45;
+    const speed = 140 + (i % 6) * 28;
+    const sway = 24 + (i % 4) * 14;
+    const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    const isStar = i % 3 === 0;
+    const el = isStar
+      ? svgEl("polygon", { points: "0,-13 3.8,-4.2 13,-3.8 6,2.8 8.2,12 0,7 -8.2,12 -6,2.8 -13,-3.8 -3.8,-4.2", fill: color, stroke: "#FFFFFF", "stroke-width": "1.6" })
+      : svgEl("circle", { r: String(7 + (i % 4) * 2), fill: color, stroke: "#FFFFFF", "stroke-width": "1.8" });
+    el.setAttribute("opacity", "0");
+    fxConfetti.appendChild(el);
+    return { el, x, y0, speed, sway, phase: i * 0.7 };
+  });
+
+  // Dynamic Sparkle Burst helper on movie SVG
+  const fxSparkles = document.getElementById("fx-sparkles");
+  function spawnSparkle(x, y, color = "#FACC15", targetGroup = fxSparkles) {
+    if (REDUCED_MOTION) return;
+    const g = svgEl("g", { transform: `translate(${x},${y})` });
+    const ring = svgEl("circle", { r: "10", fill: "none", stroke: "#FFFFFF", "stroke-width": "5.5", opacity: "0.95" });
+    const ring2 = svgEl("circle", { r: "6", fill: "none", stroke: color, "stroke-width": "4", opacity: "0.9" });
+    g.appendChild(ring);
+    g.appendChild(ring2);
+    const dots = [];
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8 + 0.2;
+      const d = svgEl("circle", { cx: "0", cy: "0", r: "6.5", fill: i % 2 === 0 ? color : "#FFFFFF" });
+      g.appendChild(d);
+      dots.push({ d, ang });
+    }
+    targetGroup.appendChild(g);
+    const t0 = performance.now();
+    const dur = 560;
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      ring.setAttribute("r", String(10 + ease * 50));
+      ring.setAttribute("opacity", String((1 - p) * 0.92));
+      ring2.setAttribute("r", String(6 + ease * 34));
+      ring2.setAttribute("opacity", String((1 - p) * 0.85));
+      for (const item of dots) {
+        const dist = ease * 54;
+        item.d.setAttribute("cx", String(Math.cos(item.ang) * dist));
+        item.d.setAttribute("cy", String(Math.sin(item.ang) * dist));
+        item.d.setAttribute("r", String(Math.max(0.5, (1 - p) * 7)));
+        item.d.setAttribute("opacity", String(1 - p));
+      }
+      if (p < 1) requestAnimationFrame(tick);
+      else g.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ===== Movie Timeline Engine =====
+  const imgBase = document.getElementById("img-base");
+  const imgTop = document.getElementById("img-top");
+  const cameraRig = document.getElementById("camera-rig");
+  const jiggleS1Cookies = document.getElementById("jiggle-s1-cookies");
+  const jiggleCookieEls = [
+    { el: document.getElementById("jiggle-c0"), cx: 377, cy: 494 },
+    { el: document.getElementById("jiggle-c1"), cx: 641, cy: 494 },
+    { el: document.getElementById("jiggle-c2"), cx: 904, cy: 494 }
+  ];
+  const jiggleS2Base = document.getElementById("jiggle-s2-base");
+  const jiggleS3Waits = document.getElementById("jiggle-s3-waits");
+  const jiggleWaitL = document.getElementById("jiggle-wait-l");
+  const jiggleWaitR = document.getElementById("jiggle-wait-r");
+  const jiggleHouse = document.getElementById("jiggle-house");
+  const imgHouseJiggle = document.getElementById("img-house-jiggle");
+
+  const maskGlueLeft = document.getElementById("mask-glue-left");
+  const maskGlueRight = document.getElementById("mask-glue-right");
+  const maskSnowLine = document.getElementById("mask-snow-line");
+  const maskBearsAll = document.getElementById("mask-bears-all");
+  const maskSmartiesAll = document.getElementById("mask-smarties-all");
+  const fxStep2 = document.getElementById("fx-step2");
+  const fxStep3 = document.getElementById("fx-step3");
+  const fxStep4 = document.getElementById("fx-step4");
+  const fxStep5 = document.getElementById("fx-step5");
+  const fxStep6 = document.getElementById("fx-step6");
+  const fxStep7 = document.getElementById("fx-step7");
+  const s2CookieRing = document.getElementById("s2-cookie-ring");
+  const s2Arrow1 = document.getElementById("s2-arrow-1");
+  const s2Arrow2 = document.getElementById("s2-arrow-2");
+  const s3RingL = document.getElementById("s3-ring-l");
+  const s3RingR = document.getElementById("s3-ring-r");
+  const s3PeakRing = document.getElementById("s3-peak-ring");
+  const s4RidgeRing = document.getElementById("s4-ridge-ring");
+  const s4Arrow = document.getElementById("s4-arrow");
+  const s5DoorRing = document.getElementById("s5-door-ring");
+  const s5Arrow = document.getElementById("s5-arrow");
+  const s5HopArc = document.getElementById("s5-hop-arc");
+  const s6RoofRing = document.getElementById("s6-roof-ring");
+  const s6Arrow = document.getElementById("s6-arrow");
+  const s7Halo = document.getElementById("s7-halo");
+
+  const spatula2 = document.getElementById("spatula-2");
+  const spatula4 = document.getElementById("spatula-4");
+  const guideGlue1 = document.getElementById("guide-glue-1");
+  const guideGlue2 = document.getElementById("guide-glue-2");
+  const arrowRoofL = document.getElementById("arrow-roof-l");
+  const arrowRoofR = document.getElementById("arrow-roof-r");
+  const arrowheadL = document.getElementById("arrowhead-l");
+  const arrowheadR = document.getElementById("arrowhead-r");
+  const roofTriGlow = document.getElementById("roof-tri-glow");
+
+  const chipNum = document.getElementById("chip-num");
+  const chipTitle = document.getElementById("chip-title");
+  const ingredientPills = document.getElementById("ingredient-pills");
+  const storyHeading = document.getElementById("story-heading");
+  const storySentence = document.getElementById("story-sentence");
+  const scrubberFill = document.getElementById("scrubber-fill");
+  const scrubberTrack = document.getElementById("scrubber-track");
+  const btnPlay = document.getElementById("btn-play");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnRestart = document.getElementById("btn-restart");
+  const overlay = document.getElementById("cinema-overlay");
+  const overlayTitle = document.getElementById("overlay-title");
+  const overlayDesc = document.getElementById("overlay-desc");
+  const overlayPrimary = document.getElementById("overlay-primary");
+  const overlaySecondary = document.getElementById("overlay-secondary");
+
+  let movieTime = 0; // seconds across all 7 steps
+  let isPlaying = false;
+  let lastRaf = 0;
+  let currentStepIdx = -1;
+  let firedEvents = new Set(); // per-step one-shot sounds/sparkles
+  let hasStartedOnce = false;
+
+  // Build 7 clickable candy step pearls
+  const pearlsContainer = document.getElementById("step-pearls");
+  function renderPearls() {
+    pearlsContainer.innerHTML = "";
+    STEPS.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pearl" + (idx === currentStepIdx ? " active" : "") + (save.done[st.id] ? " done" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === currentStepIdx));
+      btn.innerHTML = `<span class="pearl-num">${save.done[st.id] && idx !== currentStepIdx ? "✓" : idx + 1}</span><span class="pearl-label">${st.short}</span>`;
+      btn.onclick = () => {
+        hasStartedOnce = true;
+        overlay.hidden = true;
+        sfxPop(idx);
+        jumpToStep(idx, true);
+      };
+      pearlsContainer.appendChild(btn);
+    });
+  }
+
+  function findStepAt(tSec) {
+    const clamped = Math.max(0, Math.min(TOTAL_DURATION - 0.001, tSec));
+    for (let i = STEPS.length - 1; i >= 0; i--) {
+      if (clamped >= STEP_STARTS[i]) {
+        const local = clamped - STEP_STARTS[i];
+        return { idx: i, local, p: Math.min(1, local / STEPS[i].duration) };
+      }
+    }
+    return { idx: 0, local: 0, p: 0 };
+  }
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function smoothstep(a, b, x) {
+    const t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    const x = clamp01(t);
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+
+  // Cartoon damped cookie/house jiggle with slight pop-up scale so underlying edges stay hidden
+  function jiggleTransform(cx, cy, tNorm, ampDeg = 5.5, ampScale = 0.085) {
+    if (REDUCED_MOTION || tNorm <= 0 || tNorm >= 1) return "";
+    const decay = Math.pow(1 - tNorm, 1.55);
+    const rot = Math.sin(tNorm * Math.PI * 5.5) * ampDeg * decay;
+    const pop = 1 + Math.sin(tNorm * Math.PI) * ampScale;
+    const squash = Math.sin(tNorm * Math.PI * 4) * 0.045 * decay;
+    const sx = pop + squash;
+    const sy = pop - squash;
+    return `translate(${cx},${cy}) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(4)},${sy.toFixed(4)}) translate(${-cx},${-cy})`;
+  }
+
+  function setLineDraw(lineEl, lengthPx, progress) {
+    const p = clamp01(progress);
+    lineEl.setAttribute("stroke-dasharray", String(lengthPx));
+    lineEl.setAttribute("stroke-dashoffset", String(lengthPx * (1 - p)));
+  }
+
+  function fireOnce(key, fn) {
+    if (firedEvents.has(key)) return;
+    firedEvents.add(key);
+    fn();
+  }
+
+  function enterStep(idx) {
+    currentStepIdx = idx;
+    firedEvents.clear();
+    const st = STEPS[idx];
+
+    imgBase.setAttribute("href", st.baseImg);
+    imgTop.setAttribute("href", st.topImg);
+    imgTop.removeAttribute("mask");
+    imgTop.setAttribute("opacity", "0");
+
+    chipNum.textContent = String(idx + 1);
+    chipTitle.textContent = st.title;
+    storyHeading.textContent = `${idx + 1}. ${st.title}`;
+    storySentence.textContent = st.text;
+
+    ingredientPills.innerHTML = st.badges.map(b => `<span class="ing-badge">${b}</span>`).join("");
+
+    // Reset all step FX & jiggle layers
+    fxStep1.setAttribute("opacity", "0");
+    fxStep2.setAttribute("opacity", "0");
+    fxStep3.setAttribute("opacity", "0");
+    fxStep4.setAttribute("opacity", "0");
+    fxStep5.setAttribute("opacity", "0");
+    fxStep6.setAttribute("opacity", "0");
+    fxStep7.setAttribute("opacity", "0");
+    jiggleS1Cookies.setAttribute("opacity", "0");
+    jiggleS2Base.setAttribute("opacity", "0");
+    jiggleS3Waits.setAttribute("opacity", "0");
+    jiggleHouse.setAttribute("opacity", "0");
+    jiggleCookieEls.forEach(c => c.el.setAttribute("transform", ""));
+    jiggleS2Base.setAttribute("transform", "");
+    jiggleWaitL.setAttribute("transform", "");
+    jiggleWaitR.setAttribute("transform", "");
+    jiggleHouse.setAttribute("transform", "");
+    CONFETTI.forEach(c => c.el.setAttribute("opacity", "0"));
+
+    renderPearls();
+    markDone(st.id);
+  }
+
+  function renderMovieFrame(tSec, allowSounds = false) {
+    const { idx, local, p } = findStepAt(tSec);
+    if (idx !== currentStepIdx) {
+      enterStep(idx);
+    }
+
+    // Update scrubber UI
+    const pct = Math.min(100, (tSec / TOTAL_DURATION) * 100);
+    scrubberFill.style.width = `${pct.toFixed(2)}%`;
+    scrubberTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
+
+    // Gentle alive camera motion (disabled when prefers-reduced-motion)
+    if (!REDUCED_MOTION) {
+      const z = 1 + p * 0.024;
+      const dx = (1 - z) * 640;
+      const dy = (1 - z) * 360;
+      cameraRig.setAttribute("transform", `translate(${dx.toFixed(1)},${dy.toFixed(1)}) scale(${z.toFixed(4)})`);
+    } else {
+      cameraRig.setAttribute("transform", "translate(0,0) scale(1)");
+    }
+
+    // ===== Per-step Photorealistic Mask, Cookie Jiggle, Animated Arrows/Circles & Comic SFX =====
+    if (idx === 0) {
+      // Step 1: Real cookies jiggle 1-2-3 with spinning rings + bowls get spinning circles & bouncing arrows!
+      imgTop.setAttribute("opacity", "0");
+      fxStep1.setAttribute("opacity", "1");
+      jiggleS1Cookies.setAttribute("opacity", REDUCED_MOTION ? "0" : "1");
+
+      step1Els.forEach(({ item, g, ring, badge, arrow }, i) => {
+        const appear = smoothstep(item.at, item.at + 0.06, p);
+        const popScale = appear > 0 ? easeOutBack(clamp01((p - item.at) / 0.08)) : 0;
+        g.setAttribute("opacity", String(appear));
+
+        if (ring && !REDUCED_MOTION) {
+          const spin = (local * (i % 2 === 0 ? 48 : -48)) % 360;
+          const pulse = 1 + Math.sin(local * 5 + i) * 0.035;
+          ring.setAttribute("transform", `translate(${item.x},${item.y}) rotate(${spin.toFixed(1)}) scale(${pulse.toFixed(3)}) translate(${-item.x},${-item.y})`);
+        }
+
+        if (item.type === "num") {
+          const jT = clamp01((p - item.at) / 0.14);
+          const cookie = jiggleCookieEls[item.cookieIdx];
+          if (cookie) {
+            cookie.el.setAttribute("transform", jiggleTransform(cookie.cx, cookie.cy, jT, 6.5, 0.09));
+          }
+          if (badge) {
+            const sc = Math.max(0.01, popScale);
+            const hopY = !REDUCED_MOTION && appear >= 1 ? Math.sin(local * 5.2 + i * 1.4) * 5 : 0;
+            badge.setAttribute("transform", `translate(${item.x},${(item.y + hopY).toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-item.x},${-item.y})`);
+          }
+          if (allowSounds && p >= item.at && p < item.at + 0.12) {
+            fireOnce(`s1-${i}`, () => {
+              sfxWiggle(i);
+              sfxPop(i + 1);
+              spawnSparkle(item.x, item.y, item.color);
+            });
+          }
+        } else {
+          if (arrow && !REDUCED_MOTION) {
+            const bob = Math.sin(local * 7.5 + i) * 11;
+            arrow.setAttribute("transform", `translate(0,${bob.toFixed(1)})`);
+          }
+          if (badge) {
+            const sc = Math.max(0.01, popScale);
+            badge.setAttribute("transform", `translate(${item.x},${item.y + 114}) scale(${sc.toFixed(3)}) translate(${-item.x},${-(item.y + 114)})`);
+          }
+          if (allowSounds && p >= item.at && p < item.at + 0.12) {
+            fireOnce(`s1-${i}`, () => {
+              sfxPop(i + 2);
+              sfxSparkle();
+              spawnSparkle(item.x, item.y - 30, item.border);
+            });
+          }
+        }
+      });
+    } else if (idx === 1) {
+      // Step 2: Base cookie wake-up jiggle + animated guiding arrows + wiggling spatula painting sugar glue!
+      imgTop.setAttribute("mask", "url(#mask-glue)");
+      imgTop.setAttribute("opacity", "1");
+      fxStep2.setAttribute("opacity", "1");
+
+      // Cute cookie wake-up wiggle before glue stripes start
+      const wakeT = clamp01((p - 0.01) / 0.13);
+      if (!REDUCED_MOTION && wakeT > 0 && wakeT < 1) {
+        jiggleS2Base.setAttribute("opacity", "1");
+        jiggleS2Base.setAttribute("transform", jiggleTransform(636, 466, wakeT, 5.0, 0.075));
+      } else {
+        jiggleS2Base.setAttribute("opacity", "0");
+      }
+      const ringVis = smoothstep(0.01, 0.06, p) * (1 - smoothstep(0.14, 0.22, p));
+      s2CookieRing.setAttribute("opacity", String(ringVis * 0.92));
+      if (!REDUCED_MOTION) {
+        s2CookieRing.setAttribute("stroke-dashoffset", String((-local * 75).toFixed(1)));
+      }
+      if (allowSounds && p >= 0.02) {
+        fireOnce("s2-wake", () => {
+          sfxWiggle(1);
+          spawnSparkle(636, 466, "#FACC15");
+        });
+      }
+
+      const p1 = smoothstep(0.16, 0.47, p);
+      const p2 = smoothstep(0.54, 0.85, p);
+      setLineDraw(maskGlueLeft, 340, p1);
+      setLineDraw(maskGlueRight, 340, p2);
+
+      // Animated dashed preview guides march along the edges
+      guideGlue1.setAttribute("opacity", String((1 - p1) * 0.9));
+      guideGlue2.setAttribute("opacity", String((1 - p2) * 0.9));
+      if (!REDUCED_MOTION) {
+        guideGlue1.setAttribute("stroke-dashoffset", String((-local * 65).toFixed(1)));
+        guideGlue2.setAttribute("stroke-dashoffset", String((-local * 65).toFixed(1)));
+      }
+
+      // Bouncing guiding arrows before each stripe
+      const a1Vis = smoothstep(0.08, 0.13, p) * (1 - smoothstep(0.24, 0.30, p));
+      const a2Vis = smoothstep(0.46, 0.51, p) * (1 - smoothstep(0.62, 0.68, p));
+      const bob1 = REDUCED_MOTION ? 0 : Math.sin(local * 9) * 8;
+      s2Arrow1.setAttribute("opacity", String(a1Vis));
+      s2Arrow1.setAttribute("transform", `translate(${(-bob1 * 0.7).toFixed(1)},${bob1.toFixed(1)})`);
+      s2Arrow2.setAttribute("opacity", String(a2Vis));
+      s2Arrow2.setAttribute("transform", `translate(${(-bob1 * 0.7).toFixed(1)},${bob1.toFixed(1)})`);
+
+      if (allowSounds && p >= 0.10) fireOnce("s2-arrow1", () => sfxSwoosh(true));
+      if (allowSounds && p >= 0.48) fireOnce("s2-arrow2", () => sfxSwoosh(true));
+
+      // Wooden spatula wobbles playfully as it paints each icing stripe
+      const wobble = REDUCED_MOTION ? 0 : Math.sin(local * 18) * 6;
+      if (p >= 0.12 && p <= 0.50) {
+        const sx = lerp(416, 664, p1);
+        const sy = lerp(460, 344, p1);
+        spatula2.setAttribute("opacity", String(smoothstep(0.12, 0.16, p) * (1 - smoothstep(0.46, 0.50, p))));
+        spatula2.setAttribute("transform", `translate(${sx.toFixed(1)},${sy.toFixed(1)}) rotate(${(26 + wobble).toFixed(1)})`);
+        if (allowSounds && p1 > 0.04) fireOnce("s2-1", () => sfxSquish(0));
+        if (allowSounds && p1 > 0.92) fireOnce("s2-1-end", () => { sfxPop(3); spawnSparkle(664, 344, "#38BDF8"); });
+      } else if (p >= 0.50 && p <= 0.90) {
+        const sx = lerp(625, 868, p2);
+        const sy = lerp(544, 428, p2);
+        spatula2.setAttribute("opacity", String(smoothstep(0.50, 0.54, p) * (1 - smoothstep(0.85, 0.90, p))));
+        spatula2.setAttribute("transform", `translate(${sx.toFixed(1)},${sy.toFixed(1)}) rotate(${(26 + wobble).toFixed(1)})`);
+        if (allowSounds && p2 > 0.04) fireOnce("s2-2", () => sfxSquish(1));
+        if (allowSounds && p2 > 0.92) fireOnce("s2-2-end", () => { sfxPop(5); spawnSparkle(868, 428, "#FF4D6D"); });
+      } else {
+        spatula2.setAttribute("opacity", "0");
+      }
+    } else if (idx === 2) {
+      // Step 3: Waiting cookies wiggle in spinning rings -> swooping arrows -> roof snaps up with house bounce!
+      imgTop.removeAttribute("mask");
+      fxStep3.setAttribute("opacity", "1");
+
+      // Waiting cookies jiggle excitedly before flying into the roof!
+      const wL = clamp01((p - 0.02) / 0.18);
+      const wR = clamp01((p - 0.12) / 0.18);
+      const waitsVis = 1 - smoothstep(0.32, 0.42, p);
+      if (!REDUCED_MOTION && waitsVis > 0.01) {
+        jiggleS3Waits.setAttribute("opacity", String(waitsVis));
+        jiggleWaitL.setAttribute("transform", jiggleTransform(112, 294, wL, 7.0, 0.08));
+        jiggleWaitR.setAttribute("transform", jiggleTransform(278, 166, wR, 7.0, 0.08));
+      } else {
+        jiggleS3Waits.setAttribute("opacity", "0");
+      }
+
+      // Spinning circles around the 2 waiting cookies
+      const rLVis = smoothstep(0.01, 0.06, p) * waitsVis;
+      const rRVis = smoothstep(0.10, 0.15, p) * waitsVis;
+      s3RingL.setAttribute("opacity", String(rLVis * 0.92));
+      s3RingR.setAttribute("opacity", String(rRVis * 0.92));
+      if (!REDUCED_MOTION) {
+        s3RingL.setAttribute("transform", `translate(128,296) rotate(${(local * 65).toFixed(1)}) translate(-128,-296)`);
+        s3RingR.setAttribute("transform", `translate(278,166) rotate(${(-local * 65).toFixed(1)}) translate(-278,-166)`);
+      }
+
+      if (allowSounds && p >= 0.03) fireOnce("s3-wig-l", () => { sfxWiggle(0); spawnSparkle(128, 296, "#FF4D6D"); });
+      if (allowSounds && p >= 0.13) fireOnce("s3-wig-r", () => { sfxWiggle(2); spawnSparkle(278, 166, "#38BDF8"); });
+
+      // Animated curved arrows sweeping up to the roof
+      const arrowIn = smoothstep(0.14, 0.34, p);
+      const arrowOut = 1 - smoothstep(0.45, 0.56, p);
+      const arrowVis = arrowIn * arrowOut;
+      arrowRoofL.setAttribute("opacity", String(arrowVis));
+      arrowRoofR.setAttribute("opacity", String(arrowVis));
+      arrowheadL.setAttribute("opacity", String(arrowVis));
+      arrowheadR.setAttribute("opacity", String(arrowVis));
+      const dashShift = REDUCED_MOTION ? 0 : -local * 95;
+      arrowRoofL.setAttribute("stroke-dashoffset", String(dashShift.toFixed(1)));
+      arrowRoofR.setAttribute("stroke-dashoffset", String(dashShift.toFixed(1)));
+      if (!REDUCED_MOTION) {
+        const pulseA = 1 + Math.sin(local * 10) * 0.12;
+        arrowheadL.setAttribute("transform", `translate(468,246) scale(${pulseA.toFixed(3)}) translate(-468,-246)`);
+        arrowheadR.setAttribute("transform", `translate(668,214) scale(${pulseA.toFixed(3)}) translate(-668,-214)`);
+      }
+      if (allowSounds && p >= 0.20) fireOnce("s3-swoosh", () => sfxSwoosh(true));
+
+      const roofFade = smoothstep(0.36, 0.54, p);
+      imgTop.setAttribute("opacity", String(roofFade));
+
+      // Celebratory cookie-house squash-and-bounce right when roof snaps up!
+      const bounceT = clamp01((p - 0.52) / 0.22);
+      if (!REDUCED_MOTION && bounceT > 0 && bounceT < 1) {
+        imgHouseJiggle.setAttribute("href", "frames/step3_roof.webp");
+        jiggleHouse.setAttribute("opacity", "1");
+        jiggleHouse.setAttribute("transform", jiggleTransform(630, 390, bounceT, 4.5, 0.075));
+      } else {
+        jiggleHouse.setAttribute("opacity", "0");
+      }
+
+      // Golden triangle highlight + spinning peak circle right after roof snaps up
+      const glowVis = smoothstep(0.54, 0.64, p) * (1 - smoothstep(0.86, 0.98, p));
+      roofTriGlow.setAttribute("opacity", String(glowVis * 0.95));
+      s3PeakRing.setAttribute("opacity", String(glowVis * 0.95));
+      if (!REDUCED_MOTION) {
+        s3PeakRing.setAttribute("transform", `translate(536,252) rotate(${(local * 90).toFixed(1)}) translate(-536,-252)`);
+      }
+      if (allowSounds && p >= 0.50) {
+        fireOnce("s3-roof", () => {
+          sfxClapSnap();
+          spawnSparkle(530, 260, "#FACC15");
+          spawnSparkle(660, 185, "#FACC15");
+        });
+      }
+    } else if (idx === 3) {
+      // Step 4: Pulsing snow-ridge circle + bouncing arrow + wiggling spatula + spinning snowflakes!
+      imgTop.setAttribute("mask", "url(#mask-snow)");
+      imgTop.setAttribute("opacity", "1");
+      fxStep4.setAttribute("opacity", "1");
+
+      const ridgeHint = smoothstep(0.01, 0.08, p) * (1 - smoothstep(0.24, 0.34, p));
+      s4RidgeRing.setAttribute("opacity", String(ridgeHint * 0.92));
+      s4Arrow.setAttribute("opacity", String(ridgeHint));
+      if (!REDUCED_MOTION) {
+        s4RidgeRing.setAttribute("stroke-dashoffset", String((-local * 70).toFixed(1)));
+        const bob4 = Math.sin(local * 9) * 8;
+        s4Arrow.setAttribute("transform", `translate(${(bob4 * 0.6).toFixed(1)},${bob4.toFixed(1)})`);
+      }
+      if (allowSounds && p >= 0.03) fireOnce("s4-arrow", () => sfxSwoosh(true));
+
+      const ps = smoothstep(0.14, 0.72, p);
+      setLineDraw(maskSnowLine, 340, ps);
+
+      const sx = lerp(510, 748, ps);
+      const sy = lerp(290, 130, ps);
+      const spVis = smoothstep(0.10, 0.16, p) * (1 - smoothstep(0.72, 0.80, p));
+      const wobble4 = REDUCED_MOTION ? 0 : Math.sin(local * 18) * 6;
+      spatula4.setAttribute("opacity", String(spVis));
+      spatula4.setAttribute("transform", `translate(${sx.toFixed(1)},${sy.toFixed(1)}) rotate(${(28 + wobble4).toFixed(1)})`);
+
+      if (allowSounds && ps > 0.05) fireOnce("s4-start", () => sfxSquish(2));
+      if (allowSounds && ps > 0.48) fireOnce("s4-mid", () => sfxSquish(0));
+      if (allowSounds && ps > 0.94) fireOnce("s4-done", () => {
+        sfxSparkle();
+        sfxPop(6);
+        spawnSparkle(630, 200, "#FFFFFF");
+        spawnSparkle(736, 136, "#38BDF8");
+      });
+
+      snowEls.forEach(({ p: sp, g }) => {
+        const vis = smoothstep(0.18 + sp.ph * 0.6, 0.30 + sp.ph * 0.6, p) * (1 - smoothstep(0.84, 0.98, p));
+        const drift = REDUCED_MOTION ? 0 : Math.sin(local * 3.8 + sp.ph * 10) * 8;
+        const rot = REDUCED_MOTION ? 0 : (local * 75 + sp.ph * 180) % 360;
+        g.setAttribute("opacity", String(vis * 0.95));
+        g.setAttribute("transform", `translate(${sp.x},${(sp.y + drift).toFixed(1)}) rotate(${rot.toFixed(0)})`);
+      });
+    } else if (idx === 4) {
+      // Step 5: Spinning doorway circle + bouncing arrow + 3 gummy bears BOINGing in!
+      imgTop.setAttribute("mask", "url(#mask-bears)");
+      imgTop.setAttribute("opacity", "1");
+      fxStep5.setAttribute("opacity", "1");
+
+      const hint5 = smoothstep(0.01, 0.08, p) * (1 - smoothstep(0.76, 0.90, p));
+      s5DoorRing.setAttribute("opacity", String(hint5 * 0.9));
+      s5Arrow.setAttribute("opacity", String(smoothstep(0.01, 0.08, p) * (1 - smoothstep(0.30, 0.42, p))));
+      s5HopArc.setAttribute("opacity", String(hint5 * 0.72));
+      if (!REDUCED_MOTION) {
+        s5DoorRing.setAttribute("transform", `translate(542,454) rotate(${(local * 55).toFixed(1)}) translate(-542,-454)`);
+        const bob5 = Math.sin(local * 9) * 10;
+        s5Arrow.setAttribute("transform", `translate(${bob5.toFixed(1)},0)`);
+        s5HopArc.setAttribute("stroke-dashoffset", String((-local * 95).toFixed(1)));
+      }
+      if (allowSounds && p >= 0.03) fireOnce("s5-arrow", () => sfxSwoosh(true));
+
+      BEAR_POPS.forEach((b, i) => {
+        const bp = easeOutBack(clamp01((p - b.at) / 0.13));
+        const c = document.getElementById(b.id);
+        c.setAttribute("r", String(Math.max(0, bp * b.rMax).toFixed(1)));
+        if (allowSounds && p >= b.at) {
+          fireOnce(`s5-bear-${i}`, () => {
+            sfxBoing(i);
+            spawnSparkle(b.x, b.y - 16, b.color);
+          });
+        }
+      });
+      maskBearsAll.setAttribute("opacity", String(smoothstep(0.76, 0.88, p)));
+    } else if (idx === 5) {
+      // Step 6: Guiding arrow from Smarties bowl + pulsing roof ring + 13 Smarties POP-POP-POPing!
+      imgTop.setAttribute("mask", "url(#mask-smarties)");
+      imgTop.setAttribute("opacity", "1");
+      fxStep6.setAttribute("opacity", "1");
+
+      const hint6 = smoothstep(0.01, 0.06, p) * (1 - smoothstep(0.24, 0.34, p));
+      s6RoofRing.setAttribute("opacity", String(hint6 * 0.88));
+      s6Arrow.setAttribute("opacity", String(hint6));
+      if (!REDUCED_MOTION) {
+        s6RoofRing.setAttribute("transform", `translate(705,322) rotate(${(-local * 55).toFixed(1)}) translate(-705,-322)`);
+        const bob6 = Math.sin(local * 10) * 8;
+        s6Arrow.setAttribute("transform", `translate(${(-bob6).toFixed(1)},${bob6.toFixed(1)})`);
+      }
+      if (allowSounds && p >= 0.02) fireOnce("s6-arrow", () => sfxSwoosh(true));
+
+      SMARTIE_POPS.forEach((sp, i) => {
+        const startAt = 0.09 + i * 0.055;
+        const popP = smoothstep(startAt, startAt + 0.055, p);
+        smartieMaskCircles[i].setAttribute("r", String((popP * 48).toFixed(1)));
+        if (allowSounds && p >= startAt) {
+          fireOnce(`s6-sm-${i}`, () => {
+            sfxPop(i);
+            spawnSparkle(sp.x, sp.y, sp.color);
+          });
+        }
+      });
+      maskSmartiesAll.setAttribute("opacity", String(smoothstep(0.84, 0.92, p)));
+
+      // Little happy house jiggle once all 13 Smarties are stuck on!
+      const s6DoneT = clamp01((p - 0.86) / 0.14);
+      if (!REDUCED_MOTION && s6DoneT > 0 && s6DoneT < 1) {
+        imgHouseJiggle.setAttribute("href", "frames/step6_smarties.webp");
+        jiggleHouse.setAttribute("opacity", "1");
+        jiggleHouse.setAttribute("transform", jiggleTransform(630, 390, s6DoneT, 3.8, 0.055));
+      } else {
+        jiggleHouse.setAttribute("opacity", "0");
+      }
+      if (allowSounds && p >= 0.86) fireOnce("s6-finish", () => sfxSparkle());
+    } else if (idx === 6) {
+      // Step 7: Grand Finale — happy dancing cookie house, spinning golden halo, confetti & comic TA-DAAA!
+      imgTop.removeAttribute("mask");
+      imgTop.setAttribute("opacity", String(smoothstep(0.03, 0.24, p)));
+      fxStep7.setAttribute("opacity", "1");
+
+      const haloVis = smoothstep(0.06, 0.18, p) * (1 - smoothstep(0.88, 1.0, p));
+      s7Halo.setAttribute("opacity", String(haloVis * 0.85));
+      if (!REDUCED_MOTION) {
+        const pulse7 = 1 + Math.sin(local * 5.5) * 0.04;
+        s7Halo.setAttribute("transform", `translate(630,390) rotate(${(local * 42).toFixed(1)}) scale(${pulse7.toFixed(3)}) translate(-630,-390)`);
+      }
+
+      // Celebratory happy house dance jiggle on the fanfare!
+      const danceT = clamp01((p - 0.10) / 0.34);
+      if (!REDUCED_MOTION && danceT > 0 && danceT < 1) {
+        imgHouseJiggle.setAttribute("href", "frames/step7_finale.webp");
+        jiggleHouse.setAttribute("opacity", "1");
+        jiggleHouse.setAttribute("transform", jiggleTransform(630, 390, danceT, 5.2, 0.075));
+      } else {
+        jiggleHouse.setAttribute("opacity", "0");
+      }
+
+      if (allowSounds && p >= 0.08) {
+        fireOnce("s7-fanfare", () => {
+          sfxTada();
+          spawnSparkle(412, 540, "#F97316");
+          spawnSparkle(694, 261, "#FACC15");
+          spawnSparkle(570, 213, "#38BDF8");
+        });
+      }
+      if (allowSounds && p >= 0.36) {
+        fireOnce("s7-pop-extra", () => {
+          sfxBoing(3);
+          spawnSparkle(408, 545, "#F97316");
+        });
+      }
+      if (allowSounds && p >= 0.56) {
+        fireOnce("s7-sparkle-extra", () => {
+          sfxSparkle();
+          spawnSparkle(216, 535, "#38BDF8");
+          spawnSparkle(322, 520, "#EC4899");
+          spawnSparkle(504, 622, "#FACC15");
+        });
+      }
+
+      if (!REDUCED_MOTION) {
+        const fade = smoothstep(0.05, 0.16, p) * (1 - smoothstep(0.88, 1.0, p));
+        CONFETTI.forEach(c => {
+          const cy = (c.y0 + local * c.speed) % 790 - 30;
+          const cx = c.x + Math.sin(local * 2.4 + c.phase) * c.sway;
+          const rot = (local * 115 + c.phase * 60) % 360;
+          c.el.setAttribute("opacity", String((fade * 0.94).toFixed(2)));
+          c.el.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(0)})`);
+        });
+      }
+    }
+  }
+
+  function updatePlayButton() {
+    if (isPlaying) {
+      btnPlay.textContent = "⏸ Pause";
+      btnPlay.classList.remove("green");
+      btnPlay.classList.add("berry");
+    } else {
+      btnPlay.textContent = movieTime >= TOTAL_DURATION - 0.1 ? "🔁 Nochmal!" : "▶ Abspielen";
+      btnPlay.classList.remove("berry");
+      btnPlay.classList.add("green");
+    }
+  }
+
+  function showFinaleOverlay() {
+    overlayTitle.textContent = "Hurra! Geschafft! 🎉";
+    overlayDesc.textContent = "Jetzt weißt du, wie man ein Kekshaus baut! Möchtest du es hier gleich selbst verzieren?";
+    overlayPrimary.textContent = "🔁 Nochmal anschauen";
+    overlayPrimary.classList.remove("pulse");
+    overlaySecondary.hidden = false;
+    overlaySecondary.classList.add("pulse");
+    overlay.hidden = false;
+  }
+
+  function startPlayback() {
+    ensureAudio();
+    hasStartedOnce = true;
+    overlay.hidden = true;
+    if (movieTime >= TOTAL_DURATION - 0.15) {
+      movieTime = 0;
+      currentStepIdx = -1;
+    }
+    isPlaying = true;
+    lastRaf = performance.now();
+    updatePlayButton();
+    startMusic();
+    const { idx } = findStepAt(movieTime);
+    if (idx !== currentStepIdx) {
+      enterStep(idx);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function pausePlayback() {
+    isPlaying = false;
+    stopMusic();
+    updatePlayButton();
+  }
+
+  function jumpToStep(idx, autoPlay = true) {
+    const safeIdx = Math.max(0, Math.min(STEPS.length - 1, idx));
+    movieTime = STEP_STARTS[safeIdx] + 0.01;
+    currentStepIdx = -1;
+    renderMovieFrame(movieTime, true);
+    if (autoPlay) {
+      startPlayback();
+    } else {
+      pausePlayback();
+    }
+  }
+
+  function loop(now) {
+    if (!isPlaying) return;
+    const dt = Math.min(0.1, (now - lastRaf) / 1000);
+    lastRaf = now;
+    movieTime += dt;
+
+    if (movieTime >= TOTAL_DURATION) {
+      movieTime = TOTAL_DURATION - 0.01;
+      renderMovieFrame(movieTime, false);
+      isPlaying = false;
+      stopMusic();
+      updatePlayButton();
+      showFinaleOverlay();
+      return;
+    }
+
+    renderMovieFrame(movieTime, true);
+    requestAnimationFrame(loop);
+  }
+
+  // ===== Controls Wiring =====
+  btnPlay.onclick = () => {
+    if (isPlaying) pausePlayback();
+    else startPlayback();
+  };
+
+  overlayPrimary.onclick = () => {
+    if (movieTime >= TOTAL_DURATION - 0.2) {
+      movieTime = 0;
+      currentStepIdx = -1;
+    }
+    sfxPop(4);
+    startPlayback();
+  };
+
+  overlaySecondary.onclick = () => switchMode("decorate");
+
+  btnPrev.onclick = () => {
+    hasStartedOnce = true;
+    overlay.hidden = true;
+    sfxPop(1);
+    const { idx, local } = findStepAt(movieTime);
+    const target = local > 1.8 ? idx : Math.max(0, idx - 1);
+    jumpToStep(target, isPlaying);
+  };
+
+  btnNext.onclick = () => {
+    hasStartedOnce = true;
+    overlay.hidden = true;
+    sfxPop(4);
+    const { idx } = findStepAt(movieTime);
+    if (idx < STEPS.length - 1) jumpToStep(idx + 1, isPlaying);
+    else {
+      movieTime = TOTAL_DURATION - 0.01;
+      renderMovieFrame(movieTime, false);
+      pausePlayback();
+      showFinaleOverlay();
+    }
+  };
+
+  btnRestart.onclick = () => {
+    hasStartedOnce = true;
+    overlay.hidden = true;
+    movieTime = 0;
+    currentStepIdx = -1;
+    sfxSwoosh(true);
+    startPlayback();
+  };
+
+  // Timeline scrubber pointer drag
+  let scrubbing = false;
+  function scrubFromClientX(clientX) {
+    const rect = scrubberTrack.getBoundingClientRect();
+    const frac = clamp01((clientX - rect.left) / rect.width);
+    movieTime = frac * (TOTAL_DURATION - 0.02);
+    hasStartedOnce = true;
+    overlay.hidden = true;
+    renderMovieFrame(movieTime, false);
+  }
+  scrubberTrack.addEventListener("pointerdown", e => {
+    scrubbing = true;
+    scrubberTrack.setPointerCapture(e.pointerId);
+    scrubFromClientX(e.clientX);
+  });
+  scrubberTrack.addEventListener("pointermove", e => {
+    if (scrubbing) scrubFromClientX(e.clientX);
+  });
+  scrubberTrack.addEventListener("pointerup", () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    if (isPlaying) {
+      lastRaf = performance.now();
+    }
+  });
+
+  // Music & Comic SFX toggles
+  const musicToggleBtn = document.getElementById("music-toggle");
+  const musicIcon = document.getElementById("music-icon");
+  const musicLabel = document.getElementById("music-label");
+  const audioToggleBtn = document.getElementById("audio-toggle");
+  const audioIcon = document.getElementById("audio-icon");
+  const audioLabel = document.getElementById("audio-label");
+
+  function syncAudioBtns() {
+    musicToggleBtn.setAttribute("aria-pressed", String(musicEnabled));
+    musicIcon.textContent = musicEnabled ? "🎵" : "🔇";
+    musicLabel.textContent = musicEnabled ? "Musik an" : "Musik aus";
+
+    audioToggleBtn.setAttribute("aria-pressed", String(sfxEnabled));
+    audioIcon.textContent = sfxEnabled ? "🔊" : "🔇";
+    audioLabel.textContent = sfxEnabled ? "Töne an" : "Töne aus";
+  }
+
+  musicToggleBtn.onclick = () => {
+    musicEnabled = !musicEnabled;
+    syncAudioBtns();
+    if (musicEnabled) {
+      ensureAudio();
+      if (isPlaying || activeMode === "decorate") startMusic();
+      else sfxSparkle();
+    } else {
+      stopMusic();
+    }
+  };
+
+  audioToggleBtn.onclick = () => {
+    sfxEnabled = !sfxEnabled;
+    syncAudioBtns();
+    if (audioCtx && sfxBus) {
+      sfxBus.gain.setTargetAtTime(sfxEnabled ? 1.0 : 0.0001, audioCtx.currentTime, 0.02);
+    }
+    if (sfxEnabled) {
+      ensureSfx();
+      sfxPop(4);
+    }
+  };
+
+  // Fullscreen toggle (for classroom smartboards!)
+  const cinemaFrame = document.getElementById("cinema-frame");
+  document.getElementById("fullscreen-btn").onclick = () => {
+    if (!document.fullscreenElement) {
+      cinemaFrame.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  // ===== Mode Switching: Movie vs Decorate Sandbox =====
+  let activeMode = "movie";
+  const btnModeMovie = document.getElementById("mode-movie");
+  const btnModeDecorate = document.getElementById("mode-decorate");
+
+  function switchMode(mode) {
+    activeMode = mode;
+    if (mode === "decorate") {
+      isPlaying = false;
+      updatePlayButton();
+    } else if (!isPlaying) {
+      stopMusic();
+    }
+    btnModeMovie.setAttribute("aria-pressed", String(mode === "movie"));
+    btnModeDecorate.setAttribute("aria-pressed", String(mode === "decorate"));
+    document.querySelectorAll(".cinema-mode-only").forEach(el => { el.hidden = mode !== "movie"; });
+    document.querySelectorAll(".decorate-mode-only").forEach(el => { el.hidden = mode !== "decorate"; });
+    if (mode === "decorate") {
+      ensureAudio();
+      sfxSparkle();
+      if (musicEnabled) startMusic();
+    } else {
+      sfxPop(2);
+    }
+  }
+
+  btnModeMovie.onclick = () => switchMode("movie");
+  btnModeDecorate.onclick = () => switchMode("decorate");
+  document.getElementById("dec-back-movie").onclick = () => switchMode("movie");
+
+  // ===== Interactive "Selber verzieren!" Sandbox =====
+  const TREATS = [
+    { id: "sm-pink", kind: "smartie", name: "Rosa Smartie", fill: "#EC4899", shade: "#BE185D", hi: "#F9A8D4" },
+    { id: "sm-blue", kind: "smartie", name: "Blaues Smartie", fill: "#38BDF8", shade: "#0284C7", hi: "#BAE6FD" },
+    { id: "sm-red", kind: "smartie", name: "Rotes Smartie", fill: "#EF4444", shade: "#B91C1C", hi: "#FCA5A5" },
+    { id: "sm-yellow", kind: "smartie", name: "Gelbes Smartie", fill: "#FACC15", shade: "#CA8A04", hi: "#FEF08A" },
+    { id: "sm-green", kind: "smartie", name: "Grünes Smartie", fill: "#22C55E", shade: "#15803D", hi: "#BBF7D0" },
+    { id: "sm-purple", kind: "smartie", name: "Lila Smartie", fill: "#A855F7", shade: "#7E22CE", hi: "#E9D5FF" },
+    { id: "gb-red", kind: "bear", name: "Rotes Gummibärchen", fill: "#E11D48", shade: "#9F1239", hi: "#FDA4AF" },
+    { id: "gb-yellow", kind: "bear", name: "Gelbes Gummibärchen", fill: "#F59E0B", shade: "#B45309", hi: "#FDE68A" },
+    { id: "gb-green", kind: "bear", name: "Grünes Gummibärchen", fill: "#16A34A", shade: "#166534", hi: "#86EFAC" },
+    { id: "gb-orange", kind: "bear", name: "Oranges Gummibärchen", fill: "#F97316", shade: "#C2410C", hi: "#FED7AA" },
+    { id: "snow-dab", kind: "snow", name: "Schnee-Klecks", fill: "#FFFFFF", shade: "#E2E8F0", hi: "#FFFFFF" }
+  ];
+
+  let selectedTreat = TREATS[0];
+  let placedItems = [];
+
+  function treatSvgMarkup(t, forTray = false) {
+    if (t.kind === "smartie") {
+      return `
+        ${forTray ? "" : `<ellipse cx="2" cy="4" rx="28" ry="25" fill="#FFFFFF" opacity="0.95"/>`}
+        <ellipse cx="0" cy="0" rx="24" ry="22" fill="${t.fill}" stroke="${t.shade}" stroke-width="2.2"/>
+        <ellipse cx="-6" cy="-7" rx="9" ry="5.5" transform="rotate(-24 -6 -7)" fill="${t.hi}" opacity="0.82"/>
+        <circle cx="-10" cy="-10" r="2.8" fill="#FFFFFF" opacity="0.9"/>
+      `;
+    }
+    if (t.kind === "bear") {
+      return `
+        ${forTray ? "" : `<ellipse cx="0" cy="36" rx="22" ry="8" fill="#FFFFFF" opacity="0.96"/>`}
+        <g opacity="0.92">
+          <circle cx="-13" cy="-24" r="7.5" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.8"/>
+          <circle cx="13" cy="-24" r="7.5" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.8"/>
+          <circle cx="0" cy="-13" r="15.5" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.8"/>
+          <ellipse cx="0" cy="14" rx="18" ry="21" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.8"/>
+          <ellipse cx="-16" cy="4" rx="7" ry="6" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.6"/>
+          <ellipse cx="16" cy="4" rx="7" ry="6" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.6"/>
+          <ellipse cx="-9" cy="30" rx="7.5" ry="6.5" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.6"/>
+          <ellipse cx="9" cy="30" rx="7.5" ry="6.5" fill="${t.fill}" stroke="${t.shade}" stroke-width="1.6"/>
+          <ellipse cx="-5" cy="-17" rx="4.5" ry="3" transform="rotate(-20 -5 -17)" fill="${t.hi}" opacity="0.85"/>
+          <ellipse cx="-6" cy="8" rx="4.5" ry="9" fill="${t.hi}" opacity="0.55"/>
+          <circle cx="-5" cy="-12" r="2" fill="${t.shade}"/>
+          <circle cx="5" cy="-12" r="2" fill="${t.shade}"/>
+          <ellipse cx="0" cy="-7" rx="4.5" ry="3.2" fill="${t.hi}" opacity="0.65"/>
+        </g>
+      `;
+    }
+    return `
+      <ellipse cx="0" cy="2" rx="22" ry="15" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <ellipse cx="-4" cy="-5" rx="11" ry="7" fill="#FFFFFF"/>
+      <circle cx="7" cy="-2" r="6" fill="#F8FAFC"/>
+    `;
+  }
+
+  const candyTray = document.getElementById("candy-tray");
+  function buildCandyTray() {
+    candyTray.innerHTML = "";
+    const smartiesGroup = document.createElement("div");
+    smartiesGroup.className = "tray-group";
+    const bearsGroup = document.createElement("div");
+    bearsGroup.className = "tray-group";
+
+    TREATS.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "treat-btn";
+      btn.title = t.name;
+      btn.setAttribute("aria-label", t.name);
+      btn.setAttribute("aria-pressed", String(selectedTreat.id === t.id));
+      const vb = t.kind === "bear" ? "-32 -38 64 80" : "-32 -32 64 64";
+      btn.innerHTML = `<svg viewBox="${vb}">${treatSvgMarkup(t, true)}</svg>`;
+      btn.onclick = () => {
+        selectedTreat = t;
+        ensureAudio();
+        if (t.kind === "bear") sfxBoing(TREATS.indexOf(t));
+        else if (t.kind === "snow") sfxSquish(0);
+        else sfxPop(TREATS.indexOf(t));
+        candyTray.querySelectorAll(".treat-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+      };
+      if (t.kind === "smartie") smartiesGroup.appendChild(btn);
+      else bearsGroup.appendChild(btn);
+    });
+
+    const div = document.createElement("div");
+    div.className = "tray-divider";
+    candyTray.appendChild(smartiesGroup);
+    candyTray.appendChild(div);
+    candyTray.appendChild(bearsGroup);
+  }
+
+  const decorateSvg = document.getElementById("decorate-svg");
+  const placedGroup = document.getElementById("placed-treats");
+  const decorateFx = document.getElementById("decorate-fx");
+  const decorateHints = document.getElementById("decorate-hints");
+  const decorateCount = document.getElementById("decorate-count");
+  const decorateToast = document.getElementById("decorate-toast");
+  let toastTimer = null;
+
+  function showDecorateToast(msg) {
+    decorateToast.textContent = msg;
+    decorateToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => decorateToast.classList.remove("show"), 2600);
+  }
+
+  function updateDecorateStats() {
+    const n = placedItems.length;
+    decorateCount.textContent = `✨ ${n} ${n === 1 ? "Süßigkeit" : "Süßigkeiten"}`;
+    decorateHints.setAttribute("opacity", n === 0 ? "0.92" : "0");
+    if (n >= 4 && !save.done.decorated) {
+      markDone("decorated");
+      sfxTada();
+      showDecorateToast("⭐ Super verziert! Dein Kekshaus sieht lecker aus!");
+    }
+  }
+
+  function addPlacedTreat(treat, x, y, silent = false) {
+    const g = svgEl("g", {
+      transform: `translate(${x.toFixed(1)},${y.toFixed(1)})`,
+      filter: "url(#treat-shadow)",
+      style: "cursor:grab;"
+    });
+    // Keep CSS pop animation on a child <g> so it never overrides outer translate(x,y)
+    const popWrap = svgEl("g", { class: "placed-pop" });
+    // Subtle perspective scale for roof smarties so they feel right on the sloping wall
+    const onRoof = x > 560 && x < 870 && y > 180 && y < 500;
+    const inner = svgEl("g", {
+      transform: treat.kind === "smartie" && onRoof ? "rotate(-12) scale(1.02, 1.08)" : "scale(1)"
+    });
+    inner.innerHTML = treatSvgMarkup(treat, false);
+    popWrap.appendChild(inner);
+    g.appendChild(popWrap);
+
+    const record = { treat, x, y, g };
+    placedItems.push(record);
+    placedGroup.appendChild(g);
+
+    // Allow dragging placed treats to reposition them with a fun wiggle sound!
+    let dragging = false;
+    g.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      dragging = true;
+      g.setPointerCapture(e.pointerId);
+      g.style.cursor = "grabbing";
+      sfxWiggle(placedItems.length);
+    });
+    g.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      e.stopPropagation();
+      const pt = clientToSvg(decorateSvg, e.clientX, e.clientY);
+      record.x = pt.x;
+      record.y = pt.y;
+      g.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+    });
+    g.addEventListener("pointerup", e => {
+      if (!dragging) return;
+      e.stopPropagation();
+      dragging = false;
+      g.style.cursor = "grab";
+      sfxPop(placedItems.length);
+    });
+
+    if (!silent) {
+      ensureAudio();
+      if (treat.kind === "bear") sfxBoing(placedItems.length % 4);
+      else if (treat.kind === "snow") sfxSquish(placedItems.length % 3);
+      else sfxPop(placedItems.length);
+      spawnSparkle(x, y, treat.fill === "#FFFFFF" ? "#38BDF8" : treat.fill, decorateFx);
+    }
+    updateDecorateStats();
+  }
+
+  function clientToSvg(svg, clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 640, y: 360 };
+    const p = pt.matrixTransform(ctm.inverse());
+    return { x: Math.max(20, Math.min(1260, p.x)), y: Math.max(20, Math.min(700, p.y)) };
+  }
+
+  decorateSvg.addEventListener("pointerdown", e => {
+    // Only add new treat when clicking the house/background (not dragging an existing treat)
+    const pt = clientToSvg(decorateSvg, e.clientX, e.clientY);
+    addPlacedTreat(selectedTreat, pt.x, pt.y, false);
+  });
+
+  document.getElementById("dec-undo").onclick = () => {
+    const last = placedItems.pop();
+    if (last) {
+      last.g.remove();
+      sfxUndo();
+      updateDecorateStats();
+    }
+  };
+
+  document.getElementById("dec-clear").onclick = () => {
+    placedItems.forEach(item => item.g.remove());
+    placedItems = [];
+    sfxUndo();
+    updateDecorateStats();
+  };
+
+  document.getElementById("dec-magic").onclick = () => {
+    placedItems.forEach(item => item.g.remove());
+    placedItems = [];
+    sfxSparkle();
+    const magicPlan = [
+      { id: "gb-green", x: 548, y: 422 },
+      { id: "gb-red", x: 496, y: 454 },
+      { id: "gb-yellow", x: 576, y: 486 },
+      { id: "sm-pink", x: 622, y: 308 },
+      { id: "sm-blue", x: 694, y: 262 },
+      { id: "sm-red", x: 765, y: 222 },
+      { id: "sm-yellow", x: 696, y: 356 },
+      { id: "sm-green", x: 759, y: 314 },
+      { id: "sm-purple", x: 684, y: 450 },
+      { id: "sm-blue", x: 570, y: 212 },
+      { id: "sm-yellow", x: 636, y: 170 },
+      { id: "sm-pink", x: 702, y: 136 }
+    ];
+    magicPlan.forEach((m, i) => {
+      const treat = TREATS.find(t => t.id === m.id);
+      setTimeout(() => {
+        if (activeMode !== "decorate") return;
+        addPlacedTreat(treat, m.x, m.y, false);
+      }, REDUCED_MOTION ? 0 : i * 95);
+    });
+  };
+
+  // ===== Keyboard Shortcuts (Great for Teachers on Smartboards!) =====
+  window.addEventListener("keydown", e => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (activeMode === "movie") {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (isPlaying) pausePlayback(); else startPlayback();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        btnNext.click();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        btnPrev.click();
+      } else if (e.key >= "1" && e.key <= "7") {
+        hasStartedOnce = true;
+        overlay.hidden = true;
+        sfxPop(Number(e.key) - 1);
+        jumpToStep(Number(e.key) - 1, true);
+      } else if (e.key === "f" || e.key === "F") {
+        document.getElementById("fullscreen-btn").click();
+      } else if (e.key === "m" || e.key === "M") {
+        musicToggleBtn.click();
+      }
+    }
+  });
+
+  // Reset progress button
+  document.getElementById("reset-progress").onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    save = { done: {} };
+    renderPearls();
+    sfxUndo();
+    showDecorateToast("Fortschritt zurückgesetzt!");
+  };
+
+  // Pause music cleanly if the browser tab is hidden
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopMusic();
+    else if (musicEnabled && (isPlaying || (activeMode === "decorate" && hasStartedOnce))) startMusic();
+  });
+
+  // ===== Boot Initial State =====
+  buildCandyTray();
+  syncAudioBtns();
+  renderMovieFrame(0, false);
+  updatePlayButton();
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,16 @@ window.EXPLAYN_CATALOG = {
       },
       accent: "#36E2FF",
       icon: "circle"
+    },
+    {
+      id: "crafts",
+      title: { de: "Basteln & Backen", en: "Crafts & Baking" },
+      tagline: {
+        de: "Schritt für Schritt zuschauen, mitbauen und kreativ verzieren.",
+        en: "Watch step by step, build along, and decorate creatively."
+      },
+      accent: "#FF8A5B",
+      icon: "star"
     }
     // Add future subjects here, e.g.:
     // {
@@ -60,6 +70,31 @@ window.EXPLAYN_CATALOG = {
       progress: {
         storageKey: "kreislauf-v1",
         totalQuests: 16
+      }
+    },
+    {
+      id: "kekshaus",
+      subject: "crafts",
+      path: "crafts/kekshaus/",
+      accent: "#FF8A5B",
+      title: { de: "Mein Kekshaus", en: "My Cookie House" },
+      subtitle: {
+        de: "Aus 3 Butterkeksen, Zuckerkleber, Gummibärchen und Smarties ein süßes Häuschen bauen – interaktiver Bastel-Film und Verzier-Werkstatt.",
+        en: "Build a sweet house from 3 butter cookies, icing glue, gummy bears, and Smarties — interactive tutorial movie and decorating studio."
+      },
+      topics: {
+        de: ["3 Butterkekse", "Zuckerkleber", "Gummibärchen", "Smarties", "Selber verzieren"],
+        en: ["3 Butter Cookies", "Icing Glue", "Gummy Bears", "Smarties", "Decorate"]
+      },
+      languages: ["de"],
+      audience: { de: "1. Klasse (6–7 Jahre)", en: "Grade 1 (Ages 6–7)" },
+      duration: { de: "10–15 Min.", en: "10–15 min" },
+      levels: 7,
+      status: "published",
+      image: "crafts/kekshaus/og.png",
+      progress: {
+        storageKey: "explayn:crafts:kekshaus:v1",
+        totalQuests: 8
       }
     }
   ]
