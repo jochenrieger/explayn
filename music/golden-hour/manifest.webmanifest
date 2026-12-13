@@ -1,0 +1,13 @@
+{
+  "name": "Goldene Stunde – explayn",
+  "short_name": "Goldene Stunde",
+  "description": "Zupfmuster und Anschlag auf der Gitarre in sechs Etappen.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
+  "lang": "de",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

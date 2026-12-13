@@ -22,6 +22,16 @@ window.EXPLAYN_CATALOG = {
       },
       accent: "#FF8A5B",
       icon: "star"
+    },
+    {
+      id: "music",
+      title: { de: "Musik", en: "Music" },
+      tagline: {
+        de: "Hören, greifen, spielen: Technik Schritt für Schritt am eigenen Instrument.",
+        en: "Listen, fret, play: technique step by step on your own instrument."
+      },
+      accent: "#FFC46B",
+      icon: "wave"
     }
     // Add future subjects here, e.g.:
     // {
@@ -95,6 +105,31 @@ window.EXPLAYN_CATALOG = {
       progress: {
         storageKey: "explayn:crafts:kekshaus:v1",
         totalQuests: 8
+      }
+    },
+    {
+      id: "golden-hour",
+      subject: "music",
+      path: "music/golden-hour/",
+      accent: "#FFC46B",
+      title: { de: "Goldene Stunde", en: "Golden Hour" },
+      subtitle: {
+        de: "Zupfmuster und Anschlag auf der Gitarre: ein Fingermuster, vier Griffe, ein Schlagpendel. Mit 3D-Zupfhand, Mikrofon-Erkennung für die echte Gitarre und sechs Etappen bis zum ganzen Song.",
+        en: "Fingerpicking and strumming on guitar: one finger pattern, four chords, one strumming pendulum. With a 3D picking hand, microphone detection for your real guitar, and six stages up to the full song."
+      },
+      topics: {
+        de: ["Fingerpicking p-i-m-a", "Dsus2 · Dmaj7 · G · A7", "Schlagmuster", "Kapo 3. Bund", "Mikrofon-Erkennung"],
+        en: ["Fingerpicking p-i-m-a", "Dsus2 · Dmaj7 · G · A7", "Strumming pattern", "Capo 3rd fret", "Microphone detection"]
+      },
+      languages: ["de"],
+      audience: { de: "Erwachsene und Jugendliche mit Gitarre", en: "Adults and teens with a guitar" },
+      duration: { de: "6 Etappen, je 10–20 Min.", en: "6 stages, 10–20 min each" },
+      levels: 6,
+      status: "published",
+      image: "music/golden-hour/og.png",
+      progress: {
+        storageKey: "explayn:music:golden-hour:v1",
+        totalQuests: 16
       }
     }
   ]
