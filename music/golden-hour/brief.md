@@ -30,6 +30,10 @@ Guitar lesson for adults: fingerpicking and strumming for "Cover Me In Sunshine"
 ## Technical notes
 
 - Single `index.html`, Three.js from CDN, guitar and hand are built in code (model files such as `.glb` are gitignored here)
-- Detector: pitch-informed onsets (Goertzel bands of the expected notes) for plucks, broadband onsets for strums
-- Checked against the audio of the cover video: about 87 % of the plucks of the first bars found with the right string
+- Detector (`PluckDetector` in `index.html`): a pluck counts only if it starts abruptly above the tracked room noise, its new energy sits on the harmonics of an expected note, no other semitone, octave or body resonance explains it better, it rings on and holds its pitch. Strums need attack, sustain and energy on in-tune pitches. All thresholds are ratios, independent of input gain
+- Two strictness levels: careful (free and step quests, clear attack required) and timed run (soft notes between ringing strings pass; timing and string filter the rest)
+- Calibrated with 21 labelled recordings (guitar with capo 3, speech, typing, handling noise, MacBook microphone). Result: false plucks in 27 s of talk, typing and noise 148 → 0 (timed run: 4), false strums 132 → 6, single notes 53 of 56 with the right string and none wrong, rolled patterns 57 of 64 in a timed run
+- Known from the recordings: the open G string (with capo, 233 Hz) sits on this guitar's body resonance, so every pluck makes it hum. The detector treats a pure low tone that starts together with another note as resonance
+- Not measured: other guitars, nylon strings, phone and external microphones
+- Recorder and measurement script are local only (`_local/calibrate.html`, `_local/calib_server.py`, `_local/calib.js`, recordings in `raw/calib/`, all gitignored)
 - `?shot=1&cam=player` renders the share card used for `og.png`
