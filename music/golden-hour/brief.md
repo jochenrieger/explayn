@@ -27,6 +27,14 @@ Guitar lesson for adults: fingerpicking and strumming for "Cover Me In Sunshine"
 - Input: real guitar through the microphone (onset and string detection, runs locally) or keys/touch pads (Space J K L)
 - Quest types: free (find the strings), step (no clock, order only), tempo (count-in, hit rate, own tempo record)
 
+## Interface
+
+- Two areas under the stage: left = prepare and decide (task, goal, input, tempo, the one next step), right = play (notes, the note that is due, what the microphone recognised, pads)
+- One action block driven by the phase (`phase()` / `renderAct()` in `index.html`): ask (first visit: guitar or keys), free, step, idle, count, run, demo, result. The result and "Nächste Aufgabe" appear where "Übung starten" was
+- Only what applies is shown: no tempo without a clock, no pads with a guitar, long advice behind "Tipp zur Technik"; setup and navigation are locked while something plays; a demo never costs progress
+- Camera views sit in the stage's upper right corner (a dropdown on phones); the picking hand close up is the default for the first two stages until the player chooses a view
+- Phone: task, notes and the action bar (sticky) fit one screen; while playing the task text steps aside
+
 ## Technical notes
 
 - Single `index.html`, Three.js from CDN, guitar and hand are built in code (model files such as `.glb` are gitignored here)
