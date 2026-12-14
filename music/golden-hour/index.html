@@ -38,12 +38,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .brand{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
 .brand b{font-family:var(--serif);font-weight:500;font-style:italic;font-size:19px;letter-spacing:.01em;white-space:nowrap}
 .brand span{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .prog{color:var(--muted);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
 .seg button{font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:rgba(244,236,220,.12);color:var(--paper)}
 .iconbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:15px;line-height:1}
-.menu{position:absolute;right:14px;top:50px;z-index:6;background:#0d101a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:270px;font-size:13px;color:var(--muted);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.menu a{color:var(--gold)} .menu p{margin:0 0 10px;line-height:1.45}
+.menu{position:absolute;right:14px;top:50px;z-index:6;background:#0d101a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 70px);overflow:auto;font-size:13px;color:var(--muted);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.menu a{color:var(--gold)} .menu p{margin:0 0 10px;line-height:1.45} .menu h3{margin:0 0 6px;font:500 15px var(--serif);color:var(--paper)} .menu hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .menu button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--paper);font-size:12px;margin-right:6px}
 
 /* stage */
@@ -58,8 +59,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .lightmeter{position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .lightmeter .bar{width:120px;height:2px;background:rgba(244,236,220,.16);position:relative}
 .lightmeter .bar i{position:absolute;left:0;top:-1px;height:4px;width:calc(var(--L)*100%);background:linear-gradient(90deg,#ff8f5a,#ffe0a3);box-shadow:0 0 12px rgba(255,190,110,.9);border-radius:2px}
-.lightmeter b{font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--paper)}
-.cams{position:absolute;right:14px;bottom:12px}
+.cams{position:absolute;right:14px;top:12px}
+.camsel{display:none;position:absolute;right:10px;top:10px;font:13px var(--sans);color:var(--paper);background:rgba(7,9,15,.7);border:1px solid var(--line);border-radius:999px;padding:7px 10px}
+#banner{position:absolute;left:16px;top:14px;font-size:13px;background:rgba(7,9,15,.72);border:1px solid var(--line);border-radius:999px;padding:6px 13px;pointer-events:none;opacity:0;transition:opacity .25s}
+#banner.on{opacity:1}
 .cams.seg{background:rgba(7,9,15,.55);backdrop-filter:blur(8px)}
 #count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--serif);font-style:italic;font-size:clamp(70px,16vh,150px);color:var(--paper);opacity:0;pointer-events:none;text-shadow:0 0 50px rgba(255,190,110,.7)}
 #count.on{animation:cnt .5s ease-out}
@@ -67,49 +70,65 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(7,9,15,.8);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1}
 
-/* deck */
+/* deck: left = prepare and decide, right = play */
 .deck{background:var(--panel);border-top:1px solid var(--line);z-index:2}
 .strip{display:flex;gap:0;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.node{flex:1 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px;color:var(--faint);position:relative;white-space:nowrap}
+.node{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;color:var(--faint);position:relative;white-space:nowrap}
 .node b{font-family:var(--mono);font-weight:400;font-size:11px;font-variant-numeric:tabular-nums}
 .node span{font-size:13px}
-.node .dot{width:13px;height:13px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) calc(var(--f)*360deg),rgba(244,236,220,.16) 0);-webkit-mask:radial-gradient(circle,transparent 3.2px,#000 3.8px);mask:radial-gradient(circle,transparent 3.2px,#000 3.8px)}
-.node[data-full="1"] .dot{-webkit-mask:none;mask:none;box-shadow:0 0 10px rgba(255,196,107,.8)}
+.node .qd{display:inline-flex;gap:4px;margin-left:2px}
+.node .qd i{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:.7}
+.node .qd i.done{background:var(--gold);border-color:var(--gold);opacity:1}
+.node .qd i.cur{border-color:var(--paper);opacity:1;box-shadow:0 0 0 2px rgba(244,236,220,.2)}
 .node[aria-current="true"]{color:var(--paper)}
 .node[aria-current="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--gold)}
-.cols{display:grid;grid-template-columns:minmax(250px,1fr) minmax(360px,720px) minmax(230px,280px);gap:0;align-items:stretch}
-.cols>*{padding:14px 18px;min-width:0}
-.cols>*+*{border-left:1px solid var(--line)}
-
-.coach .chips{display:flex;gap:6px;align-items:center;margin-bottom:8px}
-.chip{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
-.chip[aria-current="true"]{border-color:var(--paper);color:var(--paper)}
-.chip[data-done="1"]{background:var(--gold);border-color:var(--gold);color:#201505}
-.chips small{color:var(--faint);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-left:6px}
-.coach h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 6px;letter-spacing:.005em}
-.coach p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:54ch}
-.coach p b{font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);align-items:stretch}
+.task{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;border-right:1px solid var(--line)}
+.play{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.qnav{display:flex;gap:6px;flex:none}
+.qnav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:17px;line-height:1}
+.qnav button:disabled{opacity:.3;cursor:default}
+.task h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0;letter-spacing:.005em}
+.lead{margin:0;font-size:14.5px;line-height:1.45;color:var(--paper);max-width:52ch}
+.tip summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}
+.tip p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:56ch}
+.tip p b{font-weight:600}
 .pc{color:var(--p)} .ic{color:var(--i)} .mc{color:var(--m)} .ac{color:var(--a)}
-.goal{margin-top:9px;font-size:12px;color:var(--faint)}
+.goal{font-size:13px;color:var(--muted)}
 .goal b{color:var(--paper);font-weight:500;font-variant-numeric:tabular-nums}
-.result{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.result .big{font-family:var(--serif);font-size:34px;font-variant-numeric:tabular-nums;line-height:1}
-.result .big.pass{color:var(--gold)}
-.result .txt{font-size:12.5px;color:var(--muted);line-height:1.4;flex:1;min-width:150px}
-.result .txt b{color:var(--paper);font-weight:500}
-.btn{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--paper);white-space:nowrap}
-.btn:hover{border-color:var(--faint)}
+.setup{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.act{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:8px}
+.act p{margin:0}
+.act .ready{font-size:14.5px;color:var(--paper);line-height:1.4}
+.act .prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:auto}
+.act .fine{font-size:12.5px;color:var(--faint);line-height:1.4}
+.act .res{display:flex;align-items:center;gap:14px}
+.act .big{font-family:var(--serif);font-size:34px;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.act .big.pass{color:var(--gold)}
+.act .txt{font-size:13px;color:var(--muted);line-height:1.45}
+.act .txt b{color:var(--paper);font-weight:500}
+.btn{border:1px solid var(--faint);border-radius:999px;padding:9px 16px;font-size:13.5px;color:var(--paper);white-space:nowrap;min-height:38px}
+.btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#201505;font-weight:600}
 .btn.primary:hover{background:#ffd48e}
+.busy .setup,.busy .strip,.busy .qnav{opacity:.35;pointer-events:none}
+.tempo{display:flex;align-items:center;gap:6px}
+.tempo button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:17px;line-height:1;color:var(--muted)}
+.tempo output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;min-width:3ch;text-align:right}
+.tempo small{color:var(--muted);font-size:12px}
+.tog{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-height:34px}
+.tog[aria-pressed="true"]{color:var(--paper);border-color:var(--faint)}
 
+.playhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted)}
+.playhead b{font:500 20px var(--serif);color:var(--paper)}
 .ribbon{display:flex;gap:16px;align-items:center}
 .chordbox{flex:none;width:92px;text-align:center}
-.chordbox .name{font-family:var(--serif);font-size:24px;line-height:1.1}
-.chordbox .next{font-size:11px;color:var(--faint);height:14px}
-.chordbox svg{width:84px;height:92px;display:block;margin:2px auto 0}
+.chordbox svg{width:84px;height:92px;display:block;margin:0 auto}
 .tab{flex:1;min-width:0}
-.tab svg{display:block;width:100%;height:auto;max-height:176px}
+.tab svg{display:block;width:100%;height:auto;max-height:190px}
 .tab .beat{fill:rgba(244,236,220,.035)}
 .tab .str{stroke:rgba(244,236,220,.2);stroke-width:1}
 .tab .sn{fill:var(--faint);font:10px var(--mono)}
@@ -132,40 +151,31 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tab .ghost{fill:rgba(244,236,220,.22)}
 .tab .ev .chg{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 3}
 .tab #ph{stroke:var(--paper);stroke-width:1.5;opacity:.85}
-.freegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 0}
-.freegrid div{border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--c)}
-.freegrid b{display:block;font:italic 26px var(--serif)}
-.freegrid span{display:block;font-size:11px;color:var(--muted);margin:2px 0 8px}
-.freegrid i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid currentColor;margin:0 2px}
-.freegrid i.on{background:currentColor;box-shadow:0 0 8px currentColor}
-
-.ctrl{display:flex;flex-direction:column;gap:10px}
-.ctrl .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.ctrl .seg{align-self:flex-start}
-.ctrl .go .btn{flex:1;text-align:center}
-.tempo{display:flex;align-items:center;gap:6px}
-.tempo button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:16px;line-height:1;color:var(--muted)}
-.tempo output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;min-width:3ch;text-align:right}
-.tempo small{color:var(--faint);font-size:11px}
-.tog{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
-.tog[aria-pressed="true"]{color:var(--paper);border-color:var(--faint)}
-.pads{display:grid;gap:6px;grid-template-columns:1.25fr 1fr 1fr 1fr}
-.pads.strum{grid-template-columns:1fr 1fr}
-.pad{border:1px solid currentColor;border-radius:12px;padding:9px 4px 7px;text-align:center;color:var(--c);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s}
-.pad b{display:block;font:italic 20px var(--serif);line-height:1}
-.pad kbd{display:block;font:10px var(--mono);color:var(--muted);margin-top:4px}
-.pad.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
-.pad.bad{animation:bad .25s}
-@keyframes bad{30%{background:rgba(255,107,107,.35)}}
-.mic{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.mic .lvl{flex:1;height:4px;background:rgba(244,236,220,.12);border-radius:2px;overflow:hidden}
+.freegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px;text-align:center;color:var(--c);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s}
+.card b{display:block;font:italic 26px var(--serif);line-height:1.1}
+.card span{display:block;font-size:12.5px;color:var(--muted);margin:3px 0 8px;line-height:1.35}
+.card em{display:block;font-style:normal}
+.card i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid currentColor;margin:0 2px}
+.card i.on{background:currentColor;box-shadow:0 0 8px currentColor}
+.card kbd,.pad kbd{display:block;font:11px var(--mono);color:var(--muted);margin-top:6px}
+.keys .card{border-color:currentColor}
+.now{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;min-height:26px;color:var(--muted)}
+.now b{font-weight:600}
+.mic{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--paper)}
+.mic .lvl{width:64px;height:4px;background:rgba(244,236,220,.14);border-radius:2px;overflow:hidden;flex:none}
 .mic .lvl i{display:block;height:100%;width:0;background:var(--m)}
-.said{font-size:13px;color:var(--paper);min-height:1.3em}
 .said.warn{color:var(--gold)}
-.said small{color:var(--faint);font-size:11.5px}
-.hint{font-size:11.5px;color:var(--faint);line-height:1.4}
+.said small{color:var(--muted);font-size:13px}
+.pads{display:grid;gap:8px;grid-template-columns:1.25fr 1fr 1fr 1fr;max-width:560px}
+.pads.strum{grid-template-columns:1fr 1fr}
+.pad{border:1px solid currentColor;border-radius:12px;padding:9px 4px 8px;text-align:center;color:var(--c);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s;min-height:44px}
+.pad b{display:block;font:italic 20px var(--serif);line-height:1}
+.pad.on,.card.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.pad.bad,.card.bad{animation:bad .25s}
+@keyframes bad{30%{background:rgba(255,107,107,.35)}}
 
-body.shot .top,body.shot .deck,body.shot .cams,body.shot .lightmeter{display:none}
+body.shot .top,body.shot .deck,body.shot .cams,body.shot .camsel,body.shot .lightmeter,body.shot #banner{display:none}
 body.shot #app{display:block}
 body.shot .stage{height:100dvh}
 .shotcard{display:none}
@@ -175,19 +185,27 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
 .shotcard small{display:block;margin-top:22px;font:13px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 
 @media (max-width:900px){
-  #app{height:auto;min-height:100dvh;grid-template-rows:auto 40dvh auto}
-  .cols{grid-template-columns:minmax(0,1fr)}
-  #app{grid-template-columns:minmax(0,1fr)}
-  .cols>*+*{border-left:0;border-top:1px solid var(--line)}
-  .cols .ribbonwrap{order:-2}.cols .ctrl{order:-1}
+  #app{height:auto;min-height:100dvh;grid-template-rows:auto 28dvh auto;align-content:start}
   .brand span{display:none}
-  .chordbox{width:74px}.chordbox svg{width:70px;height:78px}
-  .lightmeter{bottom:auto;top:12px}
-  .cams{left:8px;right:8px;bottom:8px;justify-content:space-between}
-  .cams button{padding:6px 8px;flex:1}
-  .pad{padding:14px 4px 12px}
+  .lightmeter .bar{width:70px}
+  .cams{display:none}.camsel{display:block}
+  #banner{top:auto;bottom:40px;left:12px}
+  /* phone: the task's parts become rows of their own, so the notes sit between the task and the buttons */
+  .cols{grid-template-columns:minmax(0,1fr);padding-top:12px;row-gap:8px}
+  .task{display:contents}
+  .task>*{padding-left:16px;padding-right:16px}
+  .play{order:2;padding:10px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:4px}
+  .setup{order:3}
+  .act{order:4;margin-top:0;position:sticky;bottom:0;z-index:4;background:#0a0c14;border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .act .row .btn{flex:1;text-align:center}
+  #app[data-phase="step"] .act .ready{display:none}     /* the line under the notes already names the next note */
+  /* while something plays, the task text steps aside so that notes and pads are in view */
+  .busy .eyebrow,.busy .task h2,.busy .lead,.busy .tip,.busy .goal,.busy .setup{display:none}
+  .chordbox{width:70px}.chordbox svg{width:66px;height:74px}
+  .freegrid{gap:6px}.card{padding:10px 4px 8px}.card span{font-size:11.5px}
+  .pad{padding:13px 4px 11px}
 }
-@media (pointer:coarse){.pad kbd{display:none}.pad{padding:16px 4px}}
+@media (pointer:coarse){.pad kbd,.card kbd{display:none}.pad{padding:15px 4px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -196,8 +214,15 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
   <header class="top">
     <a class="back" href="../../">← explayn</a>
     <div class="brand"><b>Goldene Stunde</b><span>Zupfmuster und Anschlag · Kapo im 3. Bund</span></div>
-    <button class="iconbtn" id="menuBtn" aria-label="Info und Einstellungen" aria-expanded="false">⋯</button>
+    <span class="prog" id="prog"></span>
+    <button class="iconbtn" id="menuBtn" aria-label="Hilfe, Quellen und Einstellungen" aria-expanded="false">⋯</button>
     <div class="menu" id="menu" hidden>
+      <h3>So liest du die Übung</h3>
+      <p><b class="pc">p</b> Daumen, <b class="ic">i</b> Zeigefinger, <b class="mc">m</b> Mittelfinger, <b class="ac">a</b> Ringfinger: Farbe und Buchstabe sind überall dieselben, an der Hand, auf den Perlen und in der Tabulatur.</p>
+      <p>Die Perlen laufen auf ihrer Saite zur Hand. Zupf, wenn eine Perle ihren Finger erreicht. Die Zahl in der Tabulatur ist der Bund, gezählt ab Kapo.</p>
+      <p>Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht. Es ist keine Note.</p>
+      <p>Ohne Gitarre: Leertaste, J, K, L sind Daumen, Zeige-, Mittel- und Ringfinger. Die Eingabetaste startet und stoppt.</p>
+      <hr>
       <p>Grundlage ist das Gitarren-Cover von GuitarZero2Hero zu „Cover Me In Sunshine“ (P!nk): <a href="https://www.youtube.com/watch?v=05yavdcz6Ow" target="_blank" rel="noopener">Cover mit Tabs</a>, <a href="https://www.youtube.com/watch?v=AiaeBD93oaI" target="_blank" rel="noopener">Tutorial</a>. Hier übst du das Grundmuster, das Video zeigt die melodischen Varianten.</p>
       <p>Fortschritt bleibt lokal im Browser. Das Mikrofon wird nur im Gerät ausgewertet, nichts wird gesendet oder gespeichert.</p>
       <div id="resetRow"><button id="resetBtn">Fortschritt zurücksetzen</button></div>
@@ -209,8 +234,10 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
     <canvas id="gl" aria-label="3D-Ansicht: Gitarre mit Zupfhand"></canvas>
     <div class="shotcard"><h1>Goldene Stunde</h1><p>Zupfmuster und Anschlag auf der Gitarre, Schritt für Schritt.</p><small>explayn · Musik</small></div>
     <p class="nogl" id="nogl" hidden>Die 3D-Ansicht lässt sich gerade nicht laden. Tabulatur, Ton und Aufgaben funktionieren trotzdem.</p>
-    <div class="lightmeter" aria-hidden="true"><span>Licht</span><span class="bar"><i></i></span><b id="lightPct">0 %</b></div>
-    <div class="seg cams" id="cams" role="group" aria-label="Kamera">
+    <div class="lightmeter" aria-hidden="true"><span>Licht</span><span class="bar"><i></i></span></div>
+    <div id="banner" role="status"></div>
+    <select class="camsel" id="camSel" aria-label="Ansicht"><option value="player">Spielerblick</option><option value="front">Gegenüber</option><option value="close">Zupfhand</option><option value="fret">Greifhand</option></select>
+    <div class="seg cams" id="cams" role="group" aria-label="Ansicht">
       <button data-cam="player" aria-pressed="true">Spielerblick</button>
       <button data-cam="front" aria-pressed="false">Gegenüber</button>
       <button data-cam="close" aria-pressed="false">Zupfhand</button>
@@ -223,35 +250,34 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
   <section class="deck">
     <nav class="strip" id="strip" aria-label="Etappen"></nav>
     <div class="cols">
-      <div class="coach">
-        <div class="chips" id="chips"></div>
+      <div class="task">
+        <div class="eyebrow"><span id="qpos"></span><span class="qnav"><button id="qPrev" aria-label="Vorige Aufgabe">‹</button><button id="qNext" aria-label="Nächste Aufgabe">›</button></span></div>
         <h2 id="qtitle"></h2>
-        <p id="qtext"></p>
+        <p class="lead" id="qlead"></p>
+        <details class="tip"><summary>Tipp zur Technik</summary><p id="qtext"></p></details>
         <div class="goal" id="goal"></div>
-        <div class="result" id="result" hidden></div>
-      </div>
-      <div class="ribbonwrap">
-        <div class="ribbon">
-          <div class="chordbox"><div class="name" id="chName"></div><div class="next" id="chNext"></div><div id="chDia"></div></div>
-          <div class="tab" id="tab"></div>
-        </div>
-      </div>
-      <div class="ctrl">
-        <div class="row">
-          <div class="seg" id="modes" role="group" aria-label="Eingabe">
-            <button data-mode="mic" aria-pressed="false">Gitarre</button>
-            <button data-mode="keys" aria-pressed="true">Tasten</button>
+        <div class="setup" id="setup">
+          <div class="row">
+            <div class="seg" id="modes" role="group" aria-label="Womit spielst du?">
+              <button data-mode="mic" aria-pressed="false">Gitarre mit Mikrofon</button>
+              <button data-mode="keys" aria-pressed="true">Tasten</button>
+            </div>
+          </div>
+          <div class="row" id="tempoRow">
+            <div class="tempo"><button id="tMinus" aria-label="Langsamer">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller">+</button></div>
+            <button class="tog" id="clickTog" aria-pressed="true">Metronom an</button>
           </div>
         </div>
-        <div class="row">
-          <div class="tempo" id="tempo"><button id="tMinus" aria-label="Langsamer">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller">+</button></div>
-          <button class="tog" id="clickTog" aria-pressed="true">Klick</button>
+        <div class="act" id="act" aria-live="polite"></div>
+      </div>
+      <div class="play" id="play">
+        <div class="playhead"><span><b id="chName"></b> <span id="chNext"></span></span><span id="barPos"></span></div>
+        <div class="ribbon">
+          <div class="chordbox" id="chBox"><div id="chDia"></div></div>
+          <div class="tab" id="tab"></div>
         </div>
-        <div class="row go"><button class="btn" id="demoBtn">Vormachen</button><button class="btn primary" id="startBtn">Start</button></div>
-        <div class="mic" id="mic" hidden><span>Mikro</span><span class="lvl"><i id="micLvl"></i></span></div>
-        <div class="said" id="micSay" hidden aria-live="polite">Gehört: noch nichts</div>
+        <div class="now"><span id="nowText"></span><span class="mic" id="mic" hidden><span class="lvl"><i id="micLvl"></i></span><span class="said" id="micSay">Mikrofon an · spiel einen Ton</span></span></div>
         <div class="pads" id="pads"></div>
-        <div class="hint" id="hint"></div>
       </div>
     </div>
   </section>
@@ -297,47 +323,47 @@ const INTRO = 'Dsus2 Dmaj7 | Dsus2 Dmaj7', VERSE = 'Dsus2 Dmaj7 | Dsus2 Dmaj7 | 
 const P = (bars, o) => Object.assign({ kind: 'pick', bars }, o), ST = (bars, o) => Object.assign({ kind: 'strum', bars }, o);
 const STAGES = [
   { time: '04:40', name: 'Aufsetzen', quests: [
-    { id: 's1a', type: 'free', title: 'Vier Finger, vier Saiten', parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
+    { id: 's1a', lead: 'Zupf die vier Saiten je dreimal. Fang mit dem Daumen auf der D-Saite an. Du hast so viel Zeit, wie du brauchst.', type: 'free', title: 'Vier Finger, vier Saiten', parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
       text: 'Kapo in den 3. Bund, alle Saiten leer. Leg die Zupfhand über das Schallloch: <b class="pc">Daumen (p)</b> an die D-Saite, <b class="ic">Zeigefinger (i)</b> an G, <b class="mc">Mittelfinger (m)</b> an H, <b class="ac">Ringfinger (a)</b> an die hohe e. Jeder Finger besitzt genau eine Saite. Zupf jede dreimal: Der Daumen schlägt Richtung Boden, die Finger ziehen zur Handfläche.' },
-    { id: 's1b', type: 'tempo', title: 'Abrollen', parts: [P('open | open', { pat: ['p', 'i', 'm', 'a'], step: 2 })], bpm: 50,
+    { id: 's1b', lead: 'Roll p, i, m, a gleichmäßig ab, zwei Takte lang. Zupf, wenn die Perle ihren Finger erreicht.', type: 'tempo', title: 'Abrollen', parts: [P('open | open', { pat: ['p', 'i', 'm', 'a'], step: 2 })], bpm: 50,
       text: '<b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ac">a</b>, vier gleich lange Schritte, immer wieder. Die Hand bleibt ruhig, nur die Finger arbeiten. Zwei Takte in Achteln.' }
   ] },
   { time: '05:10', name: 'Das Muster', quests: [
-    { id: 's2a', type: 'step', title: 'Acht Schritte', parts: [P('open | open')], bpm: 44,
+    { id: 's2a', lead: 'Spiel das Muster Ton für Ton. Es wartet auf dich.', type: 'step', title: 'Acht Schritte', parts: [P('open | open')], bpm: 44,
       text: 'Die ganze Strophe steckt in acht Anschlägen: <b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ic">i</b> · <b class="ac">a</b> <b class="mc">m</b> <b class="ic">i</b> <b class="mc">m</b>. Der Zeigefinger kehrt dreimal zurück, er ist dein Anker. Hier läuft keine Zeit, das Muster wartet auf dich. Viermal sauber durch.' },
-    { id: 's2b', type: 'tempo', title: 'Im Puls', parts: [P('open | open')], bpm: 44,
+    { id: 's2b', lead: 'Dasselbe Muster, jetzt im Tempo. Lieber langsam und gleichmäßig.', type: 'tempo', title: 'Im Puls', parts: [P('open | open')], bpm: 44,
       text: 'Jetzt läuft die Zeit. Der Daumen fällt auf die Zählzeit, der Ringfinger genau in die Mitte dazwischen. Lieber langsam und gleichmäßig als schnell und holprig.' },
-    { id: 's2c', type: 'tempo', title: 'Ohne Hinsehen', parts: [P('open | open | open | open')], bpm: 60,
+    { id: 's2c', lead: 'Vier Takte bei 60, ohne auf die eigene Hand zu schauen.', type: 'tempo', title: 'Ohne Hinsehen', parts: [P('open | open | open | open')], bpm: 60,
       text: 'Schau auf die Perlen oder schließ die Augen, nur nicht auf die eigene Hand. Wenn vier Takte bei 60 BPM gleichmäßig laufen, sitzt das Muster im Körper.' }
   ] },
   { time: '05:40', name: 'Zwei Griffe', quests: [
-    { id: 's3a', type: 'step', title: 'Dsus2 und Dmaj7', parts: [P(INTRO)], bpm: 44,
+    { id: 's3a', lead: 'Greif Dsus2, dann Dmaj7. Die Zupfhand spielt weiter dasselbe Muster.', type: 'step', title: 'Dsus2 und Dmaj7', parts: [P(INTRO)], bpm: 44,
       text: 'Die Zupfhand macht exakt dasselbe wie eben. Neu ist die Greifhand, alle Bünde zählen ab Kapo: <b>Dsus2</b> mit Zeigefinger auf G im 2. Bund und Ringfinger auf H im 3. Bund. Für <b>Dmaj7</b> legt sich der Zeigefinger flach über G, H und e im 2. Bund, der Ringfinger hebt ab.' },
-    { id: 's3b', type: 'tempo', title: 'Halbe Takte', parts: [P(INTRO)], bpm: 50,
+    { id: 's3b', lead: 'Wechsle mitten im Takt von Dsus2 zu Dmaj7, auf der 3.', type: 'tempo', title: 'Halbe Takte', parts: [P(INTRO)], bpm: 50,
       text: 'Der Wechsel passiert mitten im Takt, auf der 3. Greif um, während der letzte Ton noch klingt. Die Zupfhand wartet nicht auf die Greifhand.' },
-    { id: 's3c', type: 'tempo', title: 'Das Intro', parts: [P(INTRO)], reps: 2, bpm: 66,
+    { id: 's3c', lead: 'Das Intro des Songs: vier Takte am Stück.', type: 'tempo', title: 'Das Intro', parts: [P(INTRO)], reps: 2, bpm: 66,
       text: 'Das ist das Intro des Songs: Dsus2, Dmaj7, wieder und wieder. Vier Takte am Stück, ohne dass der Puls stolpert.' }
   ] },
   { time: '06:10', name: 'Der Sprung', quests: [
-    { id: 's4a', type: 'step', title: 'Eine Saite Richtung Bass', parts: [P(PRE)], bpm: 44,
+    { id: 's4a', lead: 'Für G und A7 rutscht die Zupfhand eine Saite Richtung Bass.', type: 'step', title: 'Eine Saite Richtung Bass', parts: [P(PRE)], bpm: 44,
       text: 'Bei <b>G</b> und <b>A7</b> wandert die ganze Zupfhand eine Saite Richtung Bass: i, m, a zupfen jetzt D, G, H. Der <b class="pc">Daumen</b> holt den Grundton, die tiefe E-Saite im 3. Bund bei G, die leere A-Saite bei A7. Das Fingermuster bleibt gleich.' },
-    { id: 's4b', type: 'tempo', title: 'Die Strophe', parts: [P(VERSE)], bpm: 56,
+    { id: 's4b', lead: 'Die Strophe: zweimal Dsus2 Dmaj7, ein Takt G, zurück.', type: 'tempo', title: 'Die Strophe', parts: [P(VERSE)], bpm: 56,
       text: 'Dsus2 Dmaj7, noch einmal, dann ein ganzer Takt G und zurück. Achte auf den <b class="pc">Daumen</b>: Vor dem G-Takt springt er zwei Saiten, die Hand rutscht mit.' },
-    { id: 's4c', type: 'tempo', title: 'Strophe und Pre-Chorus', parts: [P(VERSE), P(PRE)], bpm: 70,
+    { id: 's4c', lead: 'Strophe, dann G und A7 je einen Takt.', type: 'tempo', title: 'Strophe und Pre-Chorus', parts: [P(VERSE), P(PRE)], bpm: 70,
       text: 'Nach der Strophe folgen G und A7, je ein ganzer Takt. Das A7 baut Spannung auf, direkt danach käme der Refrain.' }
   ] },
   { time: '06:40', name: 'Das Pendel', quests: [
-    { id: 's5a', type: 'tempo', title: 'Pendeln', parts: [ST('Em | Em', { pat: 'D-D-D-D-D-D-D-D-' })], bpm: 60,
+    { id: 's5a', lead: 'Schlag Em in Achteln abwärts. Dazwischen pendelt die Hand weiter.', type: 'tempo', title: 'Pendeln', parts: [ST('Em | Em', { pat: 'D-D-D-D-D-D-D-D-' })], bpm: 60,
       text: 'Im Refrain wird geschlagen. Die Hand pendelt in Sechzehnteln: runter auf Zahl und „+“, hoch auf „e“ und „a“. Sie pendelt immer, auch wenn sie keine Saite trifft. Zum Start: Abschläge auf jeder Achtel, Griff Em.' },
-    { id: 's5b', type: 'tempo', title: 'Das Schlagmuster', parts: [ST('Em | Em')], bpm: 60,
+    { id: 's5b', lead: 'Das Schlagmuster auf Em. Bei jedem Punkt schwingt die Hand, ohne zu treffen.', type: 'tempo', title: 'Das Schlagmuster', parts: [ST('Em | Em')], bpm: 60,
       text: 'Ab, Ab, Ab, Ab-Auf-Ab-Auf-Ab, Ab, Ab-Auf. Jeder Punkt in der Zeile ist ein Luftschlag: Die Hand bewegt sich weiter, trifft aber nicht. Zwei Takte auf Em.' },
-    { id: 's5c', type: 'tempo', title: 'Der Refrain', parts: [ST(CHORUS)], reps: 2, bpm: 66,
+    { id: 's5c', lead: 'Em G, dann D A. Der Wechsel kommt auf dem markierten Schlag.', type: 'tempo', title: 'Der Refrain', parts: [ST(CHORUS)], reps: 2, bpm: 66,
       text: 'Em G, dann D A. Der zweite Griff kommt nicht auf der 3, sondern einen Abschlag später, auf dem markierten Schlag („3 +“). Diese kleine Verspätung gibt dem Refrain seinen Zug.' }
   ] },
   { time: '07:00', name: 'Goldene Stunde', quests: [
-    { id: 's6a', type: 'tempo', title: 'Durchlauf', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 70,
+    { id: 's6a', lead: 'Alles am Stück: Intro, Strophe, Pre-Chorus, Refrain.', type: 'tempo', title: 'Durchlauf', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 70,
       text: 'Intro, Strophe, Pre-Chorus, Refrain am Stück. Beim Übergang in den Refrain löst sich die Zupfhand von den Saiten und beginnt zu pendeln.' },
-    { id: 's6b', type: 'tempo', title: 'Originaltempo', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 81,
+    { id: 's6b', lead: 'Der ganze Durchlauf im Tempo der Aufnahme.', type: 'tempo', title: 'Originaltempo', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 81,
       text: '81 BPM, das Tempo der Aufnahme. Wenn das sitzt: Video starten und mitspielen. Die Sonne ist dann oben.' }
   ] }
 ];
@@ -390,7 +416,7 @@ const S = {
   pos: 0, cursor: 0, free: null,
   hits: 0, errs: [], wrong: 0, missIdx: 0, animIdx: 0, schedIdx: 0, clickBeat: 0,
   streak: 0, glow: 0, light: 0, chordKey: 'open', handKind: 'pick', pendulum: false, expect: null,
-  win: 16, winStart: -1, micLag: 0.02, mode: 'keys', capoLow: 0
+  win: 16, winStart: -1, micLag: 0.02, mode: 'keys', capoLow: 0, phase: '', result: null, stash: null, bar: 1
 };
 
 /* ───────────── Audio ───────────── */
@@ -819,20 +845,22 @@ function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.c
 const doneCount = () => ALLQ.filter(q => store.done[q.id]).length;
 
 function renderStrip() {
-  $('#strip').innerHTML = STAGES.map((s, i) => {
-    const f = s.quests.filter(q => store.done[q.id]).length / s.quests.length;
-    return `<button class="node" data-i="${i}" data-full="${f === 1 ? 1 : 0}" aria-current="${i === S.si}"><i class="dot" style="--f:${f}"></i><b>${s.time}</b><span>${s.name}</span></button>`;
-  }).join('');
+  const st = $('#strip');
+  st.innerHTML = STAGES.map((s, i) => `<button class="node" data-i="${i}" aria-current="${i === S.si}"><b>${s.time}</b><span>${s.name}</span><span class="qd" aria-hidden="true">${s.quests.map(x => `<i class="${store.done[x.id] ? 'done' : ''}${x === S.quest ? ' cur' : ''}"></i>`).join('')}</span></button>`).join('');
+  const cur = $('[aria-current="true"]', st); if (cur) st.scrollLeft = cur.offsetLeft - (st.clientWidth - cur.offsetWidth) / 2;   // keep the current stage in view on a phone
+  $('#prog').textContent = `${doneCount()} von ${ALLQ.length} geschafft`;
 }
-function renderCoach() {
-  const st = STAGES[S.si], q = S.quest;
-  $('#chips').innerHTML = st.quests.map((x, i) => `<button class="chip" data-q="${i}" data-done="${store.done[x.id] ? 1 : 0}" aria-current="${i === S.qi}" aria-label="Aufgabe ${i + 1}: ${x.title}">${i + 1}</button>`).join('') + `<small>${st.time} · ${st.name}</small>`;
-  $('#qtitle').textContent = q.title; $('#qtext').innerHTML = q.text;
+function renderTask() {
+  const st = STAGES[S.si], q = S.quest, i = ALLQ.indexOf(q);
+  $('#qpos').textContent = `${st.time} · ${st.name} · Aufgabe ${S.qi + 1} von ${st.quests.length}`;
+  $('#qPrev').disabled = i === 0; $('#qNext').disabled = i === ALLQ.length - 1;
+  $('#qtitle').textContent = q.title; $('#qlead').textContent = q.lead; $('#qtext').innerHTML = q.text;
   const bars = S.chart.slots / 16, best = store.best[q.id];
   let g = q.type === 'free' ? 'Ziel: jede der vier Saiten dreimal'
-    : q.type === 'step' ? `Ziel: ${bars} Takte ohne Zeitdruck, höchstens 2 Fehlgriffe`
+    : q.type === 'step' ? `Ziel: ${S.chart.ev.length} Töne ohne Zeitdruck, höchstens 2 Fehlgriffe`
     : `Ziel: ${bars} Takte bei mindestens <b>${q.bpm} BPM</b>, ${S.mode === 'mic' ? 72 : 85} % getroffen`;
-  if (best) g += ` · dein sauberes Tempo: <b>${best} BPM</b>`;
+  if (q.type === 'tempo' && S.bpm < q.bpm) g = `Übungstempo. Ab <b>${q.bpm} BPM</b> kannst du die Aufgabe abschließen.`;
+  else if (best) g += ` · dein sauberes Tempo: <b>${best} BPM</b>`;
   $('#goal').innerHTML = g;
 }
 function chordSVG(ck) {
@@ -850,7 +878,7 @@ function chordSVG(ck) {
 function renderChord() {
   const c = S.chart, slot = S.run ? Math.max(0, S.pos) : (c.ev[S.cursor] || c.ev[0]).slot;
   const seg = segAt(c, slot + 0.5), nx = c.segs[c.segs.indexOf(seg) + 1];
-  $('#chName').textContent = CH[seg.chord].n === 'leer' ? 'leer' : CH[seg.chord].n;
+  $('#chName').textContent = seg.chord === 'open' ? 'Leere Saiten' : CH[seg.chord].n;
   $('#chNext').textContent = nx && nx.chord !== seg.chord ? '→ ' + CH[nx.chord].n : '';
   $('#chDia').innerHTML = chordSVG(seg.chord);
 }
@@ -858,7 +886,8 @@ const SW = 40, LEFT = 26, Y0 = 36, DY = 16;
 function renderTab() {
   const q = S.quest, c = S.chart, el = $('#tab');
   if (q.type === 'free' && !S.run) {
-    el.innerHTML = '<div class="freegrid">' + 'pima'.split('').map(f => `<div style="--c:${FING[f].color}"><b>${f}</b><span>${SNAMES[buildFreeString(f)]}-Saite</span>${[0, 1, 2].map(k => `<i class="${S.free[f] > k ? 'on' : ''}"></i>`).join('')}</div>`).join('') + '</div>';
+    // The four cards are the progress display and, without a guitar, the instrument itself.
+    el.innerHTML = `<div class="freegrid${S.mode === 'keys' ? ' keys' : ''}">` + 'pima'.split('').map(f => `<button class="card" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}, ${SNAMES[buildFreeString(f)]}-Saite"><b>${f}</b><span>${FING[f].name}<br>${SNAMES[buildFreeString(f)]}-Saite</span><em>${[0, 1, 2].map(k => `<i class="${S.free[f] > k ? 'on' : ''}"></i>`).join('')}</em>${S.mode === 'keys' ? `<kbd>${FING[f].key}</kbd>` : ''}</button>`).join('') + '</div>';
     return;
   }
   const win = S.win, ws = S.winStart, W = LEFT + win * SW + 6, strum = segAt(c, ws).kind === 'strum';
@@ -866,7 +895,7 @@ function renderTab() {
   for (let b = 0; b < win / 4; b += 2) h += `<rect class="beat" x="${LEFT + b * 4 * SW}" y="24" width="${4 * SW}" height="126" rx="6"/>`;
   if (strum) h += `<line class="str" x1="${LEFT}" x2="${W - 6}" y1="84" y2="84"/>`;
   else for (let r = 0; r < 6; r++) h += `<line class="str" x1="${LEFT}" x2="${W - 6}" y1="${Y0 + r * DY}" y2="${Y0 + r * DY}"/><text class="sn" x="6" y="${Y0 + r * DY + 3.5}">${SNAMES[5 - r]}</text>`;
-  for (const g of c.segs) if (g.slot >= ws && g.slot < ws + win) h += `<text class="chn" x="${LEFT + (g.slot - ws) * SW + 8}" y="17">${CH[g.chord].n}</text>`;
+  for (const g of c.segs) if (g.chord !== 'open' && g.slot >= ws && g.slot < ws + win) h += `<text class="chn" x="${LEFT + (g.slot - ws) * SW + 8}" y="17">${CH[g.chord].n}</text>`;
   for (let s = ws; s < Math.min(ws + win, c.slots); s++) {
     const x = LEFT + (s - ws + 0.5) * SW;
     h += `<text class="cnt${s % 4 ? '' : ' b'}" x="${x}" y="165">${COUNTS[s % 16]}</text>`;
@@ -894,25 +923,58 @@ function markNext() {
   if (e) { const el = document.getElementById('ev' + e.i); if (el) el.classList.add('next'); }
 }
 function renderPads() {
-  const strum = S.handKind === 'strum', el = $('#pads');
-  $('#mic').hidden = $('#micSay').hidden = S.mode !== 'mic';
+  const strum = S.handKind === 'strum', el = $('#pads'), free = S.quest.type === 'free' && !S.run;
+  $('#mic').hidden = S.mode !== 'mic';
+  el.hidden = S.mode !== 'keys' || free;                 // with a guitar there is nothing to tap; in the free quest the cards are the pads
+  $('#chBox').hidden = free;
   el.className = 'pads' + (strum ? ' strum' : '');
-  el.dataset.kind = strum ? 'strum' : 'pick';
   el.innerHTML = strum
     ? `<button class="pad" data-dir="D" style="--c:var(--down)"><b>↓ Ab</b><kbd>Leertaste · J · ↓</kbd></button><button class="pad" data-dir="U" style="--c:var(--up)"><b>↑ Auf</b><kbd>K · ↑</kbd></button>`
-    : 'pima'.split('').map(f => `<button class="pad" data-f="${f}" style="--c:${FING[f].color}"><b>${f}</b><kbd>${FING[f].key}</kbd></button>`).join('');
-  $('#hint').textContent = S.mode === 'mic'
-    ? 'Spiel auf der echten Gitarre, Gerät in Reichweite. Unter dem Pegel steht, was die App gehört hat. Lautes Reden direkt am Mikro kann einzelne Töne vortäuschen. Die Tasten funktionieren weiterhin.'
-    : coarse ? (strum ? 'Ohne Gitarre: tippe die beiden Felder im Wechsel, wie die Hand pendelt.' : 'Ohne Gitarre: leg Daumen, Zeige-, Mittel- und Ringfinger der rechten Hand auf die vier Felder.')
-    : strum ? 'Ohne Gitarre: Leertaste oder J für den Abschlag, K für den Aufschlag.' : 'Ohne Gitarre: rechte Hand auf die Tastatur, Daumen auf die Leertaste, Finger auf J K L.';
+    : 'pima'.split('').map(f => `<button class="pad" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}"><b>${f}</b><kbd>${FING[f].key}</kbd></button>`).join('');
 }
-function renderControls() {
-  const q = S.quest, timed = q.type === 'tempo';
-  $('#startBtn').hidden = !timed && !S.run; $('#startBtn').textContent = S.run ? 'Stopp' : 'Start';
-  $('#demoBtn').hidden = !!S.run;
-  $('#tempo').style.visibility = 'visible'; $('#bpm').textContent = S.bpm;
-  $('#clickTog').setAttribute('aria-pressed', store.click);
+// Where the lesson stands. Everything the player may do next follows from this.
+function phase() {
+  if (S.run) return S.run.demo ? 'demo' : S.pos < 0 ? 'count' : 'run';
+  if (!store.asked) return 'ask';
+  if (S.result) return 'result';
+  return S.quest.type === 'tempo' ? 'idle' : S.quest.type;      // free | step | idle
+}
+// The action block: one next step per phase, always in the same place.
+function renderAct() {
+  const ph = S.phase = phase(), q = S.quest, c = S.chart, mic = S.mode === 'mic', B = (act, label, primary) => `<button class="btn${primary ? ' primary' : ''}" data-act="${act}">${label}</button>`;
+  $('#app').dataset.phase = ph; $('#app').classList.toggle('busy', ph === 'demo' || ph === 'count' || ph === 'run');
+  $('#setup').hidden = ph === 'ask' || ph === 'result'; $('#tempoRow').hidden = q.type !== 'tempo';
+  $('#bpm').textContent = S.bpm;
+  $('#clickTog').setAttribute('aria-pressed', store.click); $('#clickTog').textContent = store.click ? 'Metronom an' : 'Metronom aus';
   $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  let h;
+  if (ph === 'ask') h = `<p class="ready">Womit spielst du?</p><div class="row">${B('mic', 'Gitarre mit Mikrofon', 1)}${B('keys', coarse ? 'Ohne Gitarre, mit Tippen' : 'Ohne Gitarre, mit Tasten')}</div><p class="fine">Das Mikrofon wird nur in deinem Gerät ausgewertet. Du kannst jederzeit wechseln.</p>`;
+  else if (ph === 'free') { const n = 'pima'.split('').reduce((a, f) => a + S.free[f], 0);
+    h = `<p class="ready">${mic ? 'Du kannst sofort zupfen. Jeder erkannte Ton zählt.' : coarse ? 'Du kannst sofort loslegen: Tippe die Felder.' : 'Du kannst sofort loslegen: Tippe die Felder oder nimm Leertaste, J, K, L.'}</p><div class="row"><span class="prog">${n} von 12</span>${B('demo', 'Vorspielen')}</div>`; }
+  else if (ph === 'step') h = `<p class="ready">Kein Start nötig. Das Muster wartet auf deinen nächsten Ton.</p><div class="row"><span class="prog">Ton ${Math.min(S.cursor + 1, c.ev.length)} von ${c.ev.length}${S.wrong ? ` · ${S.wrong} Fehlgriff${S.wrong > 1 ? 'e' : ''}` : ''}</span>${B('demo', 'Vorspielen')}</div>`;
+  else if (ph === 'idle') h = `<div class="row">${B('demo', 'Vorspielen')}${B('start', 'Übung starten', 1)}</div>`;
+  else if (ph === 'count') h = `<p class="ready">Einzählen. Nach der 4 spielst du.</p><div class="row">${B('stop', 'Abbrechen')}</div>`;
+  else if (ph === 'run') h = `<p class="ready">Jetzt spielen.</p><div class="row">${B('stop', 'Stopp')}</div>`;
+  else if (ph === 'demo') h = `<p class="ready">Beispiel läuft. Schau auf die Hand, es zählt nichts.</p><div class="row">${B('stop', 'Beispiel stoppen')}</div>`;
+  else { const r = S.result;
+    h = `<div class="res"><div class="big${r.pass ? ' pass' : ''}">${r.big}</div><div class="txt">${r.txt}</div></div><div class="row">${B('again', 'Noch einmal', !(r.pass && r.next))}${r.faster ? B('faster', `Schneller · ${Math.min(100, S.bpm + 4)} BPM`) : ''}${r.pass && r.next ? B('next', 'Nächste Aufgabe', 1) : ''}</div>`; }
+  $('#act').innerHTML = h;
+  const bn = $('#banner'), bt = ph === 'demo' ? 'Beispiel · die App spielt' : ph === 'count' ? 'Einzählen · nach der 4 spielst du' : ph === 'run' ? 'Jetzt du' : '';
+  if (bt) bn.textContent = bt; bn.classList.toggle('on', !!bt);
+  renderNow();
+}
+// The line under the notes: what is due, in words.
+function renderNow() {
+  const ph = S.phase, c = S.chart, keys = S.mode === 'keys' && !coarse;
+  const what = e => e.kind === 'pick' ? `<b style="color:${FING[e.finger].color}">${SNAMES[e.string]}-Saite, ${FING[e.finger].name} (${e.finger})</b>${keys ? ` · Taste ${FING[e.finger].key}` : ''}` : `<b>${e.dir === 'D' ? 'Abschlag ↓' : 'Aufschlag ↑'}</b>${keys ? ` · Taste ${e.dir === 'D' ? 'Leertaste' : 'K'}` : ''}`;
+  const bars = c.slots / 16, e = c.ev[S.cursor];
+  let t = '', bar = 1;
+  if (ph === 'step' && e) { t = (e.kind === 'strum' ? 'Nächster Schlag: ' : 'Nächster Ton: ') + what(e); bar = Math.floor(e.slot / 16) + 1; }
+  else if (ph === 'idle' || ph === 'count' || ph === 'ask') t = (ph === 'ask' ? 'Los geht es mit: ' : c.ev[0].kind === 'strum' ? 'Erster Schlag: ' : 'Erster Ton: ') + what(c.ev[0]);
+  else if (ph === 'free') t = 'Farbe und Buchstabe zeigen den Finger, der zur Saite gehört.';
+  else if (ph === 'run' || ph === 'demo') { bar = clamp(Math.floor(Math.max(0, S.pos) / 16) + 1, 1, bars); t = S.handKind === 'strum' ? 'Schlag nur bei den Pfeilen. Bei einem Punkt schwingt die Hand weiter.' : 'Zupf, wenn die Perle ihren Finger erreicht.'; }
+  $('#nowText').innerHTML = t; S.bar = bar;
+  $('#barPos').textContent = S.quest.type === 'free' && !S.run ? '' : `Takt ${bar} von ${bars}`;
 }
 function resetChartState() {
   S.chart.ev.forEach(e => { e.state = 0; e.err = 0; e.fx = 0; e.off = 0; });
@@ -925,9 +987,10 @@ function arm(si, qi, keepResult) {
   store.at = ALLQ.indexOf(S.quest); save();
   S.chart = buildChart(S.quest.parts, S.quest.reps || 1);
   S.bpm = Math.max(S.quest.bpm, store.best[S.quest.id] || 0) || 60;
+  S.result = null; S.stash = null;
+  if (!store.camSet) setCam(si < 2 ? 'close' : 'player');     // the picking hand close up while the fingers are the topic
   resetChartState(); syncContext(true);
-  if (!keepResult) $('#result').hidden = true;
-  renderStrip(); renderCoach(); renderTab(); renderControls(); markNext(); micCandidates();
+  renderStrip(); renderTask(); renderTab(); renderAct(); markNext(); micCandidates();
 }
 // Keeps chord display, hand posture and pads in step with the position in the chart.
 function syncContext(force) {
@@ -944,17 +1007,26 @@ function syncContext(force) {
 function start(demo) {
   if (!audio()) return toast('Dieser Browser unterstützt kein Web Audio.');
   if (S.run) stop(true);
-  resetChartState(); $('#result').hidden = true;
+  // A demo must not cost anything: remember where the player stood in a free or step quest.
+  S.stash = demo ? { free: Object.assign({}, S.free), cursor: S.cursor, wrong: S.wrong, ev: S.chart.ev.map(e => [e.state, e.off]), result: S.result } : null;
+  resetChartState(); S.result = null;
   S.slotDur = 60 / S.bpm / 4;
   if (A.mic) A.mic.det.strumGap = clamp(0.6 * S.slotDur, 0.09, 0.22);
   S.run = { demo, t0: nowT() + 0.25 + 16 * S.slotDur };
   S.clickBeat = -4; S.pos = -16; S.winStart = 0;
   S.chart.ev.forEach(e => { e.t = S.run.t0 + e.slot * S.slotDur; });
-  renderTab(); renderControls(); syncContext(true); micCandidates();
+  renderTab(); syncContext(true); renderAct(); micCandidates();
+}
+// Back to the quest as it was before a demo (or fresh after a take was stopped).
+function settle() {
+  const st = S.stash; S.stash = null; resetChartState();
+  if (st) { S.free = st.free; S.cursor = st.cursor; S.wrong = st.wrong; S.result = st.result; S.chart.ev.forEach((e, i) => { e.state = st.ev[i][0]; e.off = st.ev[i][1]; });
+    S.winStart = Math.floor((S.chart.ev[S.cursor] || S.chart.ev[0]).slot / S.win) * S.win; }
+  renderTab(); syncContext(true); renderAct(); markNext();
 }
 function stop(silent) {
   S.run = null; S.pendulum = false; S.pos = 0;
-  if (!silent) { resetChartState(); renderTab(); renderControls(); syncContext(true); markNext(); }
+  if (!silent) settle();
 }
 function judgeWindow(kind) { return Math.min(S.mode === 'mic' && kind === 'strum' ? 0.13 : 0.11, 0.46 * S.slotDur); }
 function hitEvent(e, err, user) {
@@ -1000,6 +1072,8 @@ function tick() {
     const ph = document.getElementById('ph');
     if (ph) { const x = LEFT + (S.pos - S.winStart + 0.5) * SW; ph.style.display = S.pos > -1 ? '' : 'none'; ph.setAttribute('x1', x); ph.setAttribute('x2', x); }
     syncContext();
+    if (phase() !== S.phase) renderAct();                       // count-in over: say so
+    else if ((R.demo || S.pos >= 0) && clamp(Math.floor(Math.max(0, S.pos) / 16) + 1, 1, c.slots / 16) !== S.bar) renderNow();
     if (S.pos > c.slots + 2.5) finish();
   } else {
     if (S.quest.type === 'step' && c.ev[S.cursor]) S.pos += (c.ev[S.cursor].slot - S.pos) * 0.18;
@@ -1009,7 +1083,6 @@ function tick() {
   const base = doneCount() / ALLQ.length, target = clamp(base * 0.82 + S.glow * 0.62 * (1 - base * 0.82) + (base === 1 ? 0.18 : 0), 0, 1);
   S.light += (target - S.light) * 0.04;
   document.documentElement.style.setProperty('--L', S.light.toFixed(3));
-  $('#lightPct').textContent = Math.round(S.light * 100) + ' %';
   if (A.mic) $('#micLvl').style.width = clamp(A.mic.level * 900, 0, 100) + '%';
   const s3 = stage3d(); if (s3) s3.frame();
 }
@@ -1017,7 +1090,7 @@ function tick() {
 function finish() {
   const c = S.chart, R = S.run, q = S.quest, total = c.ev.length;
   S.run = null; S.pendulum = false;
-  if (R.demo) { resetChartState(); renderTab(); renderControls(); syncContext(true); markNext(); return; }
+  if (R.demo) return settle();
   const acc = S.hits / total, n = S.errs.length, mean = n ? S.errs.reduce((a, b) => a + b, 0) / n : 0;
   const sd = n > 1 ? Math.sqrt(S.errs.reduce((a, b) => a + (b - mean) ** 2, 0) / n) : 0;
   const need = S.mode === 'mic' ? 0.72 : 0.85, slow = S.bpm < q.bpm, pass = acc >= need && !slow;
@@ -1027,8 +1100,8 @@ function finish() {
   if (pass) txt += ' Aufgabe geschafft.';
   else if (acc >= need && slow) txt += ` Sauber gespielt. Die Aufgabe zählt ab ${q.bpm} BPM.`;
   else txt += acc < 0.5 ? ' Nimm das Tempo deutlich zurück, gleichmäßig schlägt schnell.' : ' Fast. Etwas langsamer, dann sitzt es.';
+  resetChartStateKeepMarks(); syncContext(true);
   complete(pass, Math.round(acc * 100) + ' %', txt);
-  resetChartStateKeepMarks(); renderControls(); syncContext(true);
 }
 function resetChartStateKeepMarks() { Object.assign(S, { missIdx: 0, animIdx: 0, schedIdx: 0, cursor: 0, pos: 0 }); }
 function complete(pass, big, txt) {
@@ -1039,13 +1112,9 @@ function complete(pass, big, txt) {
     save(); S.glow = clamp(S.glow + 0.35, 0, 1);
     if (first && doneCount() === ALLQ.length) toast('Goldene Stunde. Alle 16 Aufgaben gespielt.', 5000);
   }
-  const i = ALLQ.indexOf(q), nxt = ALLQ[i + 1];
-  const faster = pass && q.type === 'tempo' && S.bpm < 100;
-  $('#result').hidden = false;
-  $('#result').innerHTML = `<div class="big${pass ? ' pass' : ''}">${big}</div><div class="txt">${txt}</div>
-    <button class="btn" data-act="again">${faster ? `Nochmal mit ${Math.min(100, S.bpm + 4)} BPM` : 'Nochmal'}</button>${pass && nxt ? '<button class="btn primary" data-act="next">Weiter</button>' : ''}`;
-  $('#result').dataset.faster = faster ? 1 : 0;
-  renderStrip(); renderCoach();
+  const nxt = ALLQ[ALLQ.indexOf(q) + 1];
+  S.result = { pass, big, txt, next: !!nxt, faster: pass && q.type === 'tempo' && S.bpm < 100 };
+  renderStrip(); renderTask(); renderAct();
 }
 
 /* ───────────── Input ───────────── */
@@ -1053,14 +1122,14 @@ function complete(pass, big, txt) {
 const matches = (e, inp) => e.kind === 'pick' ? inp.finger === e.finger : inp.dir === e.dir;
 function sound(e) { if (e.kind === 'pick') pluck(e.midi, 0, e.finger === 'p' ? 0.55 : 0.42); else strumSound(e.chord, e.dir); }
 function flashPad(inp, bad) {
-  const el = S.handKind === 'strum' ? $(`.pad[data-dir="${inp.dir}"]`) : $(`.pad[data-f="${inp.finger}"]`);
+  const el = S.handKind === 'strum' ? $(`#play [data-dir="${inp.dir}"]`) : $(`#play [data-f="${inp.finger}"]`);
   if (!el) return; el.classList.add(bad ? 'bad' : 'on'); setTimeout(() => el.classList.remove('on', 'bad'), 160);
 }
 function freeOn(f, key, inp) {
   const s3 = stage3d(), string = buildFreeString(f);
   if (key) { pluck(TUNING[string] + CAPO, 0, 0.5); flashPad(inp); }
   if (s3) { s3.hand(f); s3.ring(string, FING[f].color, 1); }
-  S.free[f] = Math.min(3, S.free[f] + 1); S.glow = clamp(S.glow + 0.05, 0, 1); renderTab();
+  S.free[f] = Math.min(3, S.free[f] + 1); S.glow = clamp(S.glow + 0.05, 0, 1); renderTab(); renderAct();
   if ('pima'.split('').every(x => S.free[x] >= 3) && !S.freeDone) {
     S.freeDone = true; setTimeout(() => { complete(true, '4 × 3', 'Jeder Finger kennt jetzt seine Saite. Weiter geht es mit dem Abrollen.'); S.free = { p: 0, i: 0, m: 0, a: 0 }; S.freeDone = false; renderTab(); }, 500);
   }
@@ -1073,11 +1142,11 @@ function stepOn(e, key, inp) {
   ring(e);
   const ws = Math.floor((c.ev[S.cursor] || e).slot / S.win) * S.win;
   if (ws !== S.winStart) { S.winStart = ws; renderTab(); }
-  syncContext(); markNext();
+  syncContext(); markNext(); renderAct();
   if (S.cursor >= c.ev.length) {
     const pass = S.wrong <= 2, off = c.ev.filter(x => x.off).length;
     complete(pass, S.wrong ? S.wrong + ' ×' : 'sauber', (pass ? `Das Muster stimmt${S.wrong ? ', mit ' + S.wrong + ' Fehlgriff' + (S.wrong > 1 ? 'en' : '') : ''}. Als Nächstes läuft die Zeit mit.` : `${S.wrong} Fehlgriffe. Sprich die Finger leise mit: p, i, m, i, a, m, i, m.`) + offText(off));
-    setTimeout(() => { resetChartState(); renderTab(); syncContext(true); markNext(); }, 900);
+    setTimeout(() => { if (S.result && !S.run) { resetChartState(); renderTab(); syncContext(true); markNext(); renderNow(); } }, 900);
   }
 }
 const offText = n => n ? ` ${n === 1 ? 'Ein Ton lag' : n + ' Töne lagen'} auf der richtigen Saite, aber im falschen Bund.` : '';
@@ -1094,10 +1163,11 @@ function input(inp) {
     if (best) { hitEvent(best, inp.t - best.t, true); sound(best); flashPad(inp); } else { strayKey(inp); flashPad(inp, true); }
     return;
   }
+  if (S.result) { strayKey(inp); flashPad(inp); return; }      // a result is showing: the instrument answers, nothing counts
   if (q.type === 'free') { if (inp.finger && FING[inp.finger]) freeOn(inp.finger, key, inp); return; }
   if (q.type === 'step') {
     const e = c.ev[S.cursor]; if (!e) return;
-    if (matches(e, inp)) stepOn(e, key, inp); else { S.wrong++; S.glow *= 0.8; strayKey(inp); flashPad(inp, true); }
+    if (matches(e, inp)) stepOn(e, key, inp); else { S.wrong++; S.glow *= 0.8; strayKey(inp); flashPad(inp, true); renderAct(); }
     return;
   }
   // Timed quest that is not running: the instrument still answers.
@@ -1116,6 +1186,7 @@ function heard(h) {
     }
     return m.e ? say(h, m) : null;      // in a run only speak about notes that belong to the chart
   }
+  if (S.result) return;
   const e = q.type === 'step' ? c.ev[S.cursor] : null;
   if (h.strum) { const ok = e && e.kind === 'strum'; if (ok) stepOn(e, false); return say(h, { verdict: ok ? 'hit' : 'none' }); }
   if (q.type === 'free') {
@@ -1130,7 +1201,7 @@ function heard(h) {
     if (h.midi !== e.midi && [prev && prev.midi, e.midi].some(m => m != null && (h.midi - m) % 12 === 0)) return;
     const r = Object.assign(interpretNote(h.midi, e, e.chord), { e });
     if (r.verdict === 'hit' || r.verdict === 'fret') { if (r.verdict === 'fret') e.off = r.dFret; stepOn(e, false); }
-    else if (r.verdict === 'string') { S.wrong++; S.glow *= 0.8; }
+    else if (r.verdict === 'string') { S.wrong++; S.glow *= 0.8; renderAct(); }
     return say(h, r);
   }
   say(h, { verdict: 'none' });
@@ -1142,18 +1213,18 @@ function say(h, m) {
   if (h.strum) txt = m.verdict === 'hit' ? 'Schlag ✓' : 'Schlag über mehrere Saiten';
   else if (m.verdict === 'hit') txt = name(m.string) + ' ✓';
   else if (m.verdict === 'fret') { txt = `${name(m.string)} ✓ <small>aber ${Math.abs(m.dFret) === 1 ? 'einen Bund' : 'zwei Bünde'} zu ${m.dFret < 0 ? 'tief' : 'hoch'} gegriffen</small>`; warn = true; }
-  else if (m.verdict === 'string') { txt = `${name(m.string)} <small>erwartet war die ${name(m.e.string)}</small>`; warn = true; }
+  else if (m.verdict === 'string') { txt = `${name(m.string)} erkannt. <small>Versuch die ${name(m.e.string)}.</small>`; warn = true; }
   else {
     // Not what the chart wants: say where on the fretboard that note lives, preferring a string of the current chord.
     const here = chordMidis(S.chordKey).find(n => n.midi === h.midi);
     let s = here ? here.string : -1, fret = 0;
     if (s < 0) for (let k = 5; k >= 0; k--) { const f = h.midi - TUNING[k] - CAPO; if (f >= 0 && f <= 4) { s = k; fret = f; break; } }
     txt = s < 0 ? `Ton ${NOTE_DE[h.midi % 12]}` : here ? name(s) : `${name(s)}, ${fret ? fret + '. Bund' : 'leer'}`;
-    if (m.e) { txt += ` <small>erwartet war die ${name(m.e.string)}</small>`; warn = true; }
+    txt += ' erkannt.'; if (m.e) { txt += ` <small>Versuch die ${name(m.e.string)}.</small>`; warn = true; }
     // Three notes in a row exactly a capo too low: the capo is probably missing.
     if (m.e && h.midi === m.e.midi - CAPO) { if (++S.capoLow === 3) toast('Das klingt drei Halbtöne zu tief. Sitzt der Kapo im 3. Bund?', 6000); } else if (m.e) S.capoLow = 0;
   }
-  el.innerHTML = 'Gehört: ' + txt; el.classList.toggle('warn', warn);
+  el.innerHTML = txt; el.classList.toggle('warn', warn);
 }
 function strayKey(inp) {
   const c = S.chart, ck = S.chordKey, ch = CH[ck], s3 = stage3d();
@@ -1167,30 +1238,32 @@ const KEYS = { Space: { finger: 'p', dir: 'D' }, KeyJ: { finger: 'i', dir: 'D' }
 addEventListener('keydown', ev => {
   if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
-  if (ev.code === 'Enter' && tag !== 'BUTTON' && tag !== 'A') { ev.preventDefault(); if (S.run) stop(); else if (S.quest.type === 'tempo') start(false); return; }
+  if (ev.code === 'Escape') { $('#menu').hidden = true; $('#menuBtn').setAttribute('aria-expanded', false); return; }
+  if (ev.code === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY' && tag !== 'SELECT') { ev.preventDefault(); const b = $('#act .primary') || (S.run ? $('#act [data-act="stop"]') : null); if (b && b.dataset.act !== 'mic') b.click(); return; }
   const k = KEYS[ev.code]; if (!k) return;
   if (ev.code === 'Space' || ev.code.startsWith('Arrow')) ev.preventDefault();
   if (ev.code === 'Space' && tag === 'BUTTON') document.activeElement.blur();
   audio(); input(Object.assign({ src: 'key', t: nowT(ev.timeStamp) }, k));
 });
-$('#pads').addEventListener('pointerdown', ev => {
-  const b = ev.target.closest('.pad'); if (!b) return; ev.preventDefault(); audio();
-  input({ src: 'key', t: nowT(ev.timeStamp), finger: b.dataset.f, dir: b.dataset.dir });
-});
 
 /* ───────────── UI wiring ───────────── */
-$('#strip').addEventListener('click', ev => { const b = ev.target.closest('.node'); if (!b) return; const i = +b.dataset.i, qs = STAGES[i].quests; let qi = qs.findIndex(q => !store.done[q.id]); arm(i, qi < 0 ? 0 : qi); });
-$('#chips').addEventListener('click', ev => { const b = ev.target.closest('.chip'); if (b) arm(S.si, +b.dataset.q); });
-$('#startBtn').addEventListener('click', () => { if (S.run) stop(); else start(false); });
-$('#demoBtn').addEventListener('click', () => start(true));
-$('#result').addEventListener('click', ev => {
-  const b = ev.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'next') { const nxt = ALLQ[ALLQ.indexOf(S.quest) + 1], si = STAGES.findIndex(s => s.quests.includes(nxt)); arm(si, STAGES[si].quests.indexOf(nxt)); return; }
-  if ($('#result').dataset.faster === '1') setBpm(S.bpm + 4);
-  $('#result').hidden = true; resetChartState(); renderTab(); markNext(); syncContext(true);
-  if (S.quest.type === 'tempo') start(false);
+const goto = q => { const si = STAGES.findIndex(s => s.quests.includes(q)); arm(si, STAGES[si].quests.indexOf(q)); };
+$('#strip').addEventListener('click', ev => { const b = ev.target.closest('.node'); if (!b) return; const qs = STAGES[+b.dataset.i].quests; goto(qs.find(q => !store.done[q.id]) || qs[0]); });
+$('#qPrev').addEventListener('click', () => goto(ALLQ[ALLQ.indexOf(S.quest) - 1]));
+$('#qNext').addEventListener('click', () => goto(ALLQ[ALLQ.indexOf(S.quest) + 1]));
+// The action block: whatever button is there says what it does.
+$('#act').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'mic' || a === 'keys') return setMode(a);
+  if (a === 'demo') return start(true);
+  if (a === 'start') return start(false);
+  if (a === 'stop') return stop();
+  if (a === 'next') return goto(ALLQ[ALLQ.indexOf(S.quest) + 1]);
+  if (a === 'faster') setBpm(S.bpm + 4);
+  S.result = null; resetChartState(); renderTab(); syncContext(true); markNext();
+  if (S.quest.type === 'tempo') start(false); else renderAct();
 });
-function setBpm(v) { S.bpm = clamp(Math.round(v), 30, 100); $('#bpm').textContent = S.bpm; if (S.run) stop(); }
+function setBpm(v) { if (S.run) return; S.bpm = clamp(Math.round(v), 30, 100); renderTask(); renderAct(); }
 // Tempo buttons: one BPM per tap, hold to run.
 for (const [id, d] of [['#tMinus', -1], ['#tPlus', 1]]) {
   const b = $(id); let h1, h2; const end = () => { clearTimeout(h1); clearInterval(h2); };
@@ -1198,27 +1271,44 @@ for (const [id, d] of [['#tMinus', -1], ['#tPlus', 1]]) {
   for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, end);
   b.addEventListener('click', ev => { if (ev.detail === 0) setBpm(S.bpm + d); });
 }
-$('#clickTog').addEventListener('click', () => { store.click = !store.click; save(); renderControls(); });
-$('#modes').addEventListener('click', async ev => {
-  const b = ev.target.closest('button'); if (!b || b.dataset.mode === S.mode) return;
-  if (b.dataset.mode === 'mic') {
-    try { await micStart(); S.mode = 'mic'; if (store.click) { store.click = false; toast('Mikrofon an. Klick ist aus, damit das Mikro nur die Gitarre hört.', 4200); } }
-    catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Kein Zugriff auf das Mikrofon. Tasten bleiben aktiv.' : 'Mikrofon nicht verfügbar. Tasten bleiben aktiv.', 4000); return; }
-  } else { micStop(); S.mode = 'keys'; }
-  store.mode = S.mode; save(); if (S.run) stop(); renderControls(); renderPads(); renderCoach();
+$('#clickTog').addEventListener('click', () => { store.click = !store.click; save(); renderAct(); });
+// Choosing how to play. The microphone asks for permission here and nowhere else.
+async function setMode(m) {
+  if (S.run) return;
+  if (m === 'mic' && !A.mic) {
+    $('#act').innerHTML = '<p class="ready">Mikrofon erlauben …</p><p class="fine">Dein Browser fragt jetzt nach dem Zugriff. Der Ton bleibt in deinem Gerät.</p>';
+    try { await micStart(); if (store.click) { store.click = false; toast('Mikrofon an. Das Metronom ist aus, damit das Mikro nur die Gitarre hört.', 4500); } }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Kein Zugriff auf das Mikrofon. Du kannst mit Tasten üben.' : 'Mikrofon nicht verfügbar. Du kannst mit Tasten üben.', 5000); m = 'keys'; }
+  }
+  if (m === 'keys') micStop();
+  S.mode = store.mode = m; store.asked = 1; save();
+  $('#micSay').textContent = 'Mikrofon an · spiel einen Ton'; $('#micSay').classList.remove('warn');
+  renderPads(); renderTab(); renderTask(); renderAct(); markNext(); micCandidates();
+}
+$('#modes').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && b.dataset.mode !== S.mode) setMode(b.dataset.mode); });
+// Pads and, in the first quest, the finger cards.
+$('#play').addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('[data-f],[data-dir]'); if (!b) return; ev.preventDefault(); audio();
+  input({ src: 'key', t: nowT(ev.timeStamp), finger: b.dataset.f, dir: b.dataset.dir });
 });
-$('#cams').addEventListener('click', ev => {
-  const b = ev.target.closest('button'); if (!b) return;
-  $$('#cams button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  store.cam = b.dataset.cam; save(); const s3 = stage3d(); if (s3) s3.cam(store.cam);
-});
-$('#menuBtn').addEventListener('click', () => { const m = $('#menu'); m.hidden = !m.hidden; $('#menuBtn').setAttribute('aria-expanded', !m.hidden); });
+function setCam(name, manual) {
+  store.cam = name; if (manual) store.camSet = 1; save();
+  $$('#cams button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === name)); $('#camSel').value = name;
+  const s3 = stage3d(); if (s3) s3.cam(name);
+}
+$('#cams').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setCam(b.dataset.cam, true); });
+$('#camSel').addEventListener('change', ev => setCam(ev.target.value, true));
+const menu = open => { $('#menu').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); };
+$('#menuBtn').addEventListener('click', () => menu($('#menu').hidden));
+addEventListener('pointerdown', ev => { if (!$('#menu').hidden && !ev.target.closest('#menu,#menuBtn')) menu(false); });
 $('#resetRow').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.id === 'resetBtn') { $('#resetRow').innerHTML = 'Wirklich alles löschen? <button id="resetYes">Ja</button><button id="resetNo">Nein</button>'; return; }
   if (b.id === 'resetYes') { store.done = {}; store.best = {}; store.at = 0; save(); S.glow = 0; arm(0, 0); toast('Fortschritt zurückgesetzt. Es ist wieder 04:40.'); }
-  $('#resetRow').innerHTML = '<button id="resetBtn">Fortschritt zurücksetzen</button>'; $('#menu').hidden = true;
+  $('#resetRow').innerHTML = '<button id="resetBtn">Fortschritt zurücksetzen</button>'; menu(false);
 });
+// A clicked button gives the focus back, so that Enter and the space bar keep meaning "start" and "thumb".
+addEventListener('click', ev => { const b = ev.detail > 0 && ev.target.closest && ev.target.closest('button'); if (b) b.blur(); });
 function fitWin() { const w = innerWidth < 700 ? 8 : 16; if (w !== S.win) { S.win = w; S.winStart = Math.floor(S.winStart / w) * w; if (S.chart) renderTab(); } }
 addEventListener('resize', fitWin);
 
@@ -1226,7 +1316,9 @@ addEventListener('resize', fitWin);
 window.GH = { S, CH, FING, CAPO, store, reduced, start, arm, nowT };
 if (SHOT) { document.body.classList.add('shot'); S.glow = 1; S.light = 0.9; store = Object.assign({}, store, { done: Object.fromEntries(ALLQ.map(q => [q.id, 1])) }); }
 S.win = innerWidth < 700 ? 8 : 16;
-$$('#cams button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === store.cam));
+if (store.mode === 'mic') store.mode = 'keys';          // the microphone is never switched on without a click
+if (store.done && Object.keys(store.done).length) store.asked = 1;
+$$('#cams button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === store.cam)); $('#camSel').value = store.cam;
 const q0 = ALLQ[clamp(store.at | 0, 0, ALLQ.length - 1)], si0 = STAGES.findIndex(s => s.quests.includes(q0));
 arm(si0, STAGES[si0].quests.indexOf(q0));
 setTimeout(() => { if (!stage3d()) $('#nogl').hidden = false; }, 7000);
