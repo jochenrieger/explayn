@@ -160,7 +160,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mic{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .mic .lvl{flex:1;height:4px;background:rgba(244,236,220,.12);border-radius:2px;overflow:hidden}
 .mic .lvl i{display:block;height:100%;width:0;background:var(--m)}
-.mic b{color:var(--paper);font-weight:500;min-width:5.5em;text-align:right}
+.said{font-size:13px;color:var(--paper);min-height:1.3em}
+.said.warn{color:var(--gold)}
+.said small{color:var(--faint);font-size:11.5px}
 .hint{font-size:11.5px;color:var(--faint);line-height:1.4}
 
 body.shot .top,body.shot .deck,body.shot .cams,body.shot .lightmeter{display:none}
@@ -246,7 +248,8 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
           <button class="tog" id="clickTog" aria-pressed="true">Klick</button>
         </div>
         <div class="row go"><button class="btn" id="demoBtn">Vormachen</button><button class="btn primary" id="startBtn">Start</button></div>
-        <div class="mic" id="mic" hidden><span>Mikro</span><span class="lvl"><i id="micLvl"></i></span><b id="micStr">hört zu</b></div>
+        <div class="mic" id="mic" hidden><span>Mikro</span><span class="lvl"><i id="micLvl"></i></span></div>
+        <div class="said" id="micSay" hidden aria-live="polite">Gehört: noch nichts</div>
         <div class="pads" id="pads"></div>
         <div class="hint" id="hint"></div>
       </div>
@@ -387,7 +390,7 @@ const S = {
   pos: 0, cursor: 0, free: null,
   hits: 0, errs: [], wrong: 0, missIdx: 0, animIdx: 0, schedIdx: 0, clickBeat: 0,
   streak: 0, glow: 0, light: 0, chordKey: 'open', handKind: 'pick', pendulum: false, expect: null,
-  win: 16, winStart: -1, micLag: 0.02, mode: 'keys'
+  win: 16, winStart: -1, micLag: 0.02, mode: 'keys', capoLow: 0
 };
 
 /* ───────────── Audio ───────────── */
@@ -457,16 +460,16 @@ const toClock = tc => nowT() - (A.ctx.currentTime - tc);
 /* ───────────── Listening to the real guitar ───────────── */
 // Pluck / strum detector for a live guitar through a laptop or phone microphone.
 // Pure DSP, no Web Audio dependency: feed mono Float32 blocks via push(block, emit).
-// Emits {t, string, conf}: t = onset time in seconds on the input sample clock, string = id of the
-// detected candidate note (null in strum mode, where only the onset counts).
+// It reports what it hears, {t, kind: 'note', midi, sure, cents} or {t, kind: 'strum'}, with t = onset
+// time in seconds on the input sample clock. Comparing that with the chart is the game's job.
 //
-// A sound only counts as a plucked note if it behaves like one:
-//   1. it starts abruptly and is clearly louder than the room (noise floor is tracked, no fixed levels),
-//   2. its new energy sits on the harmonic series of one note, and no neighbouring note, octave or
-//      other pitch explains it better (this rejects speech, clicks, taps and body resonances),
-//   3. it keeps ringing for a tenth of a second instead of dying like a click.
-// Thresholds were set with labelled recordings of a steel-string guitar, speech, typing and handling
-// noise through a built-in laptop microphone; all of them are ratios, none depends on input gain.
+// How a note is found: an onset (jump of high-frequency energy, or new energy at an expected pitch),
+// then for every plausible semitone the question "what is new on its harmonics?", measured against a
+// prediction of what was already ringing. Octave and overtone aliases and the hum of the guitar body
+// are sorted out by rules; the final yes or no weighs newness, tonality, sustain, attack, pitch
+// steadiness and loudness together. Those weights were fitted and checked offline with
+// scripts/mic-bench (other players and guitars, speech, typing, knocks; no per-user calibration).
+// The guitar's tuning offset and the room's noise floor are learned while playing. No level is absolute.
 class PluckDetector {
   constructor(sampleRate) {
     const sr = this.sr = sampleRate;
@@ -481,22 +484,29 @@ class PluckDetector {
     this.pre = Math.round(sr * 0.010); this.post = Math.round(sr * 0.024); this.late = Math.round(sr * 0.112);
     this.need = this.late + this.M + 8;         // samples after an onset before it can be judged
     this.pending = []; this.lastTrig = -1e9; this.lastOn = {}; this.lastStrum = -1e9;
-    this.cands = []; this.notes = []; this.mode = 'pluck'; this.filter = null;
-    this.careful = true;                        // false during a timed run, see judgePluck
+    this.cands = []; this.mode = 'pluck'; this.filter = null;
+    this.notes = []; for (let m = 40; m <= 76; m++) this.notes.push({ id: m, f: 440 * Math.pow(2, (m - 69) / 12) });   // E2..E5
+    this.careful = true;                        // true without a clock, false during a timed run, see judgeNote
+    this.lastNote = {};                         // per note: when it was last reported and how much new power it had
+    // Weights of the final decision, fitted offline on labelled audio (scripts/mic-bench/train.py).
+    // Notes the chart expects around that moment (wts): above thrCareful the detector is sure; between
+    // thrTimed and thrCareful it reports the note as unsure, and the game only accepts it if it is exactly
+    // the note due. Notes nobody expects (wtsU) are reported only when the sound alone is convincing.
+    this.wts = [0.459, 2.116, 0.772, -0.005, -0.033, -0.028, 1.023, -0.510, 0.000, 2.382, 1.289, -0.864, 1.836, -0.124, 0.459, -0.005, -0.134, -0.870, 0.001, -0.649, 0.545, 0.080]; this.bias = -7.078; this.thrCareful = 0.94; this.thrTimed = -1.15;
+    this.wtsU = [0.675, 2.312, 0.324, -0.218, -0.053, -0.044, 0.914, -0.504, 0.000, 1.815, 0.912, -1.095, 2.670, -0.234, 0.000, 0.000, -0.172, -1.456, -0.009, -0.433, 0.820, 0.108]; this.biasU = -7.061; this.thrU = 0.89;
+    this.gapD = Math.round(sr * 0.03); this.minNew = 0.12;   // window spacing for the prediction; least new power relative to what rings
+    this.tune = 1; this.tuneCents = 0; this.tuneN = 0;     // how far this guitar sits off concert pitch, learned from the notes it plays
     this.strumGap = 0.11; this.peakS = 0;       // seconds within which onsets belong to one stroke; loudness of recent strums
     this.hann = new Float32Array(this.M);
     for (let i = 0; i < this.M; i++) this.hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (this.M - 1));
     this.hsum = 0; for (let i = 0; i < this.M; i++) this.hsum += this.hann[i] * this.hann[i];
   }
-  // Candidates are the notes of the exercise: [{id: midiNumber, f: hertz}]. Every semitone around
-  // them competes as an alternative explanation, so a wrong fret or a resonance is not taken for them.
-  setCandidates(c) {
-    this.cands = c || []; this.bandMag = []; this.nov = []; this.notes = [];
-    if (!this.cands.length) return;
-    const lo = Math.min(...this.cands.map(x => x.id)) - 2, hi = Math.max(...this.cands.map(x => x.id)) + 2;
-    for (let m = lo; m <= hi; m++) this.notes.push({ id: m, f: 440 * Math.pow(2, (m - 69) / 12) });
-  }
-  setMode(m) { if (m !== this.mode) { this.mode = m; this.bandMag = []; this.nov = []; this.pending = []; } }
+  // Focus: the notes the exercise expects, [{id: midiNumber, f: hertz}]. They only make the detector
+  // listen harder (a soft pluck among ringing strings) and break near ties; what it reports is
+  // whatever note it hears, expected or not.
+  setFocus(c) { this.cands = c || []; this.bandMag = []; this.nov = []; }
+  // Each onset is judged in the mode that was active when it happened, so a change of mode never drops a note.
+  setMode(m) { if (m !== this.mode) { this.mode = m; this.bandMag = []; this.nov = []; } }
   push(block, emit) {
     const N = this.N, ring = this.ring;
     for (let i = 0; i < block.length; i++) {
@@ -507,13 +517,13 @@ class PluckDetector {
       this.w++;
       if (++this.hopFill === this.hop) this.hopStep();
       if (this.mode === 'pluck' && this.cands.length && ++this.bandFill === this.bandHop) { this.bandFill = 0; this.bandStep(); }
-      while (this.pending.length && this.w >= this.pending[0] + this.need) {
-        const on = this.pending.shift(), ev = this.mode === 'strum' || !this.cands.length ? this.judgeStrum(on) : this.judgePluck(on);
-        if (ev) emit(ev);
+      while (this.pending.length && this.w >= this.pending[0].on + this.need) {
+        const p = this.pending.shift(), evs = p.mode === 'strum' ? this.judgeStrum(p.on) : this.judgeNote(p.on);
+        if (evs) for (const ev of evs) emit(ev);
       }
     }
   }
-  trigger(on) { if (on - this.lastTrig > this.sr * 0.045) { this.lastTrig = on; this.pending.push(on); } }
+  trigger(on) { if (on - this.lastTrig > this.sr * 0.045) { this.lastTrig = on; this.pending.push({ on, mode: this.mode }); } }
   hopStep() {
     const e = this.hopE / this.hop, p = this.hopP / this.hop, h = this.eh, n = h.length;
     this.hopE = 0; this.hopP = 0; this.hopFill = 0;
@@ -577,24 +587,56 @@ class PluckDetector {
     for (let h = 1; h <= 4; h++) { const m = h * f < 2600 ? this.goertzel(start, h * f) : 0; out[h - 1] = 8 * m * m; sum += out[h - 1]; }
     return sum;
   }
-  // Evidence that note f was newly struck at `on`: power on its harmonics before, right after and
-  // a tenth of a second after the onset.
+  // Complex amplitude at f over the analysis window starting at `start`, with the phase referred to
+  // absolute time, so that a steady partial shows the same phasor (slowly turning) in every window.
+  phasor(start, f, out) {
+    const N = this.N, ring = this.ring, M = this.M, hann = this.hann, w = 2 * Math.PI * f / this.sr, cw = Math.cos(w), sw = Math.sin(w);
+    const ph = 2 * Math.PI * ((f * start / this.sr) % 1);
+    let cr = Math.cos(ph), ci = -Math.sin(ph), re = 0, im = 0, i0 = ((start % N) + N) % N;
+    for (let i = 0; i < M; i++) {
+      const v = ring[i0] * hann[i]; re += v * cr; im += v * ci;
+      const t = cr * cw + ci * sw; ci = ci * cw - cr * sw; cr = t; if (++i0 === N) i0 = 0;
+    }
+    out[0] = re / M; out[1] = im / M;
+  }
+  // What is new at frequency f after the onset. A partial that was already sounding is predicted
+  // forward from two windows before the onset (its decay and its exact frequency) and subtracted, so
+  // a note that lands on the overtones of a ringing string still shows, even if the two cancel in level.
+  // Returns [power before, power after, new power].
+  fresh(on, f) {
+    const D = this.gapD, a2 = on - this.pre - this.M, A1 = [0, 0], A2 = [0, 0], B = [0, 0];
+    this.phasor(a2 - D, f, A1); this.phasor(a2, f, A2); this.phasor(on + this.post, f, B);
+    const p1 = A1[0] * A1[0] + A1[1] * A1[1], p2 = A2[0] * A2[0] + A2[1] * A2[1], pb = B[0] * B[0] + B[1] * B[1];
+    let pr = 0, pi = 0;
+    if (p1 > 1e-14 && p2 > 0.003 * pb) {
+      const k = (this.M + this.pre + this.post) / D, g = Math.pow(Math.min(1.1, Math.max(0.5, Math.sqrt(p2 / p1))), k);
+      const th = Math.atan2(A2[1] * A1[0] - A2[0] * A1[1], A2[0] * A1[0] + A2[1] * A1[1]) * k, c = Math.cos(th) * g, s2 = Math.sin(th) * g;
+      pr = A2[0] * c - A2[1] * s2; pi = A2[0] * s2 + A2[1] * c;
+    }
+    const dr = B[0] - pr, di = B[1] - pi;
+    return [8 * p2, 8 * pb, 8 * (dr * dr + di * di)];
+  }
+  // Evidence that note n was newly struck at `on`.
   evidence(on, n) {
-    const a = on - this.pre - this.M, b = on + this.post, l = on + this.late, pre = [0, 0, 0, 0], post = [0, 0, 0, 0], late = [0, 0, 0, 0];
+    const b = on + this.post, tmp = [0, 0, 0, 0];
     let k = 1, top = -1;
-    for (const d of [0.986, 1, 1.014]) { const s = this.comb(b, n.f * d, post); if (s > top) { top = s; k = d; } }   // slightly detuned strings
-    const f = n.f * k, cPost = this.comb(b, f, post), cPre = this.comb(a, f, pre), cLate = this.comb(l, f, late);
-    let dC = 0, dOdd = 0; for (let h = 0; h < 4; h++) { const d = Math.max(0, post[h] - pre[h]); dC += d; if (h % 2 === 0) dOdd += d; }
-    const pure = Math.max(0, post[0] - pre[0]) > 0.94 * dC;                         // new energy on the fundamental only
-    const amp = (w, q) => this.goertzel(w, q), sub = 8 * (Math.pow(Math.max(0, amp(b, f / 2) - amp(a, f / 2)), 2) + Math.pow(Math.max(0, amp(b, f * 1.5) - amp(a, f * 1.5)), 2));
+    // Slightly detuned strings: try a quarter of a semitone either side, and twice that until the guitar's own tuning is known.
+    for (const d of this.tuneN < 6 ? [0.9727, 0.986, 1, 1.014, 1.028] : [0.986, 1, 1.014]) { const s = this.comb(b, n.f * d * this.tune, tmp); if (s > top) { top = s; k = d; } }
+    const f = n.f * k * this.tune, pre = [0, 0, 0, 0], post = [0, 0, 0, 0], nw = [0, 0, 0, 0], late = [0, 0, 0, 0];
+    let cPre = 0, cPost = 0, dC = 0, dOdd = 0;
+    for (let h = 0; h < 4; h++) {
+      if ((h + 1) * f >= 2600) break;
+      const r = this.fresh(on, (h + 1) * f); pre[h] = r[0]; post[h] = r[1]; nw[h] = r[2];
+      cPre += r[0]; cPost += r[1]; dC += r[2]; if (h % 2 === 0) dOdd += r[2];
+    }
+    const cLate = this.comb(on + this.late, f, late), sub = this.fresh(on, f / 2)[2] + this.fresh(on, f * 1.5)[2];
+    const pure = nw[0] > 0.94 * dC;                                                // new energy on the fundamental only
     let why = '';
-    if (cPost < 1.3 * cPre) why = 'norise';                                        // nothing new on this note
-    else if (cLate < 0.1 * cPost) why = 'dies';                                    // click, tap or body resonance: gone at once
-    else if (cLate > 1.6 * cPost) why = 'swells';                                 // a voice swells, a plucked string only decays
+    if (dC < this.minNew * cPre) why = 'norise';                                   // nothing new on this note
     else if (dOdd < 0.12 * dC || late[0] + late[2] < 0.12 * cLate) why = 'octave';  // nothing on its own odd harmonics: really the octave above
     else if (post[0] + post[1] < 0.15 * cPost) why = 'partial';                     // only a high harmonic: a partial of some other note
     else if (sub > 0.3 * dC) why = 'sub';                                          // new energy at f/2 and 3f/2: really the octave below
-    let hm = 0; for (let h = 1; h < 4; h++) if (post[h] > post[hm]) hm = h;          // strongest harmonic
+    let hm = 0; for (let h = 1; h < 4; h++) if (nw[h] > nw[hm]) hm = h;              // harmonic with the most new energy
     return { id: n.id, f, fh: f * (hm + 1), cPost, cPre, cLate, dC, pure, why, score: why ? 0 : dC };
   }
   // Was there an attack? Sharpest jump of the high-frequency envelope around the onset.
@@ -607,70 +649,127 @@ class PluckDetector {
     }
     return best;
   }
-  judgePluck(on) {
+  judgeNote(on) {
     const b = on + this.post, a = on - this.pre - this.M, t = on / this.sr, tmp = [0, 0, 0, 0];
     const pPost = this.power(b), pPre = this.power(a);
-    if (pPost < this.noise * 60) return null;                                      // not clearly above the room
-    const allowed = this.filter ? this.cands.filter(c => this.filter(t, c.id)) : this.cands;
-    if (!allowed.length) return null;
+    if (pPost < this.noise * 4) return null;                                       // nothing above the room
+    const focus = this.filter ? this.cands.filter(c => this.filter(t, c.id)) : this.cands;
     // Quick pass over every semitone, then a careful look at the best few and at the expected notes.
-    const quick = this.notes.map(n => ({ n, s: this.comb(b, n.f, tmp) })).sort((x, y) => y.s - x.s);
-    const look = new Map(); quick.slice(0, 4).forEach(q => look.set(q.n.id, q.n)); allowed.forEach(c => look.set(c.id, c));
-    let win = null, second = 0, hum = 0; const ev = new Map();
+    const quick = this.notes.map(n => ({ n, s: this.comb(b, n.f * this.tune, tmp) })).sort((x, y) => y.s - x.s);
+    const look = new Map(); quick.slice(0, 5).forEach(q => look.set(q.n.id, q.n)); focus.forEach(c => look.set(c.id, c));
+    let win = null, hum = 0; const ev = new Map();
     for (const n of look.values()) { const e = this.evidence(on, n); ev.set(n.id, e); if (!win || e.score > win.score) win = e; }
-    // A pluck also knocks on the guitar body, which answers with a pure tone near 100 and 230 Hz and
-    // sets open strings humming. If the best explanation is such a pure tone and a second note
-    // started at the same moment, the second note is the plucked one.
+    // A pluck also knocks on the guitar body, which answers with a pure low tone and sets open strings
+    // humming. If the best explanation is such a pure tone and a second note started at the same
+    // moment, the second note is the plucked one.
     if (win.score > 0 && win.pure && win.f < 270) {
       let alt = null; for (const e of ev.values()) if (Math.abs(e.id - win.id) > 3 && e.score > 0.2 * win.score && (!alt || e.score > alt.score)) alt = e;
       if (alt) { hum = win.dC; win.score = 0; win.why = 'resonance'; win = alt; }
     }
-    let best = null; for (const c of allowed) { const e = ev.get(c.id); if (!best || e.score > best.score || (e.score === best.score && e.dC > best.dC)) best = e; }
-    const no = r => { if (this.why) this.why(t, r, best, win); return null; };
-    if (best.score <= 0) return no(best.why);
-    // Another pitch explains the sound better. Only a neighbouring semitone may be a near tie,
-    // because low notes are hard to tell apart in a short window.
-    if (best !== win && !(Math.abs(best.id - win.id) === 1 && best.score > 0.8 * win.score)) return no('other');
-    const fresh = Math.max(pPost - 0.7 * pPre - hum, 0.15 * pPost);
-    if (best.dC < 0.4 * fresh) return no('untonal');                               // mostly noise, voice or other pitches
-    if (best.dC < this.noise * 150 || best.dC < this.peak * 4e-4) return no('faint');   // too faint to be a played note
-    if (best.cLate < 0.15 * best.cPost) return no('dies');
-    // A string holds its pitch, a voice glides: frequency of the strongest partial now and 90 ms later.
-    const o1 = this.offset(b, best.fh) / best.fh, o2 = this.offset(on + this.late, best.fh) / best.fh, att = this.attack(on);
-    if (Math.abs(o1) > 0.025 || Math.abs(o2 - o1) > 0.03) return no('glides');
-    // Without a clock (careful mode) every pluck is deliberate and has a clear attack; in a timed
-    // run soft notes between ringing strings must pass, and timing plus string filter out the rest.
-    if (this.careful ? att < 5 || Math.abs(o1) > 0.02 : att < (best.cPost < 4 * best.cPre ? 1.8 : 1.3)) return no('noattack');
-    if (on - (this.lastOn[best.id] || -1e9) < this.sr * 0.11) return no('repeat');
-    this.lastOn[best.id] = on; this.peak = Math.max(this.peak * 0.97, best.dC);
-    for (const e of ev.values()) if (e !== best && e.score > second) second = e.score;
-    return { on, t, string: best.id, conf: Math.max(0, Math.min(1, 1 - second / best.score)), level: Math.sqrt(this.level) };
-  }
-  // How much of the sound sits on in-tune pitches: power on the semitones G4..G6 against the power
-  // a quarter tone beside them. A strummed guitar scores well above 1, speech and noise around 1.
-  // Tried at three tunings, because a guitar tuned by ear may sit a little off concert pitch.
-  inTune(start) {
-    const L = Math.round(this.sr * 0.1); let best = 0;
-    for (const cents of [-20, 0, 20]) {
-      let on = 0, off = 0;
-      for (let m = 67; m <= 91; m++) {
-        const f = 440 * Math.pow(2, (m - 69) / 12 + cents / 1200), a = this.goertzel(start, f, L), b = this.goertzel(start, f * 1.0293, L);
-        on += a * a; off += b * b;
-      }
-      best = Math.max(best, on / (off + 1e-20));
+    const no = r => { if (this.why) this.why(t, r, win, win, ev); return null; };
+    if (win.score <= 0) return no(win.why);
+    // Usually one note started. Sometimes two did (two fingers), or the note that matters is not the
+    // loudest new thing. So every clearly separate note with new energy is weighed on its own.
+    // Notes within three semitones of a stronger one are its spectral leakage; only there the
+    // expected note wins a near tie, because low notes a semitone apart blur in a short window.
+    const order = [...ev.values()].filter(e => e.score > 0).sort((x, y) => y.score - x.score), picked = [];
+    for (const e of order) {
+      if (picked.length === 3 || e.score < 0.2 * win.score) break;
+      const near = picked.findIndex(q => Math.abs(q.id - e.id) <= 3);
+      if (near < 0) picked.push(e);
+      else if (Math.abs(picked[near].id - e.id) === 1 && e.score > 0.8 * picked[near].score && focus.some(c => c.id === e.id) && !focus.some(c => c.id === picked[near].id)) picked[near] = e;
     }
-    return best;
+    // Everything else is weighed together: how new, how tonal, how well it rings on, how sharp the
+    // attack, how steady the pitch, how loud against the room and against recent notes.
+    const fresh = Math.max(pPost - 0.7 * pPre - hum, 0.15 * pPost), att = this.attack(on), out = [];
+    const lg = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.log10(v + 1e-30)));
+    for (const best of picked) {
+      const fh = best.fh, o1 = this.offset(b, fh) / fh, o2 = this.offset(on + this.late, fh) / fh, last = this.lastNote[best.id];
+      const x = [
+        lg(best.dC / (best.cPre + 1e-30), -2, 4), lg(best.dC / fresh, -2, 0.5), lg(best.cLate / best.cPost, -2, 1), lg(att, -0.5, 3),
+        Math.min(60, Math.abs(o1) * 1731), Math.min(80, Math.abs(o2 - o1) * 1731), lg(best.dC / this.noise, 0, 6), lg(best.dC / (this.peak + 1e-30), -5, 1),
+        focus.some(c => c.id === best.id) ? 1 : 0, lg(pPost / (pPre + 1e-30), -1, 4), best.score / win.score, best.pure ? 1 : 0,
+        last ? Math.min(1, (on - last.on) / this.sr / 0.6) : 1, last ? lg(best.dC / last.dC, -3, 1) : 0
+      ];
+      // a few products of the above, where one cue only counts together with another (same list as in train.py)
+      const v = x.concat([x[0] * x[8], x[3] * x[8], x[0] * x[0], x[2] * x[2], x[5] * x[2], x[0] * x[9], x[12] * x[0], Math.min(x[4], 30) * x[5] / 100]);
+      const exp = x[8] === 1, W = exp ? this.wts : this.wtsU;
+      let z = exp ? this.bias : this.biasU; for (let k = 0; k < v.length; k++) z += W[k] * v[k];
+      // Without a clock, and for notes nobody expects, the pluck must also have a clear attack and hold its
+      // pitch (x[4], x[5]: cents off and cents of drift): that is what a voice does not do. In a timed run a
+      // soft expected note between ringing strings may pass without.
+      const ok = z > (exp ? this.careful ? this.thrCareful : this.thrTimed : this.thrU) && (exp && !this.careful || (att >= 5 && x[4] <= 25 && x[5] <= 25));
+      if (this.probe) this.probe(t, best.id, x, ok, z);
+      if (!ok) { if (this.why) this.why(t, 'weak', best, win, ev); continue; }
+      this.lastNote[best.id] = { on, dC: best.dC }; this.peak = Math.max(this.peak * 0.97, best.dC);
+      const cents = 1200 * Math.log2(best.f * (1 + o1) / (440 * Math.pow(2, (best.id - 69) / 12)));
+      if (Math.abs(cents) < 50) { this.tuneCents += (cents - this.tuneCents) * (this.tuneN < 6 ? 0.3 : 0.08); this.tuneN++; this.tune = Math.pow(2, this.tuneCents / 1200); }
+      out.push({ on, t, kind: 'note', midi: best.id, sure: !exp || z > this.thrCareful, cents, conf: 1 / (1 + Math.exp(-z)), level: Math.sqrt(this.level) });
+    }
+    return out;
   }
+  // How much of the sound sits on in-tune pitches: power on the semitones G4..G6 against the power a
+  // quarter tone beside them. A strummed guitar scores well above 1, speech and noise around 1.
+  inTune(start) {
+    const L = Math.round(this.sr * 0.1); let on = 0, off = 0;
+    for (let m = 67; m <= 91; m++) {
+      const f = 440 * Math.pow(2, (m - 69) / 12) * this.tune, a = this.goertzel(start, f, L), b = this.goertzel(start, f * 1.0293, L);
+      on += a * a; off += b * b;
+    }
+    return on / (off + 1e-20);
+  }
+  // A strum: something new that rings on, sits on in-tune pitches and consists of several notes.
+  // "Several notes" is judged on the new energy per semitone: whatever lies on the overtone series of
+  // the strongest new tone (or right beside it) is one note; a strum has a good part elsewhere.
+  // A single string, a beep or a voice has not, however loud.
   judgeStrum(on) {
     if (on - this.lastStrum < this.sr * this.strumGap) return null;               // still the same stroke across the strings
-    const pPost = this.power(on + this.post), pPre = this.power(on - this.pre - this.M), pLate = this.power(on + this.late);
-    if (pPost < this.noise * 1000 || pPost < this.peakS * 0.03) return null;       // strums are loud
-    if (pPost < 1.6 * pPre) return null;                                           // no new attack
-    if (pLate < 0.08 * pPost) return null;                                         // clicks and taps die at once
-    if (this.inTune(on + Math.round(this.sr * 0.02)) < 2.2) return null;           // not a guitar chord
+    const b = on + this.post, pPost = this.power(b), pLate = this.power(on + this.late);
+    const no = r => { if (this.why) this.why(on / this.sr, r); return null; };
+    if (pPost < this.noise * 30 || pPost < this.peakS * 0.01) return no('quiet');   // clearly above the room and not far below recent strums
+    if (pLate < 0.08 * pPost) return no('dies');                                   // clicks and taps die at once
+    const E = new Float32Array(46); let sum = 0, top = 0;
+    for (let k = 0; k < 46; k++) { E[k] = this.fresh(on, 440 * Math.pow(2, (k + 43 - 69) / 12) * this.tune)[2]; sum += E[k]; if (E[k] > E[top]) top = k; }
+    if (sum < 0.15 * pPost) return no('nothing new');                              // the strings merely keep ringing
+    let rest = sum;
+    for (const h of [-24, -19, -12, 0, 12, 19, 24, 28, 31, 34, 36, 38, 40, 41, 43]) for (let d = -1; d <= 1; d++) { const k = top + h + d; if (k >= 0 && k < 46 && E[k] >= 0) { rest -= E[k]; E[k] = -1; } }
+    if (rest < 0.15 * sum) return no('one note');
+    if (this.inTune(on + Math.round(this.sr * 0.02)) < 1.8) return no('not in tune');   // knocks and claps are spread over all pitches
+    if (pLate > 1.3 * pPost) return no('swells');                                  // a voice swells, struck strings only decay
     this.lastStrum = on; this.peakS = Math.max(this.peakS * 0.97, pPost);
-    return { on, t: on / this.sr, string: null, conf: 0, level: Math.sqrt(this.level) };
+    return [{ on, t: on / this.sr, kind: 'strum', level: Math.sqrt(this.level) }];
   }
+}
+
+/* ───────────── What a heard note means (pure, shared with the test bench) ───────────── */
+// The chart expects note `exp` ({string, midi}) in chord `ck`; the microphone heard `midi`.
+//   hit: that note · fret: the right string, one or two frets off (counts, with a hint)
+//   string: the note of another string of this chord shape · other: something else
+function interpretNote(midi, exp, ck) {
+  if (midi === exp.midi) return { verdict: 'hit', string: exp.string };
+  const other = chordMidis(ck).find(n => n.midi === midi);
+  if (other) return { verdict: 'string', string: other.string };
+  const d = midi - exp.midi;
+  if (Math.abs(d) <= 2 && midi >= TUNING[exp.string] + CAPO) return { verdict: 'fret', string: exp.string, dFret: d };
+  return { verdict: 'other' };
+}
+// Which open chart event does a heard event {t, kind: 'note'|'strum', midi, sure} answer? `from` is the first
+// event that can still be open, win(kind) the timing window in seconds. Returns {e, verdict, ...}.
+// A note the detector is not sure about only counts if it is exactly the expected one; it never
+// produces a "wrong string" or "wrong fret" message.
+function matchHeard(chart, h, from, win) {
+  let exact = null, near = null;
+  for (let k = from; k < chart.ev.length; k++) {
+    const e = chart.ev[k], w = win(e.kind); if (e.t > h.t + w) break;
+    const d = Math.abs(e.t - h.t); if (e.state !== 0 || d > w || (e.kind === 'strum') !== (h.kind === 'strum')) continue;
+    if (e.kind === 'strum' || e.midi === h.midi) { if (!exact || d < Math.abs(exact.t - h.t)) exact = e; }
+    else if (!near || d < Math.abs(near.t - h.t)) near = e;
+  }
+  if (exact) return { e: exact, verdict: 'hit', string: exact.string };
+  // The same pitch as a note that was counted a moment ago is that note still sounding, not a new mistake.
+  for (let k = Math.max(0, from - 12); k < chart.ev.length && chart.ev[k].t < h.t; k++) { const e = chart.ev[k]; if (e.state === 1 && e.midi === h.midi && h.t - e.t < 0.4) return { e: null, verdict: 'echo' }; }
+  if (near && h.sure) return Object.assign(interpretNote(h.midi, near, near.chord), { e: near });
+  return { e: null, verdict: h.sure ? 'none' : 'unsure' };
 }
 
 async function micStart() {
@@ -700,19 +799,18 @@ function micStop() {
 function micCandidates() {
   if (!A.mic || !S.chart) return;
   const ids = [...new Set(S.chart.ev.filter(e => e.kind === 'pick').map(e => e.midi))];
-  const det = A.mic.det; det.setCandidates(ids.map(m => ({ id: m, f: mf(m) })));
-  // Only the notes of the chord that is due at that moment are plausible answers.
+  const det = A.mic.det; det.setFocus(ids.map(m => ({ id: m, f: mf(m) })));
+  // Closest attention: in a run the notes of the chord that is due at that moment; in a step quest only
+  // the one note that is next (so that even a soft pluck of it counts, and nothing else does by accident).
   det.filter = (tDet, id) => {
+    if (!S.run && S.quest.type === 'step') { const e = S.chart.ev[S.cursor]; return !!e && e.midi === id; }
     const slot = S.run ? (toClock(tDet + A.mic.base()) - S.micLag - S.run.t0) / S.slotDur : (S.chart.ev[S.cursor] || S.chart.ev[0]).slot;
     return chordMidis(segAt(S.chart, slot + 0.3).chord).some(n => n.midi === id);
   };
 }
 function onMic(ev, base) {
   const t = toClock(ev.t + base) - S.micLag;
-  if (ev.string === null) return input({ src: 'mic', t, dir: '*' });
-  const slot = S.run ? (t - S.run.t0) / S.slotDur : (S.chart.ev[S.cursor] || S.chart.ev[0]).slot;
-  const hit = chordMidis(segAt(S.chart, slot + 0.3).chord).find(n => n.midi === ev.string);
-  if (hit) input({ src: 'mic', t, string: hit.string, conf: ev.conf });
+  heard(ev.kind === 'strum' ? { t, strum: true } : { t, midi: ev.midi, sure: ev.sure });
 }
 
 /* ───────────── Quest selection and rendering ───────────── */
@@ -797,14 +895,14 @@ function markNext() {
 }
 function renderPads() {
   const strum = S.handKind === 'strum', el = $('#pads');
-  $('#mic').hidden = S.mode !== 'mic';
+  $('#mic').hidden = $('#micSay').hidden = S.mode !== 'mic';
   el.className = 'pads' + (strum ? ' strum' : '');
   el.dataset.kind = strum ? 'strum' : 'pick';
   el.innerHTML = strum
     ? `<button class="pad" data-dir="D" style="--c:var(--down)"><b>↓ Ab</b><kbd>Leertaste · J · ↓</kbd></button><button class="pad" data-dir="U" style="--c:var(--up)"><b>↑ Auf</b><kbd>K · ↑</kbd></button>`
     : 'pima'.split('').map(f => `<button class="pad" data-f="${f}" style="--c:${FING[f].color}"><b>${f}</b><kbd>${FING[f].key}</kbd></button>`).join('');
   $('#hint').textContent = S.mode === 'mic'
-    ? 'Spiel auf der echten Gitarre, Gerät in Reichweite. Gezählt werden nur gezupfte oder geschlagene Saiten, die nachklingen. Sprechen und Tippen fallen durch. Die Tasten funktionieren weiterhin.'
+    ? 'Spiel auf der echten Gitarre, Gerät in Reichweite. Unter dem Pegel steht, was die App gehört hat. Lautes Reden direkt am Mikro kann einzelne Töne vortäuschen. Die Tasten funktionieren weiterhin.'
     : coarse ? (strum ? 'Ohne Gitarre: tippe die beiden Felder im Wechsel, wie die Hand pendelt.' : 'Ohne Gitarre: leg Daumen, Zeige-, Mittel- und Ringfinger der rechten Hand auf die vier Felder.')
     : strum ? 'Ohne Gitarre: Leertaste oder J für den Abschlag, K für den Aufschlag.' : 'Ohne Gitarre: rechte Hand auf die Tastatur, Daumen auf die Leertaste, Finger auf J K L.';
 }
@@ -817,7 +915,7 @@ function renderControls() {
   $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
 }
 function resetChartState() {
-  S.chart.ev.forEach(e => { e.state = 0; e.err = 0; e.fx = 0; });
+  S.chart.ev.forEach(e => { e.state = 0; e.err = 0; e.fx = 0; e.off = 0; });
   Object.assign(S, { hits: 0, errs: [], wrong: 0, missIdx: 0, animIdx: 0, schedIdx: 0, cursor: 0, streak: 0, pos: 0, winStart: 0 });
   S.free = { p: 0, i: 0, m: 0, a: 0 };
 }
@@ -837,7 +935,7 @@ function syncContext(force) {
   const seg = segAt(c, slot + 0.5);
   if (force || seg.chord !== S.chordKey) { S.chordKey = seg.chord; renderChord(); const s3 = stage3d(); if (s3) s3.chord(seg.chord); }
   if (force || seg.kind !== S.handKind) { S.handKind = seg.kind; renderPads(); }
-  if (A.mic) { A.mic.det.setMode(seg.kind === 'strum' ? 'strum' : 'pluck'); A.mic.det.careful = !S.run; }
+  if (A.mic) { A.mic.det.setMode(seg.kind === 'strum' ? 'strum' : 'pluck'); A.mic.det.careful = !S.run && S.quest.type !== 'step'; }
   S.pendulum = !!S.run && seg.kind === 'strum';
   S.expect = !S.run && S.quest.type === 'step' ? c.ev[S.cursor] : null;
 }
@@ -895,7 +993,7 @@ function tick() {
       if (R.demo) hitEvent(e, 0, false);
     }
     // Notes whose window has passed.
-    const grace = judgeWindow('strum') + (S.mode === 'mic' ? 0.32 : 0.02);   // the detector reports a note about 0.2 s after it started
+    const grace = judgeWindow('strum') + (S.mode === 'mic' ? 0.32 : 0.02);   // the detector reports a sound about 0.2 s after it started
     while (S.missIdx < c.ev.length && c.ev[S.missIdx].t < now - grace) { const e = c.ev[S.missIdx++]; if (e.state === 0) missEvent(e); }
     const ws = Math.max(0, Math.floor(Math.max(0, S.pos) / S.win) * S.win);
     if (ws !== S.winStart && ws < c.slots) { S.winStart = ws; renderTab(); }
@@ -925,6 +1023,7 @@ function finish() {
   const need = S.mode === 'mic' ? 0.72 : 0.85, slow = S.bpm < q.bpm, pass = acc >= need && !slow;
   let txt = `<b>${S.hits} von ${total}</b> getroffen bei ${S.bpm} BPM.`;
   if (n > 3) txt += ` Gleichmäßigkeit ± ${Math.round(sd * 1000)} ms` + (S.mode !== 'mic' && Math.abs(mean) > 0.02 ? `, im Schnitt ${Math.round(Math.abs(mean) * 1000)} ms zu ${mean < 0 ? 'früh' : 'spät'}.` : '.');
+  txt += offText(c.ev.filter(e => e.off).length);
   if (pass) txt += ' Aufgabe geschafft.';
   else if (acc >= need && slow) txt += ` Sauber gespielt. Die Aufgabe zählt ab ${q.bpm} BPM.`;
   else txt += acc < 0.5 ? ' Nimm das Tempo deutlich zurück, gleichmäßig schlägt schnell.' : ' Fast. Etwas langsamer, dann sitzt es.';
@@ -950,19 +1049,40 @@ function complete(pass, big, txt) {
 }
 
 /* ───────────── Input ───────────── */
-// inp: {src:'key'|'mic', t, finger?, dir?, string?, conf?}
-function matches(e, inp) {
-  if (e.kind === 'pick') return inp.src === 'mic' ? inp.string === e.string : inp.finger === e.finger;
-  return inp.src === 'mic' ? true : inp.dir === e.dir;
-}
+// Keys and pads: inp = {src:'key', t, finger?, dir?}. The microphone goes through heard() below.
+const matches = (e, inp) => e.kind === 'pick' ? inp.finger === e.finger : inp.dir === e.dir;
 function sound(e) { if (e.kind === 'pick') pluck(e.midi, 0, e.finger === 'p' ? 0.55 : 0.42); else strumSound(e.chord, e.dir); }
 function flashPad(inp, bad) {
   const el = S.handKind === 'strum' ? $(`.pad[data-dir="${inp.dir}"]`) : $(`.pad[data-f="${inp.finger}"]`);
   if (!el) return; el.classList.add(bad ? 'bad' : 'on'); setTimeout(() => el.classList.remove('on', 'bad'), 160);
 }
+function freeOn(f, key, inp) {
+  const s3 = stage3d(), string = buildFreeString(f);
+  if (key) { pluck(TUNING[string] + CAPO, 0, 0.5); flashPad(inp); }
+  if (s3) { s3.hand(f); s3.ring(string, FING[f].color, 1); }
+  S.free[f] = Math.min(3, S.free[f] + 1); S.glow = clamp(S.glow + 0.05, 0, 1); renderTab();
+  if ('pima'.split('').every(x => S.free[x] >= 3) && !S.freeDone) {
+    S.freeDone = true; setTimeout(() => { complete(true, '4 × 3', 'Jeder Finger kennt jetzt seine Saite. Weiter geht es mit dem Abrollen.'); S.free = { p: 0, i: 0, m: 0, a: 0 }; S.freeDone = false; renderTab(); }, 500);
+  }
+}
+function stepOn(e, key, inp) {
+  const c = S.chart, s3 = stage3d();
+  e.state = 1; markEv(e); S.cursor++; S.glow = clamp(S.glow + 0.045, 0, 1);
+  if (key) { sound(e); flashPad(inp); }
+  if (s3) { if (e.kind === 'pick') s3.hand(e.finger); else s3.sweep(e.dir); }
+  ring(e);
+  const ws = Math.floor((c.ev[S.cursor] || e).slot / S.win) * S.win;
+  if (ws !== S.winStart) { S.winStart = ws; renderTab(); }
+  syncContext(); markNext();
+  if (S.cursor >= c.ev.length) {
+    const pass = S.wrong <= 2, off = c.ev.filter(x => x.off).length;
+    complete(pass, S.wrong ? S.wrong + ' ×' : 'sauber', (pass ? `Das Muster stimmt${S.wrong ? ', mit ' + S.wrong + ' Fehlgriff' + (S.wrong > 1 ? 'en' : '') : ''}. Als Nächstes läuft die Zeit mit.` : `${S.wrong} Fehlgriffe. Sprich die Finger leise mit: p, i, m, i, a, m, i, m.`) + offText(off));
+    setTimeout(() => { resetChartState(); renderTab(); syncContext(true); markNext(); }, 900);
+  }
+}
+const offText = n => n ? ` ${n === 1 ? 'Ein Ton lag' : n + ' Töne lagen'} auf der richtigen Saite, aber im falschen Bund.` : '';
 function input(inp) {
-  const c = S.chart, q = S.quest, s3 = stage3d(), key = inp.src === 'key';
-  if (inp.src === 'mic' && inp.string != null) $('#micStr').textContent = SNAMES[inp.string] + '-Saite';
+  const c = S.chart, q = S.quest, key = true;
   if (S.run) {
     if (S.run.demo) return;
     let best = null, bd = 1;
@@ -971,46 +1091,69 @@ function input(inp) {
       const d = Math.abs(e.t - inp.t);
       if (e.state === 0 && d <= w && d < bd && matches(e, inp)) { best = e; bd = d; }
     }
-    if (best) {
-      const err = inp.t - best.t; hitEvent(best, err, true);
-      if (key) { sound(best); flashPad(inp); } else S.micLag = clamp(S.micLag + 0.2 * err, -0.03, 0.22);
-    } else if (key) { strayKey(inp); flashPad(inp, true); }
+    if (best) { hitEvent(best, inp.t - best.t, true); sound(best); flashPad(inp); } else { strayKey(inp); flashPad(inp, true); }
     return;
   }
-  if (q.type === 'free') {
-    const ch = CH.open, f = key ? inp.finger : inp.string === ch.bass ? 'p' : 'ima'[inp.string - 3];
-    if (!f || !FING[f]) return;
-    const string = buildFreeString(f);
-    if (key) { pluck(TUNING[string] + CAPO, 0, 0.5); flashPad(inp); }
-    if (s3) { s3.hand(f); s3.ring(string, FING[f].color, 1); }
-    S.free[f] = Math.min(3, S.free[f] + 1); S.glow = clamp(S.glow + 0.05, 0, 1); renderTab();
-    if ('pima'.split('').every(x => S.free[x] >= 3) && !S.freeDone) {
-      S.freeDone = true; setTimeout(() => { complete(true, '4 × 3', 'Jeder Finger kennt jetzt seine Saite. Weiter geht es mit dem Abrollen.'); S.free = { p: 0, i: 0, m: 0, a: 0 }; S.freeDone = false; renderTab(); }, 500);
-    }
-    return;
-  }
+  if (q.type === 'free') { if (inp.finger && FING[inp.finger]) freeOn(inp.finger, key, inp); return; }
   if (q.type === 'step') {
     const e = c.ev[S.cursor]; if (!e) return;
-    if (matches(e, inp)) {
-      e.state = 1; markEv(e); S.cursor++; S.glow = clamp(S.glow + 0.045, 0, 1);
-      if (key) { sound(e); flashPad(inp); }
-      if (s3) { if (e.kind === 'pick') s3.hand(e.finger); else s3.sweep(e.dir); }
-      ring(e);
-      const ws = Math.floor((c.ev[S.cursor] || e).slot / S.win) * S.win;
-      if (ws !== S.winStart) { S.winStart = ws; renderTab(); }
-      syncContext(); markNext();
-      if (S.cursor >= c.ev.length) {
-        const pass = S.wrong <= 2;
-        complete(pass, S.wrong ? S.wrong + ' ×' : 'sauber', pass ? `Das Muster stimmt${S.wrong ? ', mit ' + S.wrong + ' Fehlgriff' + (S.wrong > 1 ? 'en' : '') : ''}. Als Nächstes läuft die Zeit mit.` : `${S.wrong} Fehlgriffe. Sprich die Finger leise mit: p, i, m, i, a, m, i, m.`);
-        setTimeout(() => { resetChartState(); renderTab(); syncContext(true); markNext(); }, 900);
-      }
-    } else if (key || inp.conf >= 0.55) {
-      S.wrong++; S.glow *= 0.8; if (key) { strayKey(inp); flashPad(inp, true); }
-    }
+    if (matches(e, inp)) stepOn(e, key, inp); else { S.wrong++; S.glow *= 0.8; strayKey(inp); flashPad(inp, true); }
     return;
   }
   // Timed quest that is not running: the instrument still answers.
-  if (key) { strayKey(inp); flashPad(inp); }
+  strayKey(inp); flashPad(inp);
+}
+// The microphone heard a note ({t, midi}) or a strum ({t, strum}). Only here is it compared with the chart:
+// first hear, then judge, so a wrong string or fret is named instead of being dropped.
+function heard(h) {
+  const c = S.chart, q = S.quest;
+  if (S.run) {
+    if (S.run.demo) return;
+    const m = matchHeard(c, { t: h.t, kind: h.strum ? 'strum' : 'note', midi: h.midi, sure: h.strum || h.sure }, S.missIdx, judgeWindow);
+    if (m.e && (m.verdict === 'hit' || m.verdict === 'fret')) {
+      const err = h.t - m.e.t; if (m.verdict === 'fret') m.e.off = m.dFret;
+      hitEvent(m.e, err, true); S.micLag = clamp(S.micLag + 0.2 * err, -0.03, 0.22);
+    }
+    return m.e ? say(h, m) : null;      // in a run only speak about notes that belong to the chart
+  }
+  const e = q.type === 'step' ? c.ev[S.cursor] : null;
+  if (h.strum) { const ok = e && e.kind === 'strum'; if (ok) stepOn(e, false); return say(h, { verdict: ok ? 'hit' : 'none' }); }
+  if (q.type === 'free') {
+    const o = chordMidis('open').find(n => n.midi === h.midi), f = o && (o.string === 2 ? 'p' : 'ima'[o.string - 3]);
+    if (f) freeOn(f, false);
+    return say(h, f ? { verdict: 'hit', string: o.string } : { verdict: 'none' });
+  }
+  if (e && e.kind === 'pick') {
+    if (!h.sure && h.midi !== e.midi) return;          // a faint guess only counts for the note that is due
+    // The note just played still sounding, or an octave ghost of it or of the note due, is not a mistake.
+    const prev = c.ev[S.cursor - 1];
+    if (h.midi !== e.midi && [prev && prev.midi, e.midi].some(m => m != null && (h.midi - m) % 12 === 0)) return;
+    const r = Object.assign(interpretNote(h.midi, e, e.chord), { e });
+    if (r.verdict === 'hit' || r.verdict === 'fret') { if (r.verdict === 'fret') e.off = r.dFret; stepOn(e, false); }
+    else if (r.verdict === 'string') { S.wrong++; S.glow *= 0.8; }
+    return say(h, r);
+  }
+  say(h, { verdict: 'none' });
+}
+// One line under the level meter: what was heard and what it means.
+const NOTE_DE = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'];
+function say(h, m) {
+  const el = $('#micSay'), name = s => SNAMES[s] + '-Saite'; let txt, warn = false;
+  if (h.strum) txt = m.verdict === 'hit' ? 'Schlag ✓' : 'Schlag über mehrere Saiten';
+  else if (m.verdict === 'hit') txt = name(m.string) + ' ✓';
+  else if (m.verdict === 'fret') { txt = `${name(m.string)} ✓ <small>aber ${Math.abs(m.dFret) === 1 ? 'einen Bund' : 'zwei Bünde'} zu ${m.dFret < 0 ? 'tief' : 'hoch'} gegriffen</small>`; warn = true; }
+  else if (m.verdict === 'string') { txt = `${name(m.string)} <small>erwartet war die ${name(m.e.string)}</small>`; warn = true; }
+  else {
+    // Not what the chart wants: say where on the fretboard that note lives, preferring a string of the current chord.
+    const here = chordMidis(S.chordKey).find(n => n.midi === h.midi);
+    let s = here ? here.string : -1, fret = 0;
+    if (s < 0) for (let k = 5; k >= 0; k--) { const f = h.midi - TUNING[k] - CAPO; if (f >= 0 && f <= 4) { s = k; fret = f; break; } }
+    txt = s < 0 ? `Ton ${NOTE_DE[h.midi % 12]}` : here ? name(s) : `${name(s)}, ${fret ? fret + '. Bund' : 'leer'}`;
+    if (m.e) { txt += ` <small>erwartet war die ${name(m.e.string)}</small>`; warn = true; }
+    // Three notes in a row exactly a capo too low: the capo is probably missing.
+    if (m.e && h.midi === m.e.midi - CAPO) { if (++S.capoLow === 3) toast('Das klingt drei Halbtöne zu tief. Sitzt der Kapo im 3. Bund?', 6000); } else if (m.e) S.capoLow = 0;
+  }
+  el.innerHTML = 'Gehört: ' + txt; el.classList.toggle('warn', warn);
 }
 function strayKey(inp) {
   const c = S.chart, ck = S.chordKey, ch = CH[ck], s3 = stage3d();
