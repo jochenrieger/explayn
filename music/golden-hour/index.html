@@ -98,11 +98,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pc{color:var(--p)} .ic{color:var(--i)} .mc{color:var(--m)} .ac{color:var(--a)}
 .goal{font-size:13px;color:var(--muted)}
 .goal b{color:var(--paper);font-weight:500;font-variant-numeric:tabular-nums}
-.setup{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.setup{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.field{display:flex;flex-direction:column;gap:5px}
+.flabel{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.ask .flabel#modeLabel{color:var(--gold)}
+/* how you play: the one setting that changes everything, so the chosen option is unmistakable */
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px}
+.choice button{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;border:1px solid var(--faint);border-radius:10px;font-size:13.5px;color:var(--paper);min-height:40px;white-space:nowrap}
+.choice button:hover{border-color:var(--muted)}
+.choice svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.choice button[aria-pressed="true"]{background:var(--paper);border-color:var(--paper);color:#14100a;font-weight:600}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .act{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:8px}
 .act p{margin:0}
 .act .ready{font-size:14.5px;color:var(--paper);line-height:1.4}
+.act .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:1px;animation:live 1.8s ease-in-out infinite}
+@keyframes live{50%{opacity:.3}}
 .act .prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:auto}
 .act .fine{font-size:12.5px;color:var(--faint);line-height:1.4}
 .act .res{display:flex;align-items:center;gap:14px}
@@ -198,6 +209,10 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
   .setup{order:3}
   .act{order:4;margin-top:0;position:sticky;bottom:0;z-index:4;background:#0a0c14;border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   .act .row .btn{flex:1;text-align:center}
+  .act .row .ready{flex:2}
+  /* first visit: the question how you play comes before the notes and is not covered by the action bar */
+  #app[data-phase="ask"] .setup{order:1}
+  #app[data-phase="ask"] .act{order:1;position:static;border-top:0;padding-top:0}
   #app[data-phase="step"] .act .ready{display:none}     /* the line under the notes already names the next note */
   /* while something plays, the task text steps aside so that notes and pads are in view */
   .busy .qtabs,.busy .task h2,.busy .lead,.busy .tip,.busy .goal,.busy .setup{display:none}
@@ -258,15 +273,19 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
         <details class="tip"><summary>Tipp zur Technik</summary><p id="qtext"></p></details>
         <div class="goal" id="goal"></div>
         <div class="setup" id="setup">
-          <div class="row">
-            <div class="seg" id="modes" role="group" aria-label="Womit spielst du?">
-              <button data-mode="mic" aria-pressed="false">Gitarre mit Mikrofon</button>
-              <button data-mode="keys" aria-pressed="true">Tasten</button>
+          <div class="field">
+            <span class="flabel" id="modeLabel">Ich spiele mit</span>
+            <div class="choice" id="modes" role="group" aria-labelledby="modeLabel">
+              <button data-mode="mic" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="9.5" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg><span>Gitarre und Mikrofon</span></button>
+              <button data-mode="keys" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.01M8.3 8.2h.01M11.7 8.2h.01M15 8.2h.01M6.5 11.8h7"/></svg><span id="keysLabel">Tasten</span></button>
             </div>
           </div>
-          <div class="row" id="tempoRow">
-            <div class="tempo"><button id="tMinus" aria-label="Langsamer">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller">+</button></div>
-            <button class="tog" id="clickTog" aria-pressed="true">Metronom an</button>
+          <div class="field" id="tempoRow">
+            <span class="flabel" id="tempoLabel">Tempo</span>
+            <div class="row">
+              <div class="tempo"><button id="tMinus" aria-label="Langsamer">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller">+</button></div>
+              <button class="tog" id="clickTog" aria-pressed="true">Metronom an</button>
+            </div>
           </div>
         </div>
         <div class="act" id="act" aria-live="polite"></div>
@@ -324,7 +343,7 @@ const INTRO = 'Dsus2 Dmaj7 | Dsus2 Dmaj7', VERSE = 'Dsus2 Dmaj7 | Dsus2 Dmaj7 | 
 const P = (bars, o) => Object.assign({ kind: 'pick', bars }, o), ST = (bars, o) => Object.assign({ kind: 'strum', bars }, o);
 const STAGES = [
   { time: '04:40', name: 'Aufsetzen', quests: [
-    { id: 's1a', lead: 'Zupf die vier Saiten je dreimal. Fang mit dem Daumen auf der D-Saite an. Du hast so viel Zeit, wie du brauchst.', type: 'free', title: 'Vier Finger, vier Saiten', parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
+    { id: 's1a', lead: 'Zupf die vier Saiten je dreimal, zuerst mit dem Daumen die D-Saite. Lass dir Zeit.', type: 'free', title: 'Vier Finger, vier Saiten', parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
       text: 'Kapo in den 3. Bund, alle Saiten leer. Leg die Zupfhand über das Schallloch: <b class="pc">Daumen (p)</b> an die D-Saite, <b class="ic">Zeigefinger (i)</b> an G, <b class="mc">Mittelfinger (m)</b> an H, <b class="ac">Ringfinger (a)</b> an die hohe e. Jeder Finger besitzt genau eine Saite. Zupf jede dreimal: Der Daumen schlägt Richtung Boden, die Finger ziehen zur Handfläche.' },
     { id: 's1b', lead: 'Roll p, i, m, a gleichmäßig ab, zwei Takte lang. Zupf, wenn die Perle ihren Finger erreicht.', type: 'tempo', title: 'Abrollen', parts: [P('open | open', { pat: ['p', 'i', 'm', 'a'], step: 2 })], bpm: 50,
       text: '<b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ac">a</b>, vier gleich lange Schritte, immer wieder. Die Hand bleibt ruhig, nur die Finger arbeiten. Zwei Takte in Achteln.' }
@@ -860,9 +879,9 @@ function renderTask() {
   let g = q.type === 'free' ? 'Ziel: jede der vier Saiten dreimal'
     : q.type === 'step' ? `Ziel: ${S.chart.ev.length} Töne ohne Zeitdruck, höchstens 2 Fehlgriffe`
     : `Ziel: ${bars} Takte bei mindestens <b>${q.bpm} BPM</b>, ${S.mode === 'mic' ? 72 : 85} % getroffen`;
-  if (q.type === 'tempo' && S.bpm < q.bpm) g = `Übungstempo. Ab <b>${q.bpm} BPM</b> kannst du die Aufgabe abschließen.`;
-  else if (best) g += ` · dein sauberes Tempo: <b>${best} BPM</b>`;
+  if (q.type === 'tempo' && S.bpm < q.bpm) g = `Übungstempo: Die Aufgabe zählt ab <b>${q.bpm} BPM</b>.`;
   $('#goal').innerHTML = g;
+  $('#tempoLabel').textContent = best ? `Tempo · dein sauberes Tempo: ${best} BPM` : 'Tempo';
 }
 function chordSVG(ck) {
   const c = CH[ck]; let h = '<svg viewBox="0 0 84 92" aria-hidden="true">';
@@ -933,6 +952,20 @@ function renderPads() {
     ? `<button class="pad" data-dir="D" style="--c:var(--down)"><b>↓ Ab</b><kbd>Leertaste · J · ↓</kbd></button><button class="pad" data-dir="U" style="--c:var(--up)"><b>↑ Auf</b><kbd>K · ↑</kbd></button>`
     : 'pima'.split('').map(f => `<button class="pad" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}"><b>${f}</b><kbd>${FING[f].key}</kbd></button>`).join('');
 }
+// The deck keeps one height for all quests, so the stage does not jump when the task changes.
+// Measured once per window size: what the tallest task text needs, and what notes plus pads need.
+function fitDeck() {
+  const cols = $('.cols'); cols.style.minHeight = '';
+  if (innerWidth <= 900 || S.run) return;
+  const task = $('.task'), keep = [S.si, S.qi, S.quest, S.chart, S.bpm, S.result];
+  const need = () => task.getBoundingClientRect().height;
+  const asked = store.asked; store.asked = 1;                              // measure the working layout, not the first-visit question
+  let max = 0; S.result = null; task.style.alignSelf = 'start';          // its own height, not stretched to the column beside it
+  STAGES.forEach((st, si) => st.quests.forEach((q, qi) => { S.si = si; S.qi = qi; S.quest = q; S.chart = buildChart(q.parts, q.reps || 1); S.bpm = q.bpm; renderTask(); renderAct(); max = Math.max(max, need()); }));
+  [S.si, S.qi, S.quest, S.chart, S.bpm, S.result] = keep; store.asked = asked; task.style.alignSelf = ''; renderTask(); renderAct();
+  const notes = 169 + Math.min(190, ($('.play').clientWidth - 144) * 170 / 672);     // head, tab, the line under it, pads
+  cols.style.minHeight = Math.ceil(Math.max(max, notes)) + 'px';
+}
 // Where the lesson stands. Everything the player may do next follows from this.
 function phase() {
   if (S.run) return S.run.demo ? 'demo' : S.pos < 0 ? 'count' : 'run';
@@ -944,19 +977,20 @@ function phase() {
 function renderAct() {
   const ph = S.phase = phase(), q = S.quest, c = S.chart, mic = S.mode === 'mic', B = (act, label, primary) => `<button class="btn${primary ? ' primary' : ''}" data-act="${act}">${label}</button>`;
   $('#app').dataset.phase = ph; $('#app').classList.toggle('busy', ph === 'demo' || ph === 'count' || ph === 'run');
-  $('#setup').hidden = ph === 'ask' || ph === 'result'; $('#tempoRow').hidden = q.type !== 'tempo';
+  $('#setup').hidden = ph === 'result'; $('#tempoRow').hidden = q.type !== 'tempo' || ph === 'ask';
+  $('#setup').classList.toggle('ask', ph === 'ask'); $('#modeLabel').textContent = ph === 'ask' ? 'Womit spielst du?' : 'Ich spiele mit'; $('#keysLabel').textContent = coarse ? 'Tippen' : 'Tasten';
   $('#bpm').textContent = S.bpm;
   $('#clickTog').setAttribute('aria-pressed', store.click); $('#clickTog').textContent = store.click ? 'Metronom an' : 'Metronom aus';
-  $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  $$('#modes button').forEach(b => b.setAttribute('aria-pressed', ph !== 'ask' && b.dataset.mode === S.mode));
   let h;
-  if (ph === 'ask') h = `<p class="ready">Womit spielst du?</p><div class="row">${B('mic', 'Gitarre mit Mikrofon', 1)}${B('keys', coarse ? 'Ohne Gitarre, mit Tippen' : 'Ohne Gitarre, mit Tasten')}</div><p class="fine">Das Mikrofon wird nur in deinem Gerät ausgewertet. Du kannst jederzeit wechseln.</p>`;
+  if (ph === 'ask') h = `<p class="fine">Mit Gitarre hört die App über das Mikrofon zu. Der Ton bleibt in deinem Gerät. Ohne Gitarre übst du das Muster mit ${coarse ? 'Tippen' : 'der Tastatur'}. Du kannst jederzeit wechseln.</p>`;
   else if (ph === 'free') { const n = 'pima'.split('').reduce((a, f) => a + S.free[f], 0);
-    h = `<p class="ready">${mic ? 'Du kannst sofort zupfen. Jeder erkannte Ton zählt.' : coarse ? 'Du kannst sofort loslegen: Tippe die Felder.' : 'Du kannst sofort loslegen: Tippe die Felder oder nimm Leertaste, J, K, L.'}</p><div class="row"><span class="prog">${n} von 12</span>${B('demo', 'Vorspielen')}</div>`; }
-  else if (ph === 'step') h = `<p class="ready">Kein Start nötig. Das Muster wartet auf deinen nächsten Ton.</p><div class="row"><span class="prog">Ton ${Math.min(S.cursor + 1, c.ev.length)} von ${c.ev.length}${S.wrong ? ` · ${S.wrong} Fehlgriff${S.wrong > 1 ? 'e' : ''}` : ''}</span>${B('demo', 'Vorspielen')}</div>`;
+    h = `<p class="ready live">${mic ? 'Du kannst sofort zupfen. Jeder erkannte Ton zählt.' : coarse ? 'Du kannst sofort loslegen: Tippe die Felder.' : 'Du kannst sofort loslegen: Tippe die Felder oder nimm Leertaste, J, K, L.'}</p><div class="row"><span class="prog">${n} von 12</span>${B('demo', 'Vorspielen')}</div>`; }
+  else if (ph === 'step') h = `<p class="ready live">Kein Start nötig. Das Muster wartet auf deinen nächsten Ton.</p><div class="row"><span class="prog">Ton ${Math.min(S.cursor + 1, c.ev.length)} von ${c.ev.length}${S.wrong ? ` · ${S.wrong} Fehlgriff${S.wrong > 1 ? 'e' : ''}` : ''}</span>${B('demo', 'Vorspielen')}</div>`;
   else if (ph === 'idle') h = `<div class="row">${B('demo', 'Vorspielen')}${B('start', 'Übung starten', 1)}</div>`;
-  else if (ph === 'count') h = `<p class="ready">Einzählen. Nach der 4 spielst du.</p><div class="row">${B('stop', 'Abbrechen')}</div>`;
-  else if (ph === 'run') h = `<p class="ready">Jetzt spielen.</p><div class="row">${B('stop', 'Stopp')}</div>`;
-  else if (ph === 'demo') h = `<p class="ready">Beispiel läuft. Schau auf die Hand, es zählt nichts.</p><div class="row">${B('stop', 'Beispiel stoppen')}</div>`;
+  else if (ph === 'count') h = `<div class="row">${B('stop', 'Abbrechen')}<p class="ready">Einzählen. Nach der 4 spielst du.</p></div>`;
+  else if (ph === 'run') h = `<div class="row">${B('stop', 'Stopp')}<p class="ready">Jetzt spielen.</p></div>`;
+  else if (ph === 'demo') h = `<div class="row">${B('stop', 'Beispiel stoppen')}<p class="ready">Es zählt nichts. Schau auf die Hand.</p></div>`;
   else { const r = S.result;
     h = `<div class="res"><div class="big${r.pass ? ' pass' : ''}">${r.big}</div><div class="txt">${r.txt}</div></div><div class="row">${B('again', 'Noch einmal', !(r.pass && r.next))}${r.faster ? B('faster', `Schneller · ${Math.min(100, S.bpm + 4)} BPM`) : ''}${r.pass && r.next ? B('next', 'Nächste Aufgabe', 1) : ''}</div>`; }
   $('#act').innerHTML = h;
@@ -1240,7 +1274,7 @@ addEventListener('keydown', ev => {
   if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
   if (ev.code === 'Escape') { $('#menu').hidden = true; $('#menuBtn').setAttribute('aria-expanded', false); return; }
-  if (ev.code === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY' && tag !== 'SELECT') { ev.preventDefault(); const b = $('#act .primary') || (S.run ? $('#act [data-act="stop"]') : null); if (b && b.dataset.act !== 'mic') b.click(); return; }
+  if (ev.code === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY' && tag !== 'SELECT') { ev.preventDefault(); const b = $('#act .primary') || (S.run ? $('#act [data-act="stop"]') : null); if (b) b.click(); return; }
   const k = KEYS[ev.code]; if (!k) return;
   if (ev.code === 'Space' || ev.code.startsWith('Arrow')) ev.preventDefault();
   if (ev.code === 'Space' && tag === 'BUTTON') document.activeElement.blur();
@@ -1254,7 +1288,6 @@ $('#qtabs').addEventListener('click', ev => { const b = ev.target.closest('butto
 // The action block: whatever button is there says what it does.
 $('#act').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (a === 'mic' || a === 'keys') return setMode(a);
   if (a === 'demo') return start(true);
   if (a === 'start') return start(false);
   if (a === 'stop') return stop();
@@ -1285,7 +1318,7 @@ async function setMode(m) {
   $('#micSay').textContent = 'Mikrofon an · spiel einen Ton'; $('#micSay').classList.remove('warn');
   renderPads(); renderTab(); renderTask(); renderAct(); markNext(); micCandidates();
 }
-$('#modes').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && b.dataset.mode !== S.mode) setMode(b.dataset.mode); });
+$('#modes').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && (b.dataset.mode !== S.mode || !store.asked)) setMode(b.dataset.mode); });
 // Pads and, in the first quest, the finger cards.
 $('#play').addEventListener('pointerdown', ev => {
   const b = ev.target.closest('[data-f],[data-dir]'); if (!b) return; ev.preventDefault(); audio();
@@ -1310,7 +1343,7 @@ $('#resetRow').addEventListener('click', ev => {
 // A clicked button gives the focus back, so that Enter and the space bar keep meaning "start" and "thumb".
 addEventListener('click', ev => { const b = ev.detail > 0 && ev.target.closest && ev.target.closest('button'); if (b) b.blur(); });
 function fitWin() { const w = innerWidth < 700 ? 8 : 16; if (w !== S.win) { S.win = w; S.winStart = Math.floor(S.winStart / w) * w; if (S.chart) renderTab(); } }
-addEventListener('resize', fitWin);
+let fitT; addEventListener('resize', () => { fitWin(); clearTimeout(fitT); fitT = setTimeout(fitDeck, 150); });
 
 /* ───────────── Boot ───────────── */
 window.GH = { S, CH, FING, CAPO, store, reduced, start, arm, nowT };
@@ -1321,6 +1354,7 @@ if (store.done && Object.keys(store.done).length) store.asked = 1;
 $$('#cams button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === store.cam)); $('#camSel').value = store.cam;
 const q0 = ALLQ[clamp(store.at | 0, 0, ALLQ.length - 1)], si0 = STAGES.findIndex(s => s.quests.includes(q0));
 arm(si0, STAGES[si0].quests.indexOf(q0));
+fitDeck();
 setTimeout(() => { if (!stage3d()) $('#nogl').hidden = false; }, 7000);
 requestAnimationFrame(tick);
 })();
