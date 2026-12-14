@@ -77,19 +77,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .node{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;color:var(--faint);position:relative;white-space:nowrap}
 .node b{font-family:var(--mono);font-weight:400;font-size:11px;font-variant-numeric:tabular-nums}
 .node span{font-size:13px}
-.node .qd{display:inline-flex;gap:4px;margin-left:2px}
-.node .qd i{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:.7}
-.node .qd i.done{background:var(--gold);border-color:var(--gold);opacity:1}
-.node .qd i.cur{border-color:var(--paper);opacity:1;box-shadow:0 0 0 2px rgba(244,236,220,.2)}
+.node em{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--faint);margin-left:2px}
+.node em.all{color:var(--gold)}
+.strip .lbl{flex:none;align-self:center;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);padding:0 8px 0 6px}
 .node[aria-current="true"]{color:var(--paper)}
 .node[aria-current="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--gold)}
 .cols{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);align-items:stretch}
 .task{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;border-right:1px solid var(--line)}
 .play{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
-.qnav{display:flex;gap:6px;flex:none}
-.qnav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:17px;line-height:1}
-.qnav button:disabled{opacity:.3;cursor:default}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap}
+.qtabs button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;min-height:32px}
+.qtabs button:hover{border-color:var(--faint)}
+.qtabs button[aria-current="true"]{border-color:var(--paper);color:var(--paper);background:rgba(244,236,220,.08)}
+.qtabs button i{font-style:normal;color:var(--gold);margin-left:5px}
 .task h2{font-family:var(--serif);font-weight:500;font-size:22px;margin:0;letter-spacing:.005em}
 .lead{margin:0;font-size:14.5px;line-height:1.45;color:var(--paper);max-width:52ch}
 .tip summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}
@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#201505;font-weight:600}
 .btn.primary:hover{background:#ffd48e}
-.busy .setup,.busy .strip,.busy .qnav{opacity:.35;pointer-events:none}
+.busy .setup,.busy .strip,.busy .qtabs{opacity:.35;pointer-events:none}
 .tempo{display:flex;align-items:center;gap:6px}
 .tempo button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:17px;line-height:1;color:var(--muted)}
 .tempo output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;min-width:3ch;text-align:right}
@@ -200,7 +200,8 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
   .act .row .btn{flex:1;text-align:center}
   #app[data-phase="step"] .act .ready{display:none}     /* the line under the notes already names the next note */
   /* while something plays, the task text steps aside so that notes and pads are in view */
-  .busy .eyebrow,.busy .task h2,.busy .lead,.busy .tip,.busy .goal,.busy .setup{display:none}
+  .busy .qtabs,.busy .task h2,.busy .lead,.busy .tip,.busy .goal,.busy .setup{display:none}
+  .strip .lbl{display:none}
   .chordbox{width:70px}.chordbox svg{width:66px;height:74px}
   .freegrid{gap:6px}.card{padding:10px 4px 8px}.card span{font-size:11.5px}
   .pad{padding:13px 4px 11px}
@@ -251,7 +252,7 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
     <nav class="strip" id="strip" aria-label="Etappen"></nav>
     <div class="cols">
       <div class="task">
-        <div class="eyebrow"><span id="qpos"></span><span class="qnav"><button id="qPrev" aria-label="Vorige Aufgabe">‹</button><button id="qNext" aria-label="Nächste Aufgabe">›</button></span></div>
+        <div class="qtabs" id="qtabs" role="group" aria-label="Aufgaben dieser Etappe"></div>
         <h2 id="qtitle"></h2>
         <p class="lead" id="qlead"></p>
         <details class="tip"><summary>Tipp zur Technik</summary><p id="qtext"></p></details>
@@ -846,14 +847,14 @@ const doneCount = () => ALLQ.filter(q => store.done[q.id]).length;
 
 function renderStrip() {
   const st = $('#strip');
-  st.innerHTML = STAGES.map((s, i) => `<button class="node" data-i="${i}" aria-current="${i === S.si}"><b>${s.time}</b><span>${s.name}</span><span class="qd" aria-hidden="true">${s.quests.map(x => `<i class="${store.done[x.id] ? 'done' : ''}${x === S.quest ? ' cur' : ''}"></i>`).join('')}</span></button>`).join('');
+  st.innerHTML = '<span class="lbl">Etappen</span>' + STAGES.map((s, i) => { const n = s.quests.filter(x => store.done[x.id]).length, all = n === s.quests.length;
+    return `<button class="node" data-i="${i}" aria-current="${i === S.si}" aria-label="Etappe ${i + 1}: ${s.name}, ${n} von ${s.quests.length} Aufgaben geschafft"><b>${s.time}</b><span>${s.name}</span><em class="${all ? 'all' : ''}">${all ? '✓' : n + '/' + s.quests.length}</em></button>`; }).join('');
   const cur = $('[aria-current="true"]', st); if (cur) st.scrollLeft = cur.offsetLeft - (st.clientWidth - cur.offsetWidth) / 2;   // keep the current stage in view on a phone
   $('#prog').textContent = `${doneCount()} von ${ALLQ.length} geschafft`;
 }
 function renderTask() {
   const st = STAGES[S.si], q = S.quest, i = ALLQ.indexOf(q);
-  $('#qpos').textContent = `${st.time} · ${st.name} · Aufgabe ${S.qi + 1} von ${st.quests.length}`;
-  $('#qPrev').disabled = i === 0; $('#qNext').disabled = i === ALLQ.length - 1;
+  $('#qtabs').innerHTML = st.quests.map((x, k) => `<button data-q="${k}" aria-current="${k === S.qi}" aria-label="Aufgabe ${k + 1}: ${x.title}${store.done[x.id] ? ', geschafft' : ''}">Aufgabe ${k + 1}${store.done[x.id] ? '<i>✓</i>' : ''}</button>`).join('');
   $('#qtitle').textContent = q.title; $('#qlead').textContent = q.lead; $('#qtext').innerHTML = q.text;
   const bars = S.chart.slots / 16, best = store.best[q.id];
   let g = q.type === 'free' ? 'Ziel: jede der vier Saiten dreimal'
@@ -1249,8 +1250,7 @@ addEventListener('keydown', ev => {
 /* ───────────── UI wiring ───────────── */
 const goto = q => { const si = STAGES.findIndex(s => s.quests.includes(q)); arm(si, STAGES[si].quests.indexOf(q)); };
 $('#strip').addEventListener('click', ev => { const b = ev.target.closest('.node'); if (!b) return; const qs = STAGES[+b.dataset.i].quests; goto(qs.find(q => !store.done[q.id]) || qs[0]); });
-$('#qPrev').addEventListener('click', () => goto(ALLQ[ALLQ.indexOf(S.quest) - 1]));
-$('#qNext').addEventListener('click', () => goto(ALLQ[ALLQ.indexOf(S.quest) + 1]));
+$('#qtabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) arm(S.si, +b.dataset.q); });
 // The action block: whatever button is there says what it does.
 $('#act').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
