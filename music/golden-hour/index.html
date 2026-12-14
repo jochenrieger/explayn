@@ -56,9 +56,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
 .nogl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:var(--muted);font-size:14px;text-align:center;max-width:320px;line-height:1.5}
-.lightmeter{position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none}
-.lightmeter .bar{width:120px;height:2px;background:rgba(244,236,220,.16);position:relative}
-.lightmeter .bar i{position:absolute;left:0;top:-1px;height:4px;width:calc(var(--L)*100%);background:linear-gradient(90deg,#ff8f5a,#ffe0a3);box-shadow:0 0 12px rgba(255,190,110,.9);border-radius:2px}
+/* Light: a display, not a control. A sun that rises over a horizon as the scene gets brighter. */
+.lightmeter{position:absolute;left:12px;bottom:10px;display:flex;align-items:flex-end;gap:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);cursor:help;line-height:1;padding:7px 11px 8px;border-radius:10px;background:rgba(7,9,15,.38)}
+.sunbox{position:relative;width:44px;height:22px;overflow:hidden;border-bottom:1.5px solid rgba(244,236,220,.5)}
+.sunbox i{position:absolute;left:50%;bottom:0;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle,#fff3d6 0%,#ffc46b 55%,#ff9a5a 100%);box-shadow:0 0 calc(3px + var(--L)*12px) rgba(255,190,110,.95);transform:translateY(calc(88% - var(--L)*84%))}
 .cams{position:absolute;right:14px;top:12px}
 .camsel{display:none;position:absolute;right:10px;top:10px;font:13px var(--sans);color:var(--paper);background:rgba(7,9,15,.7);border:1px solid var(--line);border-radius:999px;padding:7px 10px}
 #banner{position:absolute;left:16px;top:14px;font-size:13px;background:rgba(7,9,15,.72);border:1px solid var(--line);border-radius:999px;padding:6px 13px;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -198,7 +199,6 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
 @media (max-width:900px){
   #app{height:auto;min-height:100dvh;grid-template-rows:auto 28dvh auto;align-content:start}
   .brand span{display:none}
-  .lightmeter .bar{width:70px}
   .cams{display:none}.camsel{display:block}
   #banner{top:auto;bottom:40px;left:12px}
   /* phone: the task's parts become rows of their own, so the notes sit between the task and the buttons */
@@ -250,7 +250,7 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
     <canvas id="gl" aria-label="3D-Ansicht: Gitarre mit Zupfhand"></canvas>
     <div class="shotcard"><h1>Goldene Stunde</h1><p>Zupfmuster und Anschlag auf der Gitarre, Schritt für Schritt.</p><small>explayn · Musik</small></div>
     <p class="nogl" id="nogl" hidden>Die 3D-Ansicht lässt sich gerade nicht laden. Tabulatur, Ton und Aufgaben funktionieren trotzdem.</p>
-    <div class="lightmeter" aria-hidden="true"><span>Licht</span><span class="bar"><i></i></span></div>
+    <div class="lightmeter" role="img" aria-label="Licht" title="Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht."><span class="sunbox"><i></i></span><span>Licht</span></div>
     <div id="banner" role="status"></div>
     <select class="camsel" id="camSel" aria-label="Ansicht"><option value="player">Spielerblick</option><option value="front">Gegenüber</option><option value="close">Zupfhand</option><option value="fret">Greifhand</option></select>
     <div class="seg cams" id="cams" role="group" aria-label="Ansicht">
