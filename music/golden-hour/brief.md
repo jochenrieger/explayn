@@ -30,10 +30,12 @@ Guitar lesson for adults: fingerpicking and strumming for "Cover Me In Sunshine"
 ## Technical notes
 
 - Single `index.html`, Three.js from CDN, guitar and hand are built in code (model files such as `.glb` are gitignored here)
-- Detector (`PluckDetector` in `index.html`): a pluck counts only if it starts abruptly above the tracked room noise, its new energy sits on the harmonics of an expected note, no other semitone, octave or body resonance explains it better, it rings on and holds its pitch. Strums need attack, sustain and energy on in-tune pitches. All thresholds are ratios, independent of input gain
-- Two strictness levels: careful (free and step quests, clear attack required) and timed run (soft notes between ringing strings pass; timing and string filter the rest)
-- Calibrated with 21 labelled recordings (guitar with capo 3, speech, typing, handling noise, MacBook microphone). Result: false plucks in 27 s of talk, typing and noise 148 → 0 (timed run: 4), false strums 132 → 6, single notes 53 of 56 with the right string and none wrong, rolled patterns 57 of 64 in a timed run
-- Known from the recordings: the open G string (with capo, 233 Hz) sits on this guitar's body resonance, so every pluck makes it hum. The detector treats a pure low tone that starts together with another note as resonance
-- Not measured: other guitars, nylon strings, phone and external microphones
-- Recorder and measurement script are local only (`_local/calibrate.html`, `_local/calib_server.py`, `_local/calib.js`, recordings in `raw/calib/`, all gitignored)
+- Microphone path: hear first, then compare. The detector (`PluckDetector` in `index.html`) reports any note E2..E5 or a strum; `matchHeard` / `interpretNote` compare it with the chart afterwards. So the game can say "G-Saite statt D-Saite" or "einen Bund zu tief", and a wrong fret on the right string counts (decision: picking quests train the picking hand)
+- How a note is found: onset, then per semitone "what is new on its harmonics", measured against a prediction of what was already ringing (so a note on the overtones of a ringing string still shows). Rules sort out octave and overtone aliases and the hum of the guitar body. The final yes/no is a weighted sum of 14 cues (two sets of 23 numbers, for expected and unexpected notes), fitted with `scripts/mic-bench/train.py`
+- Sure / unsure: an unsure note only counts if it is exactly the note due; it never produces a "wrong note" message. Step quests listen closely only for the one next note. The free quest and unexpected notes need a clear attack and a steady pitch
+- Strum: something new that rings on, sits on in-tune pitches and consists of several notes (new energy outside the overtone series of the strongest new tone). A single string, a beep or a voice is not a strum
+- Learned while playing, nothing stored: room noise floor, the guitar's tuning offset (tested up to 45 cents)
+- No per-user calibration. Thresholds and weights come from `scripts/mic-bench/`: public recordings (GuitarSet, ESC-50, Mini LibriSpeech), the cover video, and a virtual player that renders the lesson's charts from real single plucks. Dev split for fitting, test split (other players, clips, seeds) for reporting. `node scripts/mic-bench/bench.js` prints the current numbers
+- Known limits: loud continuous talking still triggers some false strums and notes; phones, Safari and nylon strings are not measured; the virtual player uses plucks of one guitar
+- The guided recorder (`_local/calibrate.html`, `_local/calib_server.py`) and its 21 takes (`raw/calib/`) are local only and serve as regression data for the bench
 - `?shot=1&cam=player` renders the share card used for `og.png`
