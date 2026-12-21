@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// explayn language: ?lang= wins and is remembered, then the stored hub choice, then English.
+(() => {
+  const KEY = 'explayn-ui-lang';
+  let lang = new URLSearchParams(location.search).get('lang');
+  if (lang === 'de' || lang === 'en') { try { localStorage.setItem(KEY, lang); } catch {} }
+  else { try { lang = localStorage.getItem(KEY); } catch {} }
+  if (lang !== 'de' && lang !== 'en') lang = 'en';
+  document.documentElement.lang = lang;
+  window.LANG = lang;
+  window.L = (de, en) => (lang === 'de' ? de : en);
+})();
+</script>
 <title>Mein Kekshaus – Bastel-Film für Kinder | explayn</title>
 <meta name="description" content="Ein interaktiver Bastel-Film für Grundschulkinder (ab 6 Jahren): So baust du aus 3 Butterkeksen, Zuckerkleber, Gummibärchen und Smarties dein eigenes Kekshaus!">
 <meta name="theme-color" content="#F59E0B">
@@ -103,6 +116,39 @@ button, a { font-family: inherit; color: inherit; }
 }
 .back-link:hover { background: #FFF5DF; color: var(--ink); }
 .back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(181, 110, 34, 0.16); }
+
+/* Language switch (EN | DE), a small sibling of the mode switch */
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #F6E6C9;
+  border: 2px solid rgba(181, 110, 34, 0.22);
+}
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 700 0.88rem var(--display);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+.lang-btn:hover { color: var(--ink); }
+.lang-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(181, 110, 34, 0.22);
+}
+.lang-btn:active { transform: scale(0.96); }
 
 .brand-title {
   display: inline-flex;
@@ -747,6 +793,7 @@ footer {
 @media (max-width: 720px) {
   .topbar { padding: 8px 12px; gap: 8px; }
   .topbar-right { width: 100%; margin-left: 0; justify-content: space-between; }
+  .lang-btn { min-width: 38px; min-height: 36px; font-size: 0.84rem; }
   .mode-btn { padding: 6px 12px; font-size: 0.9rem; }
   #audio-label, #music-label { display: none; }
   .icon-pill { min-height: 38px; padding: 6px 11px; }
@@ -773,12 +820,20 @@ footer {
   .transport .candy-btn.play-main { min-width: 138px; font-size: 1rem; }
   .tray-divider { display: none; }
 }
+/* Phones: drop the decorative title icon so back link, language switch and title share one row */
+@media (max-width: 480px) {
+  .brand-title svg { display: none; }
+}
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="back-link" href="../../" aria-label="Zurück zu explayn">← explayn</a>
+  <a class="back-link" href="../../" aria-label="Zurück zu explayn" data-i18n-attr="aria-label:back.aria">← explayn</a>
+  <div class="lang-switch" role="group" aria-label="Language / Sprache">
+    <button class="lang-btn" type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
+    <button class="lang-btn" type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
+  </div>
   <div class="brand-title">
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <rect width="64" height="64" rx="18" fill="#FFECC7"/>
@@ -796,23 +851,23 @@ footer {
       <circle cx="43" cy="36" r="3.4" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2"/>
       <circle cx="32" cy="14" r="3.2" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="1.2"/>
     </svg>
-    <span>Mein Kekshaus</span>
+    <span data-i18n="brand">Mein Kekshaus</span>
   </div>
 
   <div class="topbar-right">
-    <div class="mode-switch" role="group" aria-label="Modus wählen">
-      <button id="mode-movie" class="mode-btn" type="button" aria-pressed="true">🎬 Bastel-Film</button>
-      <button id="mode-decorate" class="mode-btn" type="button" aria-pressed="false">🎨 Verzieren</button>
+    <div class="mode-switch" role="group" aria-label="Modus wählen" data-i18n-attr="aria-label:mode.aria">
+      <button id="mode-movie" class="mode-btn" type="button" aria-pressed="true" data-i18n="mode.movie">🎬 Bastel-Film</button>
+      <button id="mode-decorate" class="mode-btn" type="button" aria-pressed="false" data-i18n="mode.decorate">🎨 Verzieren</button>
     </div>
-    <button id="music-toggle" class="icon-pill" type="button" aria-pressed="true" title="Kinder-Musik an oder aus">
+    <button id="music-toggle" class="icon-pill" type="button" aria-pressed="true" title="Kinder-Musik an oder aus" data-i18n-attr="title:music.title">
       <span id="music-icon" aria-hidden="true">🎵</span>
-      <span id="music-label">Musik an</span>
+      <span id="music-label" data-i18n="music.on">Musik an</span>
     </button>
-    <button id="audio-toggle" class="icon-pill" type="button" aria-pressed="true" title="Lustige Töne an oder aus">
+    <button id="audio-toggle" class="icon-pill" type="button" aria-pressed="true" title="Lustige Töne an oder aus" data-i18n-attr="title:sfx.title">
       <span id="audio-icon" aria-hidden="true">🔊</span>
-      <span id="audio-label">Töne an</span>
+      <span id="audio-label" data-i18n="sfx.on">Töne an</span>
     </button>
-    <button id="fullscreen-btn" class="icon-pill" type="button" title="Großbild für die Tafel">
+    <button id="fullscreen-btn" class="icon-pill" type="button" title="Großbild für die Tafel" data-i18n-attr="title:fullscreen.title">
       <span aria-hidden="true">⛶</span>
     </button>
   </div>
@@ -820,7 +875,7 @@ footer {
 
 <main>
   <!-- Storybook Wooden Cinema Frame -->
-  <section id="cinema-frame" class="cinema-frame" aria-label="Kekshaus Bastel-Kino">
+  <section id="cinema-frame" class="cinema-frame" aria-label="Kekshaus Bastel-Kino" data-i18n-attr="aria-label:cinema.aria">
     <i class="pin tl" aria-hidden="true"></i>
     <i class="pin tr" aria-hidden="true"></i>
     <i class="pin bl" aria-hidden="true"></i>
@@ -831,11 +886,11 @@ footer {
       <div id="movie-stage-wrap" class="cinema-mode-only" style="width:100%;height:100%;position:relative;">
         <div class="step-chip" aria-live="polite">
           <span id="chip-num" class="step-num-dot">1</span>
-          <span id="chip-title">Alles liegt bereit!</span>
+          <span id="chip-title" data-i18n="step1.title">Alles liegt bereit!</span>
         </div>
         <div id="ingredient-pills" class="ingredient-pills" aria-hidden="true"></div>
 
-        <svg id="movie-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fotorealistische Bauanleitung für ein Kekshaus aus drei Butterkeksen">
+        <svg id="movie-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fotorealistische Bauanleitung für ein Kekshaus aus drei Butterkeksen" data-i18n-attr="aria-label:movie.aria">
           <defs>
             <filter id="soft-mask" x="-12%" y="-12%" width="124%" height="124%">
               <feGaussianBlur stdDeviation="8"/>
@@ -1025,11 +1080,11 @@ footer {
         <!-- Start Curtain / Finale Overlay -->
         <div id="cinema-overlay" class="cinema-overlay">
           <div class="overlay-card">
-            <h2 id="overlay-title">Wir bauen ein Kekshaus! 🏠</h2>
-            <p id="overlay-desc">3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties – schau zu, wie es geht!</p>
+            <h2 id="overlay-title" data-i18n="overlay.title">Wir bauen ein Kekshaus! 🏠</h2>
+            <p id="overlay-desc" data-i18n="overlay.desc">3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties – schau zu, wie es geht!</p>
             <div class="overlay-actions">
-              <button id="overlay-primary" class="candy-btn green pulse" type="button">▶ Film starten!</button>
-              <button id="overlay-secondary" class="candy-btn berry" type="button" hidden>🎨 Jetzt selbst verzieren!</button>
+              <button id="overlay-primary" class="candy-btn green pulse" type="button" data-i18n="overlay.start">▶ Film starten!</button>
+              <button id="overlay-secondary" class="candy-btn berry" type="button" hidden data-i18n="overlay.decorate">🎨 Jetzt selbst verzieren!</button>
             </div>
           </div>
         </div>
@@ -1039,10 +1094,10 @@ footer {
       <div id="decorate-stage-wrap" class="decorate-mode-only" hidden style="width:100%;height:100%;position:relative;">
         <div class="step-chip">
           <span class="step-num-dot" style="background:var(--sky-dark)">🎨</span>
-          <span>Tippe aufs Kekshaus zum Verzieren!</span>
+          <span data-i18n="dec.chip">Tippe aufs Kekshaus zum Verzieren!</span>
         </div>
 
-        <svg id="decorate-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="application" aria-label="Kekshaus selbst verzieren: Tippe aufs Dach oder in den Eingang, um Smarties und Gummibärchen anzukleben">
+        <svg id="decorate-svg" class="stage-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="application" aria-label="Kekshaus selbst verzieren: Tippe aufs Dach oder in den Eingang, um Smarties und Gummibärchen anzukleben" data-i18n-attr="aria-label:dec.aria">
           <defs>
             <filter id="treat-shadow" x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#3D2614" flood-opacity="0.38"/>
@@ -1058,12 +1113,12 @@ footer {
             </g>
             <g transform="translate(705,346)">
               <rect x="-90" y="-23" width="180" height="46" rx="23" fill="rgba(255,253,248,0.96)" stroke="#FF4D6D" stroke-width="3.5"/>
-              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="22" font-weight="700" fill="#3D2614">Smarties hier!</text>
+              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="22" font-weight="700" fill="#3D2614" data-i18n="dec.hint.smarties">Smarties hier!</text>
             </g>
             <circle class="hint-spin" cx="536" cy="462" r="58" fill="none" stroke="#FACC15" stroke-width="6" stroke-dasharray="14 10" opacity="0.95"/>
             <g transform="translate(536,538)">
               <rect x="-94" y="-21" width="188" height="42" rx="21" fill="rgba(255,253,248,0.96)" stroke="#22C55E" stroke-width="3.5"/>
-              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="20" font-weight="700" fill="#3D2614">Bärchen rein!</text>
+              <text x="0" y="7" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="20" font-weight="700" fill="#3D2614" data-i18n="dec.hint.bears">Bärchen rein!</text>
             </g>
           </g>
           <!-- Layer for user-placed candies & gummy bears -->
@@ -1071,62 +1126,130 @@ footer {
           <g id="decorate-fx" pointer-events="none"></g>
         </svg>
 
-        <div id="decorate-toast" class="decorate-toast" aria-live="polite">⭐ Super verziert! Dein Kekshaus sieht lecker aus!</div>
+        <div id="decorate-toast" class="decorate-toast" aria-live="polite" data-i18n="dec.toast">⭐ Super verziert! Dein Kekshaus sieht lecker aus!</div>
       </div>
     </div>
   </section>
 
   <!-- ===== MOVIE CONTROLS & KID-FRIENDLY GERMAN INSTRUCTIONS ===== -->
-  <section id="movie-panel" class="story-panel cinema-mode-only" aria-label="Anleitung und Filmsteuerung">
+  <section id="movie-panel" class="story-panel cinema-mode-only" aria-label="Anleitung und Filmsteuerung" data-i18n-attr="aria-label:panel.aria">
     <div class="story-row">
       <div class="story-text-wrap">
-        <h1 id="story-heading" class="story-heading">1. Alles liegt bereit!</h1>
-        <p id="story-sentence" class="story-sentence">Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.</p>
+        <h1 id="story-heading" class="story-heading" data-i18n="step1.heading">1. Alles liegt bereit!</h1>
+        <p id="story-sentence" class="story-sentence" data-i18n="step1.text">Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.</p>
       </div>
     </div>
 
     <div class="timeline-box">
-      <div id="scrubber-track" class="scrubber-track" role="slider" aria-label="Film-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div id="scrubber-track" class="scrubber-track" role="slider" aria-label="Film-Fortschritt" data-i18n-attr="aria-label:scrub.aria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
         <div id="scrubber-fill" class="scrubber-fill"></div>
       </div>
-      <div id="step-pearls" class="step-pearls" role="tablist" aria-label="Bauschritte"></div>
+      <div id="step-pearls" class="step-pearls" role="tablist" aria-label="Bauschritte" data-i18n-attr="aria-label:pearls.aria"></div>
     </div>
 
     <div class="transport">
-      <button id="btn-prev" class="candy-btn soft" type="button" aria-label="Vorheriger Schritt">◀ Zurück</button>
-      <button id="btn-play" class="candy-btn green play-main" type="button">▶ Abspielen</button>
-      <button id="btn-next" class="candy-btn sky" type="button" aria-label="Nächster Schritt">Weiter ▶</button>
-      <button id="btn-restart" class="candy-btn sun" type="button" aria-label="Film von vorn starten">🔁 Von vorn</button>
+      <button id="btn-prev" class="candy-btn soft" type="button" aria-label="Vorheriger Schritt" data-i18n="btn.prev" data-i18n-attr="aria-label:btn.prev.aria">◀ Zurück</button>
+      <button id="btn-play" class="candy-btn green play-main" type="button" data-i18n="btn.play">▶ Abspielen</button>
+      <button id="btn-next" class="candy-btn sky" type="button" aria-label="Nächster Schritt" data-i18n="btn.next" data-i18n-attr="aria-label:btn.next.aria">Weiter ▶</button>
+      <button id="btn-restart" class="candy-btn sun" type="button" aria-label="Film von vorn starten" data-i18n="btn.restart" data-i18n-attr="aria-label:btn.restart.aria">🔁 Von vorn</button>
     </div>
   </section>
 
   <!-- ===== DECORATE SANDBOX TRAY ("Selber verzieren!") ===== -->
-  <section id="decorate-panel" class="decorate-panel decorate-mode-only" hidden aria-label="Süßigkeiten-Auswahl zum Verzieren">
+  <section id="decorate-panel" class="decorate-panel decorate-mode-only" hidden aria-label="Süßigkeiten-Auswahl zum Verzieren" data-i18n-attr="aria-label:dec.panel.aria">
     <div class="decorate-head">
       <div>
-        <h2>🎨 Verziere dein eigenes Kekshaus!</h2>
-        <p>Wähle unten ein Smartie oder Gummibärchen aus und tippe dann auf dein Kekshaus.</p>
+        <h2 data-i18n="dec.title">🎨 Verziere dein eigenes Kekshaus!</h2>
+        <p data-i18n="dec.intro">Wähle unten ein Smartie oder Gummibärchen aus und tippe dann auf dein Kekshaus.</p>
       </div>
-      <div id="decorate-count" class="decorate-count-pill">✨ 0 Süßigkeiten</div>
+      <div id="decorate-count" class="decorate-count-pill" data-i18n="dec.count0">✨ 0 Süßigkeiten</div>
     </div>
 
-    <div id="candy-tray" class="candy-tray" role="group" aria-label="Süßigkeiten auswählen"></div>
+    <div id="candy-tray" class="candy-tray" role="group" aria-label="Süßigkeiten auswählen" data-i18n-attr="aria-label:tray.aria"></div>
 
     <div class="decorate-actions">
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button id="dec-undo" class="candy-btn soft" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">↩ Zurück</button>
-        <button id="dec-magic" class="candy-btn sun" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">✨ Zauber-Deko</button>
-        <button id="dec-clear" class="candy-btn berry" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;">🗑️ Alles weg</button>
+        <button id="dec-undo" class="candy-btn soft" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;" data-i18n="dec.undo">↩ Zurück</button>
+        <button id="dec-magic" class="candy-btn sun" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;" data-i18n="dec.magic">✨ Zauber-Deko</button>
+        <button id="dec-clear" class="candy-btn berry" type="button" style="min-height:46px;padding:8px 18px;font-size:0.98rem;" data-i18n="dec.clear">🗑️ Alles weg</button>
       </div>
-      <button id="dec-back-movie" class="candy-btn sky" type="button" style="min-height:46px;padding:8px 20px;font-size:0.98rem;">🎬 Zurück zum Film</button>
+      <button id="dec-back-movie" class="candy-btn sky" type="button" style="min-height:46px;padding:8px 20px;font-size:0.98rem;" data-i18n="dec.back">🎬 Zurück zum Film</button>
     </div>
   </section>
 </main>
 
 <footer>
-  <span>🍪 3 Butterkekse · Zuckerkleber (von der Lehrerin vorbereitet) · Gummibärchen · Smarties · Fortschritt bleibt nur in diesem Browser.</span>
-  <button id="reset-progress" class="reset-link" type="button">Fortschritt zurücksetzen</button>
+  <span data-i18n="footer.note">🍪 3 Butterkekse · Zuckerkleber (von der Lehrerin vorbereitet) · Gummibärchen · Smarties · Fortschritt bleibt nur in diesem Browser.</span>
+  <button id="reset-progress" class="reset-link" type="button" data-i18n="footer.reset">Fortschritt zurücksetzen</button>
 </footer>
+
+<script>
+// English texts for the static markup (German stays in the HTML as the source text).
+const EN = {
+  'doc.title': 'My Cookie House – Craft Movie for Kids | explayn',
+  'back.aria': 'Back to explayn',
+  'brand': 'My Cookie House',
+  'mode.aria': 'Choose a mode',
+  'mode.movie': '🎬 Movie',
+  'mode.decorate': '🎨 Decorate',
+  'music.title': 'Turn the music on or off',
+  'music.on': 'Music on',
+  'sfx.title': 'Turn the funny sounds on or off',
+  'sfx.on': 'Sounds on',
+  'fullscreen.title': 'Full screen for the classroom board',
+  'cinema.aria': 'Cookie house craft cinema',
+  'movie.aria': 'Photo guide: how to build a cookie house from three butter cookies',
+  'step1.title': 'Everything is ready!',
+  'step1.heading': '1. Everything is ready!',
+  'step1.text': 'You need 3 butter cookies, icing glue, gummy bears and colorful Smarties.',
+  'overlay.title': 'Let’s build a cookie house! 🏠',
+  'overlay.desc': '3 butter cookies, icing glue, gummy bears and colorful Smarties – watch how it works!',
+  'overlay.start': '▶ Start the movie!',
+  'overlay.decorate': '🎨 Decorate it yourself!',
+  'dec.chip': 'Tap the cookie house to decorate it!',
+  'dec.aria': 'Decorate your cookie house: tap the roof or the doorway to stick on Smarties and gummy bears',
+  'dec.hint.smarties': 'Smarties here!',
+  'dec.hint.bears': 'Bears in here!',
+  'dec.toast': '⭐ Great decorating! Your cookie house looks yummy!',
+  'panel.aria': 'Instructions and movie controls',
+  'scrub.aria': 'Movie progress',
+  'pearls.aria': 'Building steps',
+  'btn.prev': '◀ Back',
+  'btn.prev.aria': 'Previous step',
+  'btn.play': '▶ Play',
+  'btn.next': 'Next ▶',
+  'btn.next.aria': 'Next step',
+  'btn.restart': '🔁 Start over',
+  'btn.restart.aria': 'Start the movie from the beginning',
+  'dec.panel.aria': 'Treats to decorate with',
+  'dec.title': '🎨 Decorate your own cookie house!',
+  'dec.intro': 'Pick a Smartie or a gummy bear below. Then tap your cookie house.',
+  'dec.count0': '✨ 0 treats',
+  'tray.aria': 'Choose a treat',
+  'dec.undo': '↩ Undo',
+  'dec.magic': '✨ Magic decorating',
+  'dec.clear': '🗑️ Clear all',
+  'dec.back': '🎬 Back to the movie',
+  'footer.note': '🍪 3 butter cookies · icing glue (made by your teacher) · gummy bears · Smarties · Your progress stays only in this browser.',
+  'footer.reset': 'Reset progress'
+};
+if (LANG === 'en') {
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = EN[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el => el.dataset.i18nAttr.split(',').forEach(p => { const [attr, key] = p.split(':'); if (EN[key] != null) el.setAttribute(attr, EN[key]); }));
+  document.title = EN['doc.title'];
+}
+// Language switch: mark the active language, reload into the other one (progress lives in localStorage).
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  const code = btn.dataset.lang;
+  btn.setAttribute('aria-pressed', String(code === LANG));
+  btn.addEventListener('click', () => {
+    if (code === LANG) return;
+    const u = new URL(location.href);
+    u.searchParams.set('lang', code);
+    location.replace(u);
+  });
+});
+</script>
 
 <script>
 (() => {
@@ -1155,50 +1278,50 @@ footer {
   const STEPS = [
     {
       id: "step1",
-      short: "Zutaten",
-      title: "Alles liegt bereit!",
-      text: "Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.",
-      badges: ["🍪 × 3", "🥣 Kleber", "🐻 Bärchen", "🍬 Smarties"],
+      short: L("Zutaten", "You need"),
+      title: L("Alles liegt bereit!", "Everything is ready!"),
+      text: L("Du brauchst 3 Butterkekse, Zuckerkleber, Gummibärchen und bunte Smarties.", "You need 3 butter cookies, icing glue, gummy bears and colorful Smarties."),
+      badges: ["🍪 × 3", L("🥣 Kleber", "🥣 Glue"), L("🐻 Bärchen", "🐻 Bears"), "🍬 Smarties"],
       duration: 8.6,
       baseImg: "frames/step1_ingredients.webp",
       topImg: "frames/step1_ingredients.webp"
     },
     {
       id: "step2",
-      short: "Kleber",
-      title: "Kleber auf den Boden!",
-      text: "Lege 1 Keks flach hin. Streiche links und rechts einen dicken Streifen Zuckerkleber auf den Rand.",
-      badges: ["🍪 × 1", "🥣 2 Streifen"],
+      short: L("Kleber", "Glue"),
+      title: L("Kleber auf den Boden!", "Glue on the bottom cookie!"),
+      text: L("Lege 1 Keks flach hin. Streiche links und rechts einen dicken Streifen Zuckerkleber auf den Rand.", "Lay 1 cookie down flat. Spread a thick stripe of icing glue along the left edge and the right edge."),
+      badges: ["🍪 × 1", L("🥣 2 Streifen", "🥣 2 stripes")],
       duration: 8.4,
       baseImg: "frames/step2_plain_base.webp",
       topImg: "frames/step2_base_glue.webp"
     },
     {
       id: "step3",
-      short: "Dach",
-      title: "Das Dach aufstellen!",
-      text: "Stelle die anderen 2 Kekse schräg auf den Kleber und lehne sie oben zusammen – wie ein spitzes Dach!",
-      badges: ["🍪 × 2", "⛺ Dach"],
+      short: L("Dach", "Roof"),
+      title: L("Das Dach aufstellen!", "Put up the roof!"),
+      text: L("Stelle die anderen 2 Kekse schräg auf den Kleber und lehne sie oben zusammen – wie ein spitzes Dach!", "Stand the other 2 cookies on the glue stripes. Lean them together at the top – like a pointy roof!"),
+      badges: ["🍪 × 2", L("⛺ Dach", "⛺ Roof")],
       duration: 8.4,
       baseImg: "frames/step2_base_glue.webp",
       topImg: "frames/step3_roof.webp"
     },
     {
       id: "step4",
-      short: "Schnee",
-      title: "Schnee aufs Dach!",
-      text: "Gib jetzt viel Zuckerkleber oben auf die Dachspitze. Das sieht aus wie Schnee und klebt das Dach fest!",
-      badges: ["🥣 Viel Kleber", "❄️ Wie Schnee"],
+      short: L("Schnee", "Snow"),
+      title: L("Schnee aufs Dach!", "Snow on the roof!"),
+      text: L("Gib jetzt viel Zuckerkleber oben auf die Dachspitze. Das sieht aus wie Schnee und klebt das Dach fest!", "Now put lots of icing glue along the top of the roof. It looks like snow and holds the roof together!"),
+      badges: [L("🥣 Viel Kleber", "🥣 Lots of glue"), L("❄️ Wie Schnee", "❄️ Like snow")],
       duration: 7.8,
       baseImg: "frames/step3_roof.webp",
       topImg: "frames/step4_snow_ridge.webp"
     },
     {
       id: "step5",
-      short: "Bärchen",
-      title: "Gummibärchen ziehen ein!",
-      text: "Mache kleine Kleckse Zuckerkleber ins Haus und setze deine Gummibärchen darauf!",
-      badges: ["🥣 Klecks", "🐻 Ins Haus"],
+      short: L("Bärchen", "Bears"),
+      title: L("Gummibärchen ziehen ein!", "The gummy bears move in!"),
+      text: L("Mache kleine Kleckse Zuckerkleber ins Haus und setze deine Gummibärchen darauf!", "Put little blobs of icing glue inside the house and sit your gummy bears on them!"),
+      badges: [L("🥣 Klecks", "🥣 Blob"), L("🐻 Ins Haus", "🐻 In the house")],
       duration: 8.0,
       baseImg: "frames/step4_snow_ridge.webp",
       topImg: "frames/step5_gummy_bears.webp"
@@ -1206,19 +1329,19 @@ footer {
     {
       id: "step6",
       short: "Smarties",
-      title: "Smarties ans Dach kleben!",
-      text: "Tupfe kleine Kleckse Kleber aufs Dach und drücke viele bunte Smarties fest!",
-      badges: ["🥣 Tupfen", "🍬 Buntes Dach"],
+      title: L("Smarties ans Dach kleben!", "Stick Smarties on the roof!"),
+      text: L("Tupfe kleine Kleckse Kleber aufs Dach und drücke viele bunte Smarties fest!", "Dab little blobs of glue on the roof and press on lots of colorful Smarties!"),
+      badges: [L("🥣 Tupfen", "🥣 Dab"), L("🍬 Buntes Dach", "🍬 Colorful roof")],
       duration: 9.6,
       baseImg: "frames/step5_gummy_bears.webp",
       topImg: "frames/step6_smarties.webp"
     },
     {
       id: "step7",
-      short: "Fertig!",
-      title: "Hurra! Fertig ist dein Kekshaus!",
-      text: "Lass alles kurz trocknen. Dein süßes Kekshaus sieht wundervoll aus!",
-      badges: ["🏠 Fertig!", "⭐ Klasse!"],
+      short: L("Fertig!", "Done!"),
+      title: L("Hurra! Fertig ist dein Kekshaus!", "Hooray! Your cookie house is done!"),
+      text: L("Lass alles kurz trocknen. Dein süßes Kekshaus sieht wundervoll aus!", "Let it all dry for a little while. Your sweet cookie house looks wonderful!"),
+      badges: [L("🏠 Fertig!", "🏠 Done!"), L("⭐ Klasse!", "⭐ Great job!")],
       duration: 7.6,
       baseImg: "frames/step6_smarties.webp",
       topImg: "frames/step7_finale.webp"
@@ -1725,8 +1848,8 @@ footer {
     { type: "num", label: "1", x: 377, y: 494, color: "#FF4D6D", at: 0.06, cookieIdx: 0 },
     { type: "num", label: "2", x: 641, y: 494, color: "#F59E0B", at: 0.18, cookieIdx: 1 },
     { type: "num", label: "3", x: 904, y: 494, color: "#22C55E", at: 0.30, cookieIdx: 2 },
-    { type: "bowl", label: "Zuckerkleber", x: 332, y: 222, r: 124, color: "#FFFFFF", border: "#38BDF8", at: 0.44 },
-    { type: "bowl", label: "Gummibärchen", x: 640, y: 218, r: 124, color: "#FFFDF5", border: "#FF4D6D", at: 0.61 },
+    { type: "bowl", label: L("Zuckerkleber", "Icing glue"), x: 332, y: 222, r: 124, color: "#FFFFFF", border: "#38BDF8", at: 0.44 },
+    { type: "bowl", label: L("Gummibärchen", "Gummy bears"), x: 640, y: 218, r: 124, color: "#FFFDF5", border: "#FF4D6D", at: 0.61 },
     { type: "bowl", label: "Smarties", x: 946, y: 222, r: 124, color: "#FFFDF5", border: "#FACC15", at: 0.77 }
   ];
   const step1Els = STEP1_ITEMS.map(item => {
@@ -2441,16 +2564,16 @@ footer {
       btnPlay.classList.remove("green");
       btnPlay.classList.add("berry");
     } else {
-      btnPlay.textContent = movieTime >= TOTAL_DURATION - 0.1 ? "🔁 Nochmal!" : "▶ Abspielen";
+      btnPlay.textContent = movieTime >= TOTAL_DURATION - 0.1 ? L("🔁 Nochmal!", "🔁 Again!") : L("▶ Abspielen", "▶ Play");
       btnPlay.classList.remove("berry");
       btnPlay.classList.add("green");
     }
   }
 
   function showFinaleOverlay() {
-    overlayTitle.textContent = "Hurra! Geschafft! 🎉";
-    overlayDesc.textContent = "Jetzt weißt du, wie man ein Kekshaus baut! Möchtest du es hier gleich selbst verzieren?";
-    overlayPrimary.textContent = "🔁 Nochmal anschauen";
+    overlayTitle.textContent = L("Hurra! Geschafft! 🎉", "Hooray! You did it! 🎉");
+    overlayDesc.textContent = L("Jetzt weißt du, wie man ein Kekshaus baut! Möchtest du es hier gleich selbst verzieren?", "Now you know how to build a cookie house! Do you want to decorate one right here?");
+    overlayPrimary.textContent = L("🔁 Nochmal anschauen", "🔁 Watch again");
     overlayPrimary.classList.remove("pulse");
     overlaySecondary.hidden = false;
     overlaySecondary.classList.add("pulse");
@@ -2600,11 +2723,11 @@ footer {
   function syncAudioBtns() {
     musicToggleBtn.setAttribute("aria-pressed", String(musicEnabled));
     musicIcon.textContent = musicEnabled ? "🎵" : "🔇";
-    musicLabel.textContent = musicEnabled ? "Musik an" : "Musik aus";
+    musicLabel.textContent = musicEnabled ? L("Musik an", "Music on") : L("Musik aus", "Music off");
 
     audioToggleBtn.setAttribute("aria-pressed", String(sfxEnabled));
     audioIcon.textContent = sfxEnabled ? "🔊" : "🔇";
-    audioLabel.textContent = sfxEnabled ? "Töne an" : "Töne aus";
+    audioLabel.textContent = sfxEnabled ? L("Töne an", "Sounds on") : L("Töne aus", "Sounds off");
   }
 
   musicToggleBtn.onclick = () => {
@@ -2673,17 +2796,17 @@ footer {
 
   // ===== Interactive "Selber verzieren!" Sandbox =====
   const TREATS = [
-    { id: "sm-pink", kind: "smartie", name: "Rosa Smartie", fill: "#EC4899", shade: "#BE185D", hi: "#F9A8D4" },
-    { id: "sm-blue", kind: "smartie", name: "Blaues Smartie", fill: "#38BDF8", shade: "#0284C7", hi: "#BAE6FD" },
-    { id: "sm-red", kind: "smartie", name: "Rotes Smartie", fill: "#EF4444", shade: "#B91C1C", hi: "#FCA5A5" },
-    { id: "sm-yellow", kind: "smartie", name: "Gelbes Smartie", fill: "#FACC15", shade: "#CA8A04", hi: "#FEF08A" },
-    { id: "sm-green", kind: "smartie", name: "Grünes Smartie", fill: "#22C55E", shade: "#15803D", hi: "#BBF7D0" },
-    { id: "sm-purple", kind: "smartie", name: "Lila Smartie", fill: "#A855F7", shade: "#7E22CE", hi: "#E9D5FF" },
-    { id: "gb-red", kind: "bear", name: "Rotes Gummibärchen", fill: "#E11D48", shade: "#9F1239", hi: "#FDA4AF" },
-    { id: "gb-yellow", kind: "bear", name: "Gelbes Gummibärchen", fill: "#F59E0B", shade: "#B45309", hi: "#FDE68A" },
-    { id: "gb-green", kind: "bear", name: "Grünes Gummibärchen", fill: "#16A34A", shade: "#166534", hi: "#86EFAC" },
-    { id: "gb-orange", kind: "bear", name: "Oranges Gummibärchen", fill: "#F97316", shade: "#C2410C", hi: "#FED7AA" },
-    { id: "snow-dab", kind: "snow", name: "Schnee-Klecks", fill: "#FFFFFF", shade: "#E2E8F0", hi: "#FFFFFF" }
+    { id: "sm-pink", kind: "smartie", name: L("Rosa Smartie", "Pink Smartie"), fill: "#EC4899", shade: "#BE185D", hi: "#F9A8D4" },
+    { id: "sm-blue", kind: "smartie", name: L("Blaues Smartie", "Blue Smartie"), fill: "#38BDF8", shade: "#0284C7", hi: "#BAE6FD" },
+    { id: "sm-red", kind: "smartie", name: L("Rotes Smartie", "Red Smartie"), fill: "#EF4444", shade: "#B91C1C", hi: "#FCA5A5" },
+    { id: "sm-yellow", kind: "smartie", name: L("Gelbes Smartie", "Yellow Smartie"), fill: "#FACC15", shade: "#CA8A04", hi: "#FEF08A" },
+    { id: "sm-green", kind: "smartie", name: L("Grünes Smartie", "Green Smartie"), fill: "#22C55E", shade: "#15803D", hi: "#BBF7D0" },
+    { id: "sm-purple", kind: "smartie", name: L("Lila Smartie", "Purple Smartie"), fill: "#A855F7", shade: "#7E22CE", hi: "#E9D5FF" },
+    { id: "gb-red", kind: "bear", name: L("Rotes Gummibärchen", "Red gummy bear"), fill: "#E11D48", shade: "#9F1239", hi: "#FDA4AF" },
+    { id: "gb-yellow", kind: "bear", name: L("Gelbes Gummibärchen", "Yellow gummy bear"), fill: "#F59E0B", shade: "#B45309", hi: "#FDE68A" },
+    { id: "gb-green", kind: "bear", name: L("Grünes Gummibärchen", "Green gummy bear"), fill: "#16A34A", shade: "#166534", hi: "#86EFAC" },
+    { id: "gb-orange", kind: "bear", name: L("Oranges Gummibärchen", "Orange gummy bear"), fill: "#F97316", shade: "#C2410C", hi: "#FED7AA" },
+    { id: "snow-dab", kind: "snow", name: L("Schnee-Klecks", "Snow blob"), fill: "#FFFFFF", shade: "#E2E8F0", hi: "#FFFFFF" }
   ];
 
   let selectedTreat = TREATS[0];
@@ -2779,12 +2902,12 @@ footer {
 
   function updateDecorateStats() {
     const n = placedItems.length;
-    decorateCount.textContent = `✨ ${n} ${n === 1 ? "Süßigkeit" : "Süßigkeiten"}`;
+    decorateCount.textContent = `✨ ${n} ${n === 1 ? L("Süßigkeit", "treat") : L("Süßigkeiten", "treats")}`;
     decorateHints.setAttribute("opacity", n === 0 ? "0.92" : "0");
     if (n >= 4 && !save.done.decorated) {
       markDone("decorated");
       sfxTada();
-      showDecorateToast("⭐ Super verziert! Dein Kekshaus sieht lecker aus!");
+      showDecorateToast(L("⭐ Super verziert! Dein Kekshaus sieht lecker aus!", "⭐ Great decorating! Your cookie house looks yummy!"));
     }
   }
 
@@ -2935,7 +3058,7 @@ footer {
     save = { done: {} };
     renderPearls();
     sfxUndo();
-    showDecorateToast("Fortschritt zurückgesetzt!");
+    showDecorateToast(L("Fortschritt zurückgesetzt!", "Progress has been reset!"));
   };
 
   // Pause music cleanly if the browser tab is hidden

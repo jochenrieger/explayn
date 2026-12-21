@@ -330,9 +330,10 @@ footer a:hover{text-decoration-color:var(--ink)}
   const showDrafts = params.get("drafts") === "1";
   const catalog = window.EXPLAYN_CATALOG || { subjects: [], lessons: [] };
 
-  let lang = params.get("lang") || (() => {
-    try { return localStorage.getItem("explayn-ui-lang"); } catch { return null; }
-  })() || "en";
+  // Same rule as in every lesson: ?lang= wins and is remembered, then the stored choice, then English.
+  let lang = params.get("lang");
+  if (UI[lang]) { try { localStorage.setItem("explayn-ui-lang", lang); } catch {} }
+  else { try { lang = localStorage.getItem("explayn-ui-lang"); } catch {} }
   if (!UI[lang]) lang = "en";
 
   let activeSubject = params.get("subject") || "all";
