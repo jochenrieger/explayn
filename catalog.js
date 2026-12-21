@@ -76,7 +76,7 @@ window.EXPLAYN_CATALOG = {
       duration: { de: "30–45 Min.", en: "30–45 min" },
       levels: 6,
       status: "published", // "published" | "draft"
-      image: "math/kreislauf/og.png",
+      image: { de: "math/kreislauf/og.png", en: "math/kreislauf/og-en.png" }, // per-language card, or one string for all
       progress: {
         storageKey: "kreislauf-v1",
         totalQuests: 16
@@ -126,7 +126,7 @@ window.EXPLAYN_CATALOG = {
       duration: { de: "6 Etappen, je 10–20 Min.", en: "6 stages, 10–20 min each" },
       levels: 6,
       status: "published",
-      image: "music/golden-hour/og.png",
+      image: { de: "music/golden-hour/og.png", en: "music/golden-hour/og-en.png" },
       progress: {
         storageKey: "explayn:music:golden-hour:v1",
         totalQuests: 16

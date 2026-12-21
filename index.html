@@ -394,7 +394,8 @@ footer a:hover{text-decoration-color:var(--ink)}
     a.className = "card";
     a.href = lesson.path;
     a.style.setProperty("--accent", accent);
-    if (lesson.image) a.style.setProperty("--img", `url("${encodeURI(lesson.image)}")`);
+    const image = t(lesson.image); // one path, or { de, en } when the card carries text
+    if (image) a.style.setProperty("--img", `url("${encodeURI(image)}")`);
 
     const action = finished ? strings.replay : started ? strings.continue : strings.start;
     a.setAttribute("aria-label", `${t(lesson.title)} ${action}`);
@@ -420,7 +421,7 @@ footer a:hover{text-decoration-color:var(--ink)}
     a.innerHTML = `
       <div class="card-in">
         <div class="cover">
-          ${lesson.image ? `<img src="${esc(lesson.image)}" alt="" loading="lazy" width="1200" height="630">` : ""}
+          ${image ? `<img src="${esc(image)}" alt="" loading="lazy" width="1200" height="630">` : ""}
           ${lesson.status === "draft" ? `<span class="flag">${strings.draft}</span>` : ""}
           <span class="play" aria-hidden="true">
             ${ring}

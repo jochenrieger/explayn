@@ -45,7 +45,7 @@ Keep lessons working smoothly across laptop, iPad, and phone, with only these in
 - **Back to hub:** Include a compact link back to `../../` (`← explayn`).
 - **Language (`de` + `en` in one file):** Resolve the language in the first `<head>` script: `?lang=` wins and is stored, then `localStorage["explayn-ui-lang"]` (shared with the hub), then `en`. It sets `<html lang>`, `window.LANG` and `window.L = (de, en) => …`. German stays in the markup; English lives in an `EN` dictionary applied to `data-i18n` / `data-i18n-attr` elements right after the body markup and before the lesson code. Strings in JS are written as `L('deutsch', 'English')`. Offer an EN / DE switch next to the back link that reloads with `?lang=`, and list both codes under `languages` in `catalog.js` (copy the pattern from an existing lesson).
 - **Progress (optional):** If a lesson tracks completable tasks/quests, store them in `localStorage` under `explayn:<subject>:<lesson>:v1` (legacy exception: `kreislauf-v1`) as `{ "done": { "<id>": 1 } }` so the root splash screen displays progress automatically. Provide a reset option; no accounts or tracking.
-- **Preview metadata:** Include a 1200×630 `og.png` (shown on the splash screen), `favicon.svg`, and `manifest.webmanifest`.
+- **Preview metadata:** Include a 1200×630 `og.png` (shown on the splash screen), `favicon.svg`, and `manifest.webmanifest`. If the card carries German text, add an English `og-en.png` and register both in `catalog.js` as `image: { de, en }`.
 - **Respect basics:** Pointer/touch friendliness (`touch-action: none` on interactive canvases), `prefers-reduced-motion`, and keyboard focus visibility.
 
 *(For optional didactic craft notes and a post-build review rubric, see `docs/lesson-craft.md`.)*
