@@ -1,301 +1,280 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>explayn – Interaktive Lernseiten zum Ausprobieren</title>
-<meta name="description" content="Interaktive, didaktisch aufbereitete Lernseiten für Mathematik und weitere Fächer – ausprobieren statt auswendig lernen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>explayn – Interactive lessons you can play with</title>
+<meta name="description" content="Interactive, didactically crafted lessons for math and other subjects. Play with an idea until it clicks.">
 <meta name="theme-color" content="#09090B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:title" content="explayn – Interaktive Lernseiten zum Ausprobieren">
-<meta property="og:description" content="Didaktisch aufbereitete, interaktive Lektionen für Mathe und mehr – direkt im Browser, ohne Konto.">
+<meta property="og:title" content="explayn – Interactive lessons you can play with">
+<meta property="og:description" content="Didactically crafted interactive lessons for math and more. Right in your browser, no account.">
 <meta property="og:image" content="https://jochenrieger.github.io/explayn/og.png">
 <meta property="og:url" content="https://jochenrieger.github.io/explayn/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Gabarito:wght@500..800&display=swap" rel="stylesheet">
 <style>
+/* The hub stays neutral obsidian: every bit of colour on this page is borrowed
+   from a lesson (its accent and its preview image), never from the hub itself. */
 :root{
+  color-scheme:dark;
   --bg:#09090B;
-  --surface:#121215;
-  --surface-2:#1A1A1F;
-  --well:#050507;
+  --surface:#131316;
+  --raise:#1C1C21;
   --line:rgba(255,255,255,.10);
   --line-strong:rgba(255,255,255,.22);
-  --text:#F5F5F7;
-  --muted:#9A9AA6;
-  --ok:#34D399;
-  --display:"Bricolage Grotesque", system-ui, sans-serif;
-  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+  --ink:#F5F5F7;
+  --muted:#A1A1AD;
+  --display:"Gabarito", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --radius:16px;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
 body{
-  margin:0; min-height:100vh; display:flex; flex-direction:column;
-  color:var(--text); font:17px/1.6 var(--body);
-  background-color:var(--bg);
+  margin:0; min-height:100dvh;
+  color:var(--ink); font:400 16px/1.5 var(--body);
+  -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3{font-family:var(--display); margin:0; font-weight:800; letter-spacing:-.025em}
-p{margin:0}
+h1,h2,p,dl,dd{margin:0}
 a{color:inherit}
-:focus-visible{outline:2.5px solid var(--text); outline-offset:3px; border-radius:8px}
+[hidden]{display:none !important}
+:focus-visible{outline:2.5px solid var(--ink); outline-offset:3px; border-radius:8px}
+
+.shell{
+  width:min(1160px, 100%); min-height:100dvh; margin:0 auto;
+  padding:clamp(16px, 2.6vw, 28px) clamp(16px, 3.4vw, 32px) clamp(24px, 4vw, 40px);
+  display:flex; flex-direction:column;
+}
 
 /* Top bar */
-.top{
-  position:sticky; top:0; z-index:20;
-  display:flex; align-items:center; gap:16px; padding:12px 24px;
-  background:rgba(9,9,11,.84); backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
-}
+.top{display:flex; align-items:center; justify-content:space-between; gap:16px}
 .brand{
-  display:inline-flex; align-items:center; gap:10px;
-  font-family:var(--display); font-weight:800; font-size:1.3rem;
-  letter-spacing:-.03em; text-decoration:none;
+  display:inline-flex; align-items:center; gap:10px; text-decoration:none;
+  font:800 1.4rem/1 var(--display); letter-spacing:-.02em;
 }
-.brand .play{
-  color:#2CE6C8;
-  background:linear-gradient(95deg, #36E2FF 0%, #34D399 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+.brand svg{flex:none}
+.wordmark{display:inline-flex; align-items:center; gap:3px}
+.wordmark b{
+  font-weight:800; padding:.16em .3em .2em; border-radius:.36em;
+  background:var(--ink); color:var(--bg);
 }
-.top-right{margin-left:auto; display:flex; align-items:center; gap:12px}
-.summary-pill{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:5px 12px; border-radius:999px;
-  background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.32);
-  font:700 .85rem var(--display); color:var(--ok); white-space:nowrap;
-}
-.summary-pill[hidden]{display:none}
-.lang-switch{
+.tools{display:flex; align-items:center; gap:14px}
+.summary{font-size:.875rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.lang{
   display:inline-flex; padding:3px; border-radius:999px;
   background:var(--surface); border:1px solid var(--line);
 }
-.lang-switch button{
-  border:0; background:transparent; color:var(--muted);
-  font:700 .8rem var(--display); padding:4px 10px; border-radius:999px;
-  cursor:pointer; transition:background .15s, color .15s;
+.lang button{
+  border:0; background:transparent; color:var(--muted); cursor:pointer;
+  font:700 .8125rem/1 var(--display); padding:6px 10px; border-radius:999px;
 }
-.lang-switch button[aria-pressed="true"]{background:var(--surface-2); color:var(--text)}
-@media (max-width:640px){
-  .top{padding:10px 16px}
-  .summary-pill{display:none}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--raise); color:var(--ink)}
+@media (max-width:520px){ .summary{display:none} }
+
+/* Intro: one line of headline, one sentence of context */
+.intro{
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+  gap:10px 48px; margin:clamp(26px, 4.6vw, 52px) 0 clamp(20px, 2.8vw, 30px);
 }
-
-/* Main container */
-main{width:100%; max-width:1160px; margin:0 auto; padding:56px 24px 72px; flex:1}
-@media (max-width:640px){ main{padding:36px 16px 56px} }
-
-/* Hero */
-.hero{max-width:760px; margin-bottom:44px}
-.eyebrow{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:5px 12px; border-radius:999px; margin-bottom:18px;
-  background:var(--surface); border:1px solid var(--line);
-  font:700 .82rem var(--display); color:var(--muted); letter-spacing:.02em;
+.intro h1{
+  font:800 clamp(1.9rem, 4.3vw, 2.9rem)/1.04 var(--display);
+  letter-spacing:-.03em; text-wrap:balance;
 }
-.hero h1{font-size:clamp(2.4rem,6vw,4.4rem); line-height:.98; margin-bottom:16px}
-.hero h1 .accent{color:var(--text); text-decoration:underline; text-decoration-thickness:4px; text-underline-offset:6px; text-decoration-color:rgba(255,255,255,.32)}
-.hero p{font-size:1.15rem; color:var(--muted); max-width:38em}
+.intro p{max-width:42ch; color:var(--muted); font-size:1rem; text-wrap:pretty}
 
-/* Controls: subject filters + optional search */
+/* Subject filter + search */
 .controls{
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-  gap:14px; margin-bottom:28px;
+  gap:10px 16px; margin-bottom:18px;
 }
-.controls[hidden]{display:none}
-.filters{display:flex; flex-wrap:wrap; gap:8px}
-.pill{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:8px 15px; border-radius:999px; cursor:pointer;
-  background:var(--surface); border:1px solid var(--line);
-  color:var(--muted); font:700 .92rem var(--display);
-  transition:background .15s, border-color .15s, color .15s, transform .12s;
+.filters{display:flex; flex-wrap:wrap; gap:6px}
+.filter{
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  padding:6px 12px; border-radius:999px;
+  background:transparent; border:1px solid var(--line); color:var(--muted);
+  font:600 .875rem/1.25 var(--display);
 }
-.pill:hover{color:var(--text); border-color:var(--line-strong)}
-.pill:active{transform:scale(.97)}
-.pill[aria-pressed="true"]{
-  background:var(--text); color:var(--bg); border-color:transparent;
-}
-.pill .dot{width:9px; height:9px; border-radius:50%; flex:none}
-.pill .count{font-size:.8rem; opacity:.7}
+.filter:hover{color:var(--ink); border-color:var(--line-strong)}
+.filter[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+.filter .count{font-weight:500; opacity:.65; font-variant-numeric:tabular-nums}
+.dot{width:8px; height:8px; border-radius:50%; flex:none; background:var(--accent, var(--muted))}
 .search{
-  flex:0 1 260px; width:100%; padding:9px 14px; border-radius:999px;
-  background:var(--surface); border:1px solid var(--line); color:var(--text);
-  font:400 .95rem var(--body);
+  flex:0 1 240px; padding:7px 14px; border-radius:999px;
+  background:var(--surface); border:1px solid var(--line); color:var(--ink);
+  font:400 .9375rem var(--body);
 }
 .search::placeholder{color:var(--muted)}
-.search[hidden]{display:none}
-
-/* Subject sections */
-.subject-section + .subject-section{margin-top:48px}
-.subject-head{
-  display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px;
-  margin-bottom:20px;
-}
-.subject-head h2{
-  display:inline-flex; align-items:center; gap:10px;
-  font-size:clamp(1.35rem,2.4vw,1.75rem);
-}
-.subject-head .dot{width:11px; height:11px; border-radius:50%; flex:none}
-.subject-head p{color:var(--muted); font-size:.98rem}
+.subject-note{margin:-6px 0 18px; color:var(--muted); font-size:.9375rem}
 
 /* Lesson grid */
-.grid{display:grid; gap:24px; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr))}
-.grid.single{grid-template-columns:1fr}
+main{flex:1}
+.grid{
+  display:grid; gap:clamp(14px, 1.8vw, 20px);
+  grid-template-columns:repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
 
-/* Lesson card — color comes from the subject or individual lesson */
+/* Lesson card: a lit window in a dark wall. The glow behind it is the lesson's
+   own preview image, so each card casts the light of its own world. */
 .card{
-  position:relative; display:flex; flex-direction:column;
-  background:var(--surface); border:1px solid var(--line); border-radius:22px;
-  overflow:hidden; text-decoration:none;
-  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  --accent:var(--ink);
+  position:relative; display:flex; text-decoration:none;
+  transition:transform .18s ease;
 }
-.card:hover{
-  transform:translateY(-3px);
-  border-color:color-mix(in srgb, var(--accent, #FFFFFF) 65%, var(--line));
-  box-shadow:0 20px 48px rgba(0,0,0,.6), 0 0 0 1px color-mix(in srgb, var(--accent, #FFFFFF) 25%, transparent);
+.card::before{
+  content:""; position:absolute; inset:14% 7% -3%; z-index:0;
+  background:var(--img) center/cover; border-radius:40px;
+  filter:blur(34px) saturate(1.5); opacity:.3;
+  transition:opacity .25s ease;
 }
-.card.featured{
-  display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);
+.card-in{
+  position:relative; z-index:1; flex:1; min-width:0;
+  display:flex; flex-direction:column;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; transition:border-color .18s ease;
 }
-@media (max-width:860px){
-  .card.featured{display:flex; flex-direction:column}
+.card:hover{transform:translateY(-2px)}
+.card:hover::before, .card:focus-visible::before{opacity:.6}
+.card:hover .card-in, .card:focus-visible .card-in{
+  border-color:color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+.card:focus-visible{border-radius:var(--radius)}
+
+.cover{position:relative; aspect-ratio:1200/630; background:#050507; border-bottom:1px solid var(--line)}
+.cover img{display:block; width:100%; height:100%; object-fit:cover}
+.flag{
+  position:absolute; top:12px; left:12px; padding:3px 9px; border-radius:6px;
+  background:#FBCFE8; color:#500724; font:700 .75rem/1.3 var(--display);
 }
 
-.thumb{
-  position:relative; aspect-ratio:1200/630; background:var(--well);
-  overflow:hidden; border-bottom:1px solid var(--line);
+/* Play button: start, continue or replay. The ring around it is the progress. */
+.play{
+  position:absolute; right:14px; bottom:-30px; z-index:2;
+  width:60px; height:60px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--surface);
+  transition:transform .18s ease;
 }
-.card.featured .thumb{
-  aspect-ratio:auto; min-height:280px; border-bottom:0; border-right:1px solid var(--line);
+.play::before{
+  content:""; grid-area:1/1; width:44px; height:44px; border-radius:50%;
+  background:var(--accent);
 }
-@media (max-width:860px){
-  .card.featured .thumb{aspect-ratio:1200/630; min-height:0; border-right:0; border-bottom:1px solid var(--line)}
-}
-.thumb img{
-  width:100%; height:100%; object-fit:cover; display:block;
-  transition:transform .35s ease;
-}
-.card:hover .thumb img{transform:scale(1.025)}
-@media (prefers-reduced-motion: reduce){
-  .card:hover{transform:none}
-  .card:hover .thumb img{transform:none}
-}
-.badges{
-  position:absolute; top:14px; left:14px; right:14px;
-  display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; pointer-events:none;
-}
-.badge{
-  display:inline-flex; align-items:center; gap:6px;
-  padding:4px 10px; border-radius:999px;
-  background:rgba(9,9,11,.82); backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.16);
-  font:700 .78rem var(--display); color:var(--text);
-}
-.badge .dot{width:7px; height:7px; border-radius:50%}
-.badge.draft{background:rgba(244,114,182,.22); border-color:rgba(244,114,182,.55); color:#FBCFE8}
+.play .tri{grid-area:1/1; position:relative; width:20px; height:20px; fill:var(--bg)}
+.play .ring{grid-area:1/1; width:60px; height:60px; transform:rotate(-90deg)}
+.play .ring circle{fill:none; stroke-width:3}
+.play .ring .track{stroke:rgba(255,255,255,.14)}
+.play .ring .arc{stroke:var(--accent); stroke-linecap:round; stroke-dasharray:100}
+.card:hover .play{transform:scale(1.06)}
+.intro-run .play .ring .arc{animation:draw .9s .15s cubic-bezier(.3,.7,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:100}}
 
-.card-body{
-  padding:22px 24px 24px; display:flex; flex-direction:column; gap:14px; flex:1;
+.body{flex:1; display:flex; flex-direction:column; padding:16px 18px 18px}
+.subject{
+  display:flex; align-items:center; gap:7px; min-height:20px; padding-right:66px;
+  font:600 .8125rem/1.25 var(--display); color:var(--muted);
 }
-.card.featured .card-body{padding:28px 30px; justify-content:center}
-.card-body h3{font-size:clamp(1.45rem,2.5vw,1.9rem); line-height:1.1}
-.card-body .sub{color:var(--muted); font-size:1rem; line-height:1.5}
+.subject .note{font-weight:500; opacity:.8}
+.subject .note::before{content:"–"; margin-right:7px}
+.body h2{
+  margin-top:8px; font:700 1.4375rem/1.15 var(--display); letter-spacing:-.015em;
+  text-wrap:balance;
+}
+.sub{
+  margin-top:7px; color:var(--muted); font-size:.9375rem; line-height:1.45;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden;
+}
+.facts{
+  margin-top:auto; padding-top:14px;
+  display:grid; grid-template-columns:auto 1fr; gap:3px 12px;
+  font-size:.875rem; line-height:1.4;
+}
+.facts > div{display:contents}
+.facts dt{color:var(--muted)}
+.facts dd{font-variant-numeric:tabular-nums}
+.facts .state dd{color:var(--accent)}
 
-.chips{display:flex; flex-wrap:wrap; gap:7px}
-.chip{
-  padding:3px 10px; border-radius:999px;
-  background:var(--surface-2); border:1px solid var(--line);
-  font-size:.82rem; color:var(--muted);
+/* One single result (e.g. a subject with one lesson): lay the card on its side */
+@media (min-width:780px){
+  .grid.solo{grid-template-columns:minmax(0, 940px)}
+  .grid.solo .card-in{display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr)}
+  .grid.solo .cover{border-bottom:0; border-right:1px solid var(--line)}
+  .grid.solo .play{right:16px; bottom:16px}
+  .grid.solo .body{padding:24px 26px; justify-content:center}
+  .grid.solo .subject{padding-right:0}
+  .grid.solo .body h2{font-size:1.875rem}
+  .grid.solo .sub{-webkit-line-clamp:8}
+  .grid.solo .facts{margin-top:0; padding-top:18px}
 }
-
-.meta{
-  display:flex; flex-wrap:wrap; gap:6px 14px;
-  font-size:.86rem; color:var(--muted);
-}
-.meta span{display:inline-flex; align-items:center; gap:5px}
-
-/* Progress + CTA row */
-.card-foot{
-  margin-top:auto; padding-top:14px; border-top:1px solid var(--line);
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
-}
-.prog{display:flex; flex-direction:column; gap:5px; min-width:130px; flex:1}
-.prog-label{font:700 .84rem var(--display); color:var(--muted)}
-.prog-label.done{color:var(--ok)}
-.bar{height:6px; border-radius:999px; background:rgba(255,255,255,.10); overflow:hidden; max-width:190px}
-.bar > i{display:block; height:100%; border-radius:999px; background:var(--ok); transition:width .35s ease}
-
-.cta{
-  display:inline-flex; align-items:center; gap:7px;
-  padding:9px 18px; border-radius:999px;
-  background:var(--accent, var(--text)); color:var(--bg);
-  font:800 .95rem var(--display); white-space:nowrap;
-  transition:filter .15s;
-}
-.card:hover .cta{filter:brightness(1.1)}
 
 .empty{
-  padding:40px 24px; text-align:center; border-radius:20px;
-  background:var(--surface); border:1px dashed var(--line-strong); color:var(--muted);
+  padding:36px 24px; text-align:center; border-radius:var(--radius);
+  border:1px dashed var(--line-strong); color:var(--muted);
 }
 
 /* Footer */
 footer{
-  width:100%; max-width:1160px; margin:0 auto; padding:26px 24px 44px;
-  border-top:1px solid var(--line); color:var(--muted); font-size:.9rem;
-  display:flex; flex-wrap:wrap; gap:12px 24px; justify-content:space-between; align-items:center;
+  margin-top:clamp(36px, 5vw, 56px); padding-top:16px; border-top:1px solid var(--line);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px;
+  color:var(--muted); font-size:.8125rem;
 }
-footer a{color:var(--text); text-decoration:none; border-bottom:1px solid var(--line-strong)}
-footer a:hover{border-color:var(--text)}
+footer a{color:var(--ink); text-underline-offset:4px; text-decoration-color:var(--line-strong)}
+footer a:hover{text-decoration-color:var(--ink)}
+
+@media (prefers-reduced-motion: reduce){
+  .card, .card::before, .card-in, .play{transition:none}
+  .card:hover, .card:hover .play{transform:none}
+  .intro-run .play .ring .arc{animation:none}
+}
 </style>
 </head>
 <body>
+<div class="shell">
 
 <header class="top">
-  <a class="brand" href="./">
-    <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+  <a class="brand" href="./" aria-label="explayn">
+    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
       <rect width="64" height="64" rx="14" fill="#18181D" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
       <polygon points="24,18 48,32 24,46" fill="#F5F5F7" stroke="#F5F5F7" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="16" cy="16" r="4" fill="#36E2FF"/>
       <circle cx="48" cy="16" r="3.5" fill="#FFD23F"/>
       <circle cx="48" cy="48" r="3.5" fill="#FF4FA3"/>
     </svg>
-    <span>ex<span class="play">play</span>n</span>
+    <span class="wordmark" aria-hidden="true">ex<b>play</b>n</span>
   </a>
-  <div class="top-right">
-    <div id="summary-pill" class="summary-pill" hidden></div>
-    <div class="lang-switch" role="group" aria-label="Interface language">
-      <button type="button" data-lang="de" aria-pressed="true">DE</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  <div class="tools">
+    <span id="summary" class="summary" hidden></span>
+    <div class="lang" role="group" aria-label="Language / Sprache">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
     </div>
   </div>
 </header>
 
+<section class="intro">
+  <h1 id="headline"></h1>
+  <p id="lead"></p>
+</section>
+
 <main>
-  <section class="hero">
-    <div class="eyebrow" id="eyebrow"></div>
-    <h1 id="headline"></h1>
-    <p id="lead"></p>
-  </section>
-
-  <section class="controls" aria-label="Filter" hidden>
-    <div class="filters" id="filters"></div>
+  <div class="controls" hidden>
+    <div class="filters" id="filters" role="group"></div>
     <input class="search" id="search" type="search" hidden autocomplete="off">
-  </section>
-
+  </div>
+  <p class="subject-note" id="subject-note" hidden></p>
   <div id="catalog" aria-live="polite"></div>
 </main>
 
 <footer>
   <span id="footer-privacy"></span>
-  <a href="https://github.com/jochenrieger/explayn" target="_blank" rel="noopener">GitHub · explayn</a>
+  <a href="https://github.com/jochenrieger/explayn" target="_blank" rel="noopener">explayn on GitHub</a>
 </footer>
+
+</div>
 
 <script src="catalog.js"></script>
 <script>
@@ -303,41 +282,47 @@ footer a:hover{border-color:var(--text)}
   const UI = {
     de: {
       docTitle: "explayn – Interaktive Lernseiten zum Ausprobieren",
-      eyebrow: "Interaktive Lernwerkstatt",
-      headline: 'Verstehen durch <span class="accent">Ausprobieren.</span>',
-      lead: "Didaktisch aufbereitete Lernseiten für Mathematik und weitere Fächer. Zieh, dreh und teste direkt im Browser, bis es Klick macht.",
-      all: "Alle Fächer",
-      searchPlaceholder: "Thema suchen…",
-      levels: n => `${n} Levels`,
-      start: "Starten →",
-      continue: "Weiterlernen →",
-      replay: "Nochmal ansehen →",
-      statusNew: "Neu · direkt loslegen",
-      statusDone: "Abgeschlossen ✓",
-      statusProgress: (done, total) => `${done} / ${total} Aufgaben`,
-      summary: (done, total) => `${done} / ${total} Aufgaben gelöst`,
+      headline: "Verstehen durch Ausprobieren.",
+      lead: "Interaktive Lernseiten zum Ziehen, Drehen und Testen. Direkt im Browser, bis es Klick macht.",
+      filterLabel: "Fach wählen",
+      all: "Alle",
+      searchPlaceholder: "Thema suchen",
+      start: "starten",
+      continue: "weiterlernen",
+      replay: "nochmal ansehen",
+      factAudience: "Für",
+      factDuration: "Dauer",
+      factState: "Stand",
+      stateProgress: (done, total) => `${done} von ${total} Aufgaben gelöst`,
+      stateDone: "Alle Aufgaben gelöst",
+      summary: (done, total) => `${done} von ${total} Aufgaben gelöst`,
       draft: "Entwurf",
-      empty: "Keine passenden Lektionen gefunden.",
-      privacy: "Fortschritt bleibt lokal im Browser (localStorage). Kein Konto, kein Tracking."
+      onlyIn: { de: "nur auf Deutsch", en: "nur auf Englisch" },
+      empty: "Keine Lektion passt dazu. Probier einen anderen Suchbegriff oder zeig alle Fächer an.",
+      privacy: "Dein Fortschritt bleibt in diesem Browser. Kein Konto, kein Tracking.",
+      github: "explayn auf GitHub"
     },
     en: {
       docTitle: "explayn – Interactive lessons you can play with",
-      eyebrow: "Interactive Learning Playground",
-      headline: 'Explain it by <span class="accent">playing</span> with it.',
-      lead: "Didactically crafted interactive lessons for math and beyond. Drag, twist, and experiment right in your browser until ideas click.",
-      all: "All subjects",
-      searchPlaceholder: "Search topics…",
-      levels: n => `${n} levels`,
-      start: "Start →",
-      continue: "Continue →",
-      replay: "Review →",
-      statusNew: "New · jump right in",
-      statusDone: "Completed ✓",
-      statusProgress: (done, total) => `${done} / ${total} quests`,
-      summary: (done, total) => `${done} / ${total} quests completed`,
+      headline: "Explain it by playing with it.",
+      lead: "Interactive lessons to drag, twist and test. Right in your browser, until the idea clicks.",
+      filterLabel: "Choose a subject",
+      all: "All",
+      searchPlaceholder: "Search topics",
+      start: "start",
+      continue: "continue",
+      replay: "review",
+      factAudience: "For",
+      factDuration: "Time",
+      factState: "Progress",
+      stateProgress: (done, total) => `${done} of ${total} tasks solved`,
+      stateDone: "All tasks solved",
+      summary: (done, total) => `${done} of ${total} tasks solved`,
       draft: "Draft",
-      empty: "No matching lessons found.",
-      privacy: "Progress stays locally in your browser (localStorage). No account, no tracking."
+      onlyIn: { de: "in German only", en: "in English only" },
+      empty: "No lesson matches that. Try another search term or show all subjects.",
+      privacy: "Your progress stays in this browser. No account, no tracking.",
+      github: "explayn on GitHub"
     }
   };
 
@@ -347,16 +332,27 @@ footer a:hover{border-color:var(--text)}
 
   let lang = params.get("lang") || (() => {
     try { return localStorage.getItem("explayn-ui-lang"); } catch { return null; }
-  })() || "de";
-  if (!UI[lang]) lang = "de";
+  })() || "en";
+  if (!UI[lang]) lang = "en";
 
   let activeSubject = params.get("subject") || "all";
   let query = "";
+  let firstRender = true;
 
-  const t = val => (val && typeof val === "object" ? (val[lang] || val.de || val.en || "") : (val || ""));
+  const $ = id => document.getElementById(id);
+  const t = val => (val && typeof val === "object" ? (val[lang] || val.en || val.de || "") : (val || ""));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
   const subjectById = new Map(catalog.subjects.map(s => [s.id, s]));
+  const subjectOrder = new Map(catalog.subjects.map((s, i) => [s.id, i]));
 
-  const visibleLessons = catalog.lessons.filter(l => showDrafts || l.status !== "draft");
+  // Lessons follow the subject order from catalog.js, then their own order.
+  const visibleLessons = catalog.lessons
+    .filter(l => showDrafts || l.status !== "draft")
+    .map((l, i) => [l, i])
+    .sort((a, b) => ((subjectOrder.get(a[0].subject) ?? 99) - (subjectOrder.get(b[0].subject) ?? 99)) || (a[1] - b[1]))
+    .map(pair => pair[0]);
+
   if (activeSubject !== "all" && !visibleLessons.some(l => l.subject === activeSubject)) {
     activeSubject = "all";
   }
@@ -366,11 +362,12 @@ footer a:hover{border-color:var(--text)}
     if (!cfg || !cfg.storageKey) return null;
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(cfg.storageKey)); } catch {}
-    const done = raw && raw.done && typeof raw.done === "object"
+    const total = cfg.totalQuests || 0;
+    const count = raw && raw.done && typeof raw.done === "object"
       ? Object.keys(raw.done).filter(k => raw.done[k]).length
       : 0;
-    const total = cfg.totalQuests || 0;
-    const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    const done = total > 0 ? Math.min(count, total) : count;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     return { done, total, pct };
   }
 
@@ -378,71 +375,65 @@ footer a:hover{border-color:var(--text)}
     const url = new URL(location.href);
     if (activeSubject === "all") url.searchParams.delete("subject");
     else url.searchParams.set("subject", activeSubject);
-    if (lang === "de") url.searchParams.delete("lang");
+    if (lang === "en") url.searchParams.delete("lang");
     else url.searchParams.set("lang", lang);
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
-  function renderCard(lesson, featured) {
+  function renderCard(lesson) {
+    const strings = UI[lang];
     const subj = subjectById.get(lesson.subject);
     const accent = lesson.accent || (subj ? subj.accent : "#F5F5F7");
-    const strings = UI[lang];
     const prog = readProgress(lesson);
+    const tracked = prog && prog.total > 0;
+    const finished = tracked && prog.done >= prog.total;
+    const started = tracked && prog.done > 0;
 
     const a = document.createElement("a");
-    a.className = featured ? "card featured" : "card";
+    a.className = "card";
     a.href = lesson.path;
     a.style.setProperty("--accent", accent);
+    if (lesson.image) a.style.setProperty("--img", `url("${encodeURI(lesson.image)}")`);
 
-    const topics = (t(lesson.topics) || []).map(tag => `<span class="chip">${tag}</span>`).join("");
-    const langTag = (lesson.languages || []).map(c => c.toUpperCase()).join(" · ");
+    const action = finished ? strings.replay : started ? strings.continue : strings.start;
+    a.setAttribute("aria-label", `${t(lesson.title)} ${action}`);
 
-    let progHtml = "";
-    let ctaLabel = strings.start;
-    if (prog && prog.total > 0) {
-      if (prog.done >= prog.total) {
-        ctaLabel = strings.replay;
-        progHtml = `
-          <div class="prog">
-            <span class="prog-label done">${strings.statusDone}</span>
-            <div class="bar"><i style="width:100%"></i></div>
-          </div>`;
-      } else if (prog.done > 0) {
-        ctaLabel = strings.continue;
-        progHtml = `
-          <div class="prog">
-            <span class="prog-label">${strings.statusProgress(prog.done, prog.total)}</span>
-            <div class="bar"><i style="width:${prog.pct}%"></i></div>
-          </div>`;
-      } else {
-        progHtml = `<div class="prog"><span class="prog-label">${strings.statusNew}</span></div>`;
-      }
+    // Only mention the lesson language when it differs from the interface language.
+    const langs = lesson.languages || [];
+    const langNote = langs.length && !langs.includes(lang) ? (strings.onlyIn[langs[0]] || langs[0].toUpperCase()) : "";
+
+    const facts = [];
+    if (lesson.audience) facts.push(`<div><dt>${strings.factAudience}</dt><dd>${esc(t(lesson.audience))}</dd></div>`);
+    if (lesson.duration) facts.push(`<div><dt>${strings.factDuration}</dt><dd>${esc(t(lesson.duration))}</dd></div>`);
+    if (started) {
+      const state = finished ? strings.stateDone : strings.stateProgress(prog.done, prog.total);
+      facts.push(`<div class="state"><dt>${strings.factState}</dt><dd>${state}</dd></div>`);
     }
 
-    const metaParts = [];
-    if (lesson.levels) metaParts.push(`<span>${strings.levels(lesson.levels)}</span>`);
-    if (lesson.duration) metaParts.push(`<span>${t(lesson.duration)}</span>`);
-    if (lesson.audience) metaParts.push(`<span>${t(lesson.audience)}</span>`);
+    const ring = tracked
+      ? `<svg class="ring" viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="28"/>${
+          started ? `<circle class="arc" cx="30" cy="30" r="28" pathLength="100" style="stroke-dashoffset:${100 - prog.pct}"/>` : ""
+        }</svg>`
+      : "";
 
     a.innerHTML = `
-      <div class="thumb">
-        <img src="${lesson.image}" alt="${t(lesson.title)}" loading="lazy">
-        <div class="badges">
-          <span class="badge"><i class="dot" style="background:${accent}"></i>${subj ? t(subj.title) : lesson.subject}</span>
-          <span style="display:flex;gap:6px">
-            ${lesson.status === "draft" ? `<span class="badge draft">${strings.draft}</span>` : ""}
-            ${langTag ? `<span class="badge">${langTag}</span>` : ""}
+      <div class="card-in">
+        <div class="cover">
+          ${lesson.image ? `<img src="${esc(lesson.image)}" alt="" loading="lazy" width="1200" height="630">` : ""}
+          ${lesson.status === "draft" ? `<span class="flag">${strings.draft}</span>` : ""}
+          <span class="play" aria-hidden="true">
+            ${ring}
+            <svg class="tri" viewBox="0 0 24 24"><path d="M7.6 4.9v14.2a1.2 1.2 0 0 0 1.8 1.04l12.1-7.1a1.2 1.2 0 0 0 0-2.08L9.4 3.86a1.2 1.2 0 0 0-1.8 1.04z"/></svg>
           </span>
         </div>
-      </div>
-      <div class="card-body">
-        <h3>${t(lesson.title)}</h3>
-        <p class="sub">${t(lesson.subtitle)}</p>
-        ${topics ? `<div class="chips">${topics}</div>` : ""}
-        ${metaParts.length ? `<div class="meta">${metaParts.join(" · ")}</div>` : ""}
-        <div class="card-foot">
-          ${progHtml}
-          <span class="cta">${ctaLabel}</span>
+        <div class="body">
+          <p class="subject">
+            <i class="dot"${subj ? ` style="background:${esc(subj.accent)}"` : ""}></i>${esc(subj ? t(subj.title) : lesson.subject)}
+            ${langNote ? `<span class="note">${langNote}</span>` : ""}
+          </p>
+          <h2>${esc(t(lesson.title))}</h2>
+          <p class="sub">${esc(t(lesson.subtitle))}</p>
+          ${facts.length ? `<dl class="facts">${facts.join("")}</dl>` : ""}
         </div>
       </div>`;
     return a;
@@ -452,61 +443,60 @@ footer a:hover{border-color:var(--text)}
     const strings = UI[lang];
     document.documentElement.lang = lang;
     document.title = strings.docTitle;
-    document.getElementById("eyebrow").textContent = strings.eyebrow;
-    document.getElementById("headline").innerHTML = strings.headline;
-    document.getElementById("lead").textContent = strings.lead;
-    document.getElementById("footer-privacy").textContent = strings.privacy;
+    $("headline").textContent = strings.headline;
+    $("lead").textContent = strings.lead;
+    $("footer-privacy").textContent = strings.privacy;
+    document.querySelector("footer a").textContent = strings.github;
 
-    document.querySelectorAll(".lang-switch button").forEach(btn => {
+    document.querySelectorAll(".lang button").forEach(btn => {
       btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
     });
 
-    // Aggregate progress across all lessons
+    // Progress across all lessons
     let sumDone = 0, sumTotal = 0;
     for (const lesson of visibleLessons) {
       const p = readProgress(lesson);
       if (p) { sumDone += p.done; sumTotal += p.total; }
     }
-    const pill = document.getElementById("summary-pill");
-    if (sumDone > 0 && sumTotal > 0) {
-      pill.textContent = strings.summary(sumDone, sumTotal);
-      pill.hidden = false;
-    } else {
-      pill.hidden = true;
-    }
+    const summary = $("summary");
+    summary.hidden = !(sumDone > 0 && sumTotal > 0);
+    summary.textContent = summary.hidden ? "" : strings.summary(sumDone, sumTotal);
 
-    // Subject filter pills (appear automatically once >= 2 subjects have lessons)
+    // Subject filters appear once at least two subjects have lessons
     const activeSubjects = catalog.subjects.filter(s => visibleLessons.some(l => l.subject === s.id));
-    const filtersEl = document.getElementById("filters");
+    const filtersEl = $("filters");
     filtersEl.innerHTML = "";
+    filtersEl.setAttribute("aria-label", strings.filterLabel);
     if (activeSubjects.length > 1) {
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "pill";
-      allBtn.setAttribute("aria-pressed", String(activeSubject === "all"));
-      allBtn.innerHTML = `${strings.all} <span class="count">${visibleLessons.length}</span>`;
-      allBtn.onclick = () => { activeSubject = "all"; syncUrl(); render(); };
-      filtersEl.appendChild(allBtn);
-
-      for (const s of activeSubjects) {
-        const count = visibleLessons.filter(l => l.subject === s.id).length;
+      const addFilter = (id, label, count, accent) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "pill";
-        btn.setAttribute("aria-pressed", String(activeSubject === s.id));
-        btn.innerHTML = `<i class="dot" style="background:${s.accent}"></i>${t(s.title)} <span class="count">${count}</span>`;
-        btn.onclick = () => { activeSubject = s.id; syncUrl(); render(); };
+        btn.className = "filter";
+        btn.setAttribute("aria-pressed", String(activeSubject === id));
+        if (accent) btn.style.setProperty("--accent", accent);
+        btn.innerHTML = `${accent ? '<i class="dot"></i>' : ""}${esc(label)} <span class="count">${count}</span>`;
+        btn.onclick = () => { activeSubject = id; syncUrl(); render(); };
         filtersEl.appendChild(btn);
+      };
+      addFilter("all", strings.all, visibleLessons.length);
+      for (const s of activeSubjects) {
+        addFilter(s.id, t(s.title), visibleLessons.filter(l => l.subject === s.id).length, s.accent);
       }
     }
 
-    // Search input appears once the catalog grows beyond 5 lessons
-    const searchEl = document.getElementById("search");
+    // Search appears once the catalog grows beyond 5 lessons
+    const searchEl = $("search");
     searchEl.placeholder = strings.searchPlaceholder;
+    searchEl.setAttribute("aria-label", strings.searchPlaceholder);
     searchEl.hidden = visibleLessons.length <= 5;
     document.querySelector(".controls").hidden = !filtersEl.children.length && searchEl.hidden;
 
-    // Filter lessons
+    // A chosen subject introduces itself with its tagline
+    const note = $("subject-note");
+    const chosen = activeSubject === "all" ? null : subjectById.get(activeSubject);
+    note.hidden = !(chosen && t(chosen.tagline));
+    note.textContent = note.hidden ? "" : t(chosen.tagline);
+
     const q = query.trim().toLowerCase();
     const filtered = visibleLessons.filter(l => {
       if (activeSubject !== "all" && l.subject !== activeSubject) return false;
@@ -515,45 +505,27 @@ footer a:hover{border-color:var(--text)}
         t(l.title),
         t(l.subtitle),
         ...(t(l.topics) || []),
+        t(l.audience),
         t(subjectById.get(l.subject)?.title)
       ].join(" ").toLowerCase();
       return hay.includes(q);
     });
 
-    const container = document.getElementById("catalog");
+    const container = $("catalog");
     container.innerHTML = "";
-
     if (!filtered.length) {
-      container.innerHTML = `<div class="empty">${strings.empty}</div>`;
+      container.innerHTML = `<p class="empty">${strings.empty}</p>`;
       return;
     }
 
-    const subjectsToShow = activeSubject === "all"
-      ? activeSubjects.filter(s => filtered.some(l => l.subject === s.id))
-      : activeSubjects.filter(s => s.id === activeSubject);
-
-    for (const s of subjectsToShow) {
-      const group = filtered.filter(l => l.subject === s.id);
-      const sec = document.createElement("section");
-      sec.className = "subject-section";
-      sec.innerHTML = `
-        <div class="subject-head">
-          <h2><i class="dot" style="background:${s.accent}"></i>${t(s.title)}</h2>
-          <p>${t(s.tagline)}</p>
-        </div>`;
-
-      const isSingle = filtered.length === 1;
-      const grid = document.createElement("div");
-      grid.className = isSingle ? "grid single" : "grid";
-      for (const lesson of group) {
-        grid.appendChild(renderCard(lesson, isSingle));
-      }
-      sec.appendChild(grid);
-      container.appendChild(sec);
-    }
+    const grid = document.createElement("div");
+    grid.className = "grid" + (filtered.length === 1 ? " solo" : "") + (firstRender ? " intro-run" : "");
+    for (const lesson of filtered) grid.appendChild(renderCard(lesson));
+    container.appendChild(grid);
+    firstRender = false;
   }
 
-  document.querySelectorAll(".lang-switch button").forEach(btn => {
+  document.querySelectorAll(".lang button").forEach(btn => {
     btn.onclick = () => {
       lang = btn.dataset.lang;
       try { localStorage.setItem("explayn-ui-lang", lang); } catch {}
@@ -562,10 +534,13 @@ footer a:hover{border-color:var(--text)}
     };
   });
 
-  document.getElementById("search").addEventListener("input", e => {
+  $("search").addEventListener("input", e => {
     query = e.target.value;
     render();
   });
+
+  // Coming back from a lesson (back/forward cache): show the fresh progress.
+  window.addEventListener("pageshow", e => { if (e.persisted) render(); });
 
   render();
 })();
