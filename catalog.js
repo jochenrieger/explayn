@@ -71,7 +71,7 @@ window.EXPLAYN_CATALOG = {
         de: ["π", "Bogenmaß", "Sinus & Kosinus", "3D-Spirale", "Sinus- & Kosinussatz"],
         en: ["π", "Radians", "Sine & Cosine", "3D Helix", "Laws of Sines & Cosines"]
       },
-      languages: ["de"],
+      languages: ["de", "en"],
       audience: { de: "Klasse 9–11", en: "Grades 9–11" },
       duration: { de: "30–45 Min.", en: "30–45 min" },
       levels: 6,
@@ -96,7 +96,7 @@ window.EXPLAYN_CATALOG = {
         de: ["3 Butterkekse", "Zuckerkleber", "Gummibärchen", "Smarties", "Selber verzieren"],
         en: ["3 Butter Cookies", "Icing Glue", "Gummy Bears", "Smarties", "Decorate"]
       },
-      languages: ["de"],
+      languages: ["de", "en"],
       audience: { de: "1. Klasse (6–7 Jahre)", en: "Grade 1 (Ages 6–7)" },
       duration: { de: "10–15 Min.", en: "10–15 min" },
       levels: 7,
@@ -121,7 +121,7 @@ window.EXPLAYN_CATALOG = {
         de: ["Fingerpicking p-i-m-a", "Dsus2 · Dmaj7 · G · A7", "Schlagmuster", "Kapo 3. Bund", "Mikrofon-Erkennung"],
         en: ["Fingerpicking p-i-m-a", "Dsus2 · Dmaj7 · G · A7", "Strumming pattern", "Capo 3rd fret", "Microphone detection"]
       },
-      languages: ["de"],
+      languages: ["de", "en"],
       audience: { de: "Erwachsene und Jugendliche mit Gitarre", en: "Adults and teens with a guitar" },
       duration: { de: "6 Etappen, je 10–20 Min.", en: "6 stages, 10–20 min each" },
       levels: 6,

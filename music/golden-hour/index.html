@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// explayn language: ?lang= wins and is remembered, then the stored hub choice, then English.
+(() => {
+  const KEY = 'explayn-ui-lang';
+  let lang = new URLSearchParams(location.search).get('lang');
+  if (lang === 'de' || lang === 'en') { try { localStorage.setItem(KEY, lang); } catch {} }
+  else { try { lang = localStorage.getItem(KEY); } catch {} }
+  if (lang !== 'de' && lang !== 'en') lang = 'en';
+  document.documentElement.lang = lang;
+  window.LANG = lang;
+  window.L = (de, en) => (lang === 'de' ? de : en);
+})();
+</script>
 <title>Goldene Stunde – Zupfmuster und Anschlag auf der Gitarre | explayn</title>
 <meta name="description" content="Fingerpicking und Schlagmuster Schritt für Schritt: ein Zupfmuster, vier Griffe, ein Pendel. Mit 3D-Zupfhand, Mikrofon-Erkennung für die echte Gitarre und sechs Etappen bis zum ganzen Song.">
 <meta name="theme-color" content="#07090F">
@@ -42,6 +55,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
 .seg button{font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:rgba(244,236,220,.12);color:var(--paper)}
+/* language switch: the same pill as the camera views, small enough for the header; reloads the page, so it is locked while something plays */
+.lang{flex:none;padding:1px;gap:1px}
+.lang button{position:relative;min-width:28px;height:26px;padding:0 7px;font-size:11px;letter-spacing:.06em}
+.lang button::after{content:"";position:absolute;inset:-9px 0}      /* taller touch target inside the header */
+.lang button:hover{color:var(--paper)}
 .iconbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:15px;line-height:1}
 .menu{position:absolute;right:14px;top:50px;z-index:6;background:#0d101a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 70px);overflow:auto;font-size:13px;color:var(--muted);box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .menu a{color:var(--gold)} .menu p{margin:0 0 10px;line-height:1.45} .menu h3{margin:0 0 6px;font:500 15px var(--serif);color:var(--paper)} .menu hr{border:0;border-top:1px solid var(--line);margin:10px 0}
@@ -126,7 +144,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#201505;font-weight:600}
 .btn.primary:hover{background:#ffd48e}
-.busy .setup,.busy .strip,.busy .qtabs{opacity:.35;pointer-events:none}
+.busy .setup,.busy .strip,.busy .qtabs,.busy .lang{opacity:.35;pointer-events:none}
 .tempo{display:flex;align-items:center;gap:6px}
 .tempo button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:17px;line-height:1;color:var(--muted)}
 .tempo output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;min-width:3ch;text-align:right}
@@ -221,6 +239,11 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
   .freegrid{gap:6px}.card{padding:10px 4px 8px}.card span{font-size:11.5px}
   .pad{padding:13px 4px 11px}
 }
+@media (max-width:480px){
+  /* phone header with the language switch: tighter gaps, and the word after the count gives way (still read out) */
+  .top{gap:8px;padding-left:12px;padding-right:12px}
+  .top .prog .w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media (pointer:coarse){.pad kbd,.card kbd{display:none}.pad{padding:15px 4px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -229,62 +252,66 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
 <div id="app">
   <header class="top">
     <a class="back" href="../../">← explayn</a>
-    <div class="brand"><b>Goldene Stunde</b><span>Zupfmuster und Anschlag · Kapo im 3. Bund</span></div>
+    <div class="seg lang" id="lang" role="group" aria-label="Language / Sprache">
+      <button data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
+      <button data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
+    </div>
+    <div class="brand"><b data-i18n="brand.title">Goldene Stunde</b><span data-i18n="brand.sub">Zupfmuster und Anschlag · Kapo im 3. Bund</span></div>
     <span class="prog" id="prog"></span>
-    <button class="iconbtn" id="menuBtn" aria-label="Hilfe, Quellen und Einstellungen" aria-expanded="false">⋯</button>
+    <button class="iconbtn" id="menuBtn" aria-label="Hilfe, Quellen und Einstellungen" data-i18n-attr="aria-label:menu.btn" aria-expanded="false">⋯</button>
     <div class="menu" id="menu" hidden>
-      <h3>So liest du die Übung</h3>
-      <p><b class="pc">p</b> Daumen, <b class="ic">i</b> Zeigefinger, <b class="mc">m</b> Mittelfinger, <b class="ac">a</b> Ringfinger: Farbe und Buchstabe sind überall dieselben, an der Hand, auf den Perlen und in der Tabulatur.</p>
-      <p>Die Perlen laufen auf ihrer Saite zur Hand. Zupf, wenn eine Perle ihren Finger erreicht. Die Zahl in der Tabulatur ist der Bund, gezählt ab Kapo.</p>
-      <p>Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht. Es ist keine Note.</p>
-      <p>Ohne Gitarre: Leertaste, J, K, L sind Daumen, Zeige-, Mittel- und Ringfinger. Die Eingabetaste startet und stoppt.</p>
+      <h3 data-i18n="menu.h">So liest du die Übung</h3>
+      <p data-i18n="menu.fingers"><b class="pc">p</b> Daumen, <b class="ic">i</b> Zeigefinger, <b class="mc">m</b> Mittelfinger, <b class="ac">a</b> Ringfinger: Farbe und Buchstabe sind überall dieselben, an der Hand, auf den Perlen und in der Tabulatur.</p>
+      <p data-i18n="menu.pearls">Die Perlen laufen auf ihrer Saite zur Hand. Zupf, wenn eine Perle ihren Finger erreicht. Die Zahl in der Tabulatur ist der Bund, gezählt ab Kapo.</p>
+      <p data-i18n="menu.light">Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht. Es ist keine Note.</p>
+      <p data-i18n="menu.keys">Ohne Gitarre: Leertaste, J, K, L sind Daumen, Zeige-, Mittel- und Ringfinger. Die Eingabetaste startet und stoppt.</p>
       <hr>
-      <p>Grundlage ist das Gitarren-Cover von GuitarZero2Hero zu „Cover Me In Sunshine“ (P!nk): <a href="https://www.youtube.com/watch?v=05yavdcz6Ow" target="_blank" rel="noopener">Cover mit Tabs</a>, <a href="https://www.youtube.com/watch?v=AiaeBD93oaI" target="_blank" rel="noopener">Tutorial</a>. Hier übst du das Grundmuster, das Video zeigt die melodischen Varianten.</p>
-      <p>Fortschritt bleibt lokal im Browser. Das Mikrofon wird nur im Gerät ausgewertet, nichts wird gesendet oder gespeichert.</p>
-      <div id="resetRow"><button id="resetBtn">Fortschritt zurücksetzen</button></div>
+      <p data-i18n="menu.source">Grundlage ist das Gitarren-Cover von GuitarZero2Hero zu „Cover Me In Sunshine“ (P!nk): <a href="https://www.youtube.com/watch?v=05yavdcz6Ow" target="_blank" rel="noopener">Cover mit Tabs</a>, <a href="https://www.youtube.com/watch?v=AiaeBD93oaI" target="_blank" rel="noopener">Tutorial</a>. Hier übst du das Grundmuster, das Video zeigt die melodischen Varianten.</p>
+      <p data-i18n="menu.privacy">Fortschritt bleibt lokal im Browser. Das Mikrofon wird nur im Gerät ausgewertet, nichts wird gesendet oder gespeichert.</p>
+      <div id="resetRow"><button id="resetBtn" data-i18n="menu.reset">Fortschritt zurücksetzen</button></div>
     </div>
   </header>
 
   <main class="stage" id="stage">
     <div class="sky"><i class="night"></i><i class="dawn"></i><i class="sun"></i></div>
-    <canvas id="gl" aria-label="3D-Ansicht: Gitarre mit Zupfhand"></canvas>
-    <div class="shotcard"><h1>Goldene Stunde</h1><p>Zupfmuster und Anschlag auf der Gitarre, Schritt für Schritt.</p><small>explayn · Musik</small></div>
-    <p class="nogl" id="nogl" hidden>Die 3D-Ansicht lässt sich gerade nicht laden. Tabulatur, Ton und Aufgaben funktionieren trotzdem.</p>
-    <div class="lightmeter" role="img" aria-label="Licht" title="Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht."><span class="sunbox"><i></i></span><span>Licht</span></div>
+    <canvas id="gl" aria-label="3D-Ansicht: Gitarre mit Zupfhand" data-i18n-attr="aria-label:gl.label"></canvas>
+    <div class="shotcard"><h1 data-i18n="brand.title">Goldene Stunde</h1><p data-i18n="shot.p">Zupfmuster und Anschlag auf der Gitarre, Schritt für Schritt.</p><small data-i18n="shot.small">explayn · Musik</small></div>
+    <p class="nogl" id="nogl" data-i18n="nogl" hidden>Die 3D-Ansicht lässt sich gerade nicht laden. Tabulatur, Ton und Aufgaben funktionieren trotzdem.</p>
+    <div class="lightmeter" role="img" aria-label="Licht" title="Licht: Treffer machen den Himmel heller, geschaffte Aufgaben halten das Licht." data-i18n-attr="aria-label:light.word,title:light.title"><span class="sunbox"><i></i></span><span data-i18n="light.word">Licht</span></div>
     <div id="banner" role="status"></div>
-    <select class="camsel" id="camSel" aria-label="Ansicht"><option value="player">Spielerblick</option><option value="front">Gegenüber</option><option value="close">Zupfhand</option><option value="fret">Greifhand</option></select>
-    <div class="seg cams" id="cams" role="group" aria-label="Ansicht">
-      <button data-cam="player" aria-pressed="true">Spielerblick</button>
-      <button data-cam="front" aria-pressed="false">Gegenüber</button>
-      <button data-cam="close" aria-pressed="false">Zupfhand</button>
-      <button data-cam="fret" aria-pressed="false">Greifhand</button>
+    <select class="camsel" id="camSel" aria-label="Ansicht" data-i18n-attr="aria-label:cam.label"><option value="player" data-i18n="cam.player">Spielerblick</option><option value="front" data-i18n="cam.front">Gegenüber</option><option value="close" data-i18n="cam.close">Zupfhand</option><option value="fret" data-i18n="cam.fret">Greifhand</option></select>
+    <div class="seg cams" id="cams" role="group" aria-label="Ansicht" data-i18n-attr="aria-label:cam.label">
+      <button data-cam="player" aria-pressed="true" data-i18n="cam.player">Spielerblick</button>
+      <button data-cam="front" aria-pressed="false" data-i18n="cam.front">Gegenüber</button>
+      <button data-cam="close" aria-pressed="false" data-i18n="cam.close">Zupfhand</button>
+      <button data-cam="fret" aria-pressed="false" data-i18n="cam.fret">Greifhand</button>
     </div>
     <div id="count" aria-hidden="true"></div>
     <div id="toast" role="status"></div>
   </main>
 
   <section class="deck">
-    <nav class="strip" id="strip" aria-label="Etappen"></nav>
+    <nav class="strip" id="strip" aria-label="Etappen" data-i18n-attr="aria-label:strip.label"></nav>
     <div class="cols">
       <div class="task">
-        <div class="qtabs" id="qtabs" role="group" aria-label="Aufgaben dieser Etappe"></div>
+        <div class="qtabs" id="qtabs" role="group" aria-label="Aufgaben dieser Etappe" data-i18n-attr="aria-label:qtabs.label"></div>
         <h2 id="qtitle"></h2>
         <p class="lead" id="qlead"></p>
-        <details class="tip"><summary>Tipp zur Technik</summary><p id="qtext"></p></details>
+        <details class="tip"><summary data-i18n="tip.summary">Tipp zur Technik</summary><p id="qtext"></p></details>
         <div class="goal" id="goal"></div>
         <div class="setup" id="setup">
           <div class="field">
-            <span class="flabel" id="modeLabel">Ich spiele mit</span>
+            <span class="flabel" id="modeLabel" data-i18n="mode.label">Ich spiele mit</span>
             <div class="choice" id="modes" role="group" aria-labelledby="modeLabel">
-              <button data-mode="mic" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="9.5" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg><span>Gitarre und Mikrofon</span></button>
-              <button data-mode="keys" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.01M8.3 8.2h.01M11.7 8.2h.01M15 8.2h.01M6.5 11.8h7"/></svg><span id="keysLabel">Tasten</span></button>
+              <button data-mode="mic" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="9.5" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg><span data-i18n="mode.mic">Gitarre und Mikrofon</span></button>
+              <button data-mode="keys" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.01M8.3 8.2h.01M11.7 8.2h.01M15 8.2h.01M6.5 11.8h7"/></svg><span id="keysLabel" data-i18n="mode.keys">Tasten</span></button>
             </div>
           </div>
           <div class="field" id="tempoRow">
             <span class="flabel" id="tempoLabel">Tempo</span>
             <div class="row">
-              <div class="tempo"><button id="tMinus" aria-label="Langsamer">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller">+</button></div>
-              <button class="tog" id="clickTog" aria-pressed="true">Metronom an</button>
+              <div class="tempo"><button id="tMinus" aria-label="Langsamer" data-i18n-attr="aria-label:tempo.slower">−</button><output id="bpm">60</output><small>BPM</small><button id="tPlus" aria-label="Schneller" data-i18n-attr="aria-label:tempo.faster">+</button></div>
+              <button class="tog" id="clickTog" aria-pressed="true" data-i18n="click.on">Metronom an</button>
             </div>
           </div>
         </div>
@@ -296,12 +323,57 @@ body.shot .shotcard{display:block;position:absolute;left:168px;top:56px;z-index:
           <div class="chordbox" id="chBox"><div id="chDia"></div></div>
           <div class="tab" id="tab"></div>
         </div>
-        <div class="now"><span id="nowText"></span><span class="mic" id="mic" hidden><span class="lvl"><i id="micLvl"></i></span><span class="said" id="micSay">Mikrofon an · spiel einen Ton</span></span></div>
+        <div class="now"><span id="nowText"></span><span class="mic" id="mic" hidden><span class="lvl"><i id="micLvl"></i></span><span class="said" id="micSay" data-i18n="mic.ready">Mikrofon an · spiel einen Ton</span></span></div>
         <div class="pads" id="pads"></div>
       </div>
     </div>
   </section>
 </div>
+
+<script>
+// English for the static markup (German is the source text in the HTML). Strings built in code use L(de, en).
+const EN = {
+  'doc.title': 'Golden Hour – Fingerpicking and Strumming on Guitar | explayn',
+  'brand.title': 'Golden Hour',
+  'brand.sub': 'Fingerpicking and strumming · capo on the 3rd fret',
+  'menu.btn': 'Help, sources and settings',
+  'menu.h': 'How to read the exercise',
+  'menu.fingers': '<b class="pc">p</b> thumb, <b class="ic">i</b> index finger, <b class="mc">m</b> middle finger, <b class="ac">a</b> ring finger: color and letter are the same everywhere, on the hand, on the pearls and in the tab.',
+  'menu.pearls': 'The pearls travel along their string towards the hand. Pluck when a pearl reaches its finger. The number in the tab is the fret, counted from the capo.',
+  'menu.light': 'Light: hits brighten the sky, completed exercises keep the light. It is not a grade.',
+  'menu.keys': 'Without a guitar: Space, J, K, L are thumb, index, middle and ring finger. Enter starts and stops.',
+  'menu.source': 'Based on the guitar cover of “Cover Me In Sunshine” (P!nk) by GuitarZero2Hero: <a href="https://www.youtube.com/watch?v=05yavdcz6Ow" target="_blank" rel="noopener">cover with tabs</a>, <a href="https://www.youtube.com/watch?v=AiaeBD93oaI" target="_blank" rel="noopener">tutorial</a>. Here you learn the basic pattern; the video shows the melodic variations.',
+  'menu.privacy': 'Progress stays in your browser. The microphone is only processed on your device; nothing is sent or stored.',
+  'menu.reset': 'Reset progress',
+  'gl.label': '3D view: guitar with picking hand',
+  'shot.p': 'Fingerpicking and strumming on guitar, step by step.',
+  'shot.small': 'explayn · Music',
+  'nogl': 'The 3D view cannot be loaded right now. Tab, sound and exercises still work.',
+  'light.word': 'Light',
+  'light.title': 'Light: hits brighten the sky, completed exercises keep the light.',
+  'cam.label': 'View',
+  'cam.player': 'Player’s view',
+  'cam.front': 'From the front',
+  'cam.close': 'Picking hand',
+  'cam.fret': 'Fretting hand',
+  'strip.label': 'Stages',
+  'qtabs.label': 'Exercises in this stage',
+  'tip.summary': 'Technique tip',
+  'mode.label': 'I’m playing with',
+  'mode.mic': 'Guitar and microphone',
+  'mode.keys': 'Keys',
+  'tempo.slower': 'Slower',
+  'tempo.faster': 'Faster',
+  'click.on': 'Metronome on',
+  'mic.ready': 'Microphone on · play a note'
+};
+if (LANG === 'en') {
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = EN[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el => el.dataset.i18nAttr.split(',').forEach(p => { const [attr, key] = p.split(':'); if (EN[key] != null) el.setAttribute(attr, EN[key]); }));
+  document.title = EN['doc.title'];
+}
+document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+</script>
 
 <script>
 (() => {
@@ -314,17 +386,19 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse =
 /* ───────────── Musical data (from the video: capo 3, 4/4, sixteenth grid, 81 BPM) ───────────── */
 const TUNING = [40, 45, 50, 55, 59, 64];           // E A D G B e (MIDI), string 0 = low E
 const CAPO = 3;
-const SNAMES = ['E', 'A', 'D', 'G', 'H', 'e'];      // German string names
+const SNAMES = L(['E', 'A', 'D', 'G', 'H', 'e'], ['E', 'A', 'D', 'G', 'B', 'e']);      // string names as printed in the tab: German H is English B
+// A string in words. English says "low E" and "high E", because capital and small e sound the same when read out.
+const sname = s => L(SNAMES[s] + '-Saite', ['low E', 'A', 'D', 'G', 'B', 'high E'][s] + ' string');
 const FING = {
-  p: { name: 'Daumen', key: 'Leertaste', color: '#ffb44a' },
-  i: { name: 'Zeigefinger', key: 'J', color: '#ff6f8e' },
-  m: { name: 'Mittelfinger', key: 'K', color: '#45d6c4' },
-  a: { name: 'Ringfinger', key: 'L', color: '#a993ff' }
+  p: { name: L('Daumen', 'Thumb'), key: L('Leertaste', 'Space'), color: '#ffb44a' },
+  i: { name: L('Zeigefinger', 'Index finger'), key: 'J', color: '#ff6f8e' },
+  m: { name: L('Mittelfinger', 'Middle finger'), key: 'K', color: '#45d6c4' },
+  a: { name: L('Ringfinger', 'Ring finger'), key: 'L', color: '#a993ff' }
 };
 // f: fret per string relative to the capo (-1 = not played), g: fretting finger, bass: thumb string,
 // set: 0 = fingers i m a on G H e, 1 = picking hand shifted one string towards the bass (D G H).
 const CH = {
-  open:  { n: 'leer',  f: [0, 0, 0, 0, 0, 0],    g: [0, 0, 0, 0, 0, 0], bass: 2, set: 0 },
+  open:  { n: L('leer', 'open'),  f: [0, 0, 0, 0, 0, 0],    g: [0, 0, 0, 0, 0, 0], bass: 2, set: 0 },
   Dsus2: { n: 'Dsus2', f: [-1, -1, 0, 2, 3, 0],  g: [0, 0, 0, 1, 3, 0], bass: 2, set: 0 },
   Dmaj7: { n: 'Dmaj7', f: [-1, -1, 0, 2, 2, 2],  g: [0, 0, 0, 1, 1, 1], bass: 2, set: 0 },
   Gp:    { n: 'G',     f: [3, -1, 0, 0, 0, -1],  g: [2, 0, 0, 0, 0, 0], bass: 0, set: 1 },
@@ -337,54 +411,71 @@ const CH = {
 const PIMA = ['p', 'i', 'm', 'i', 'a', 'm', 'i', 'm'];   // the one picking pattern of the verse
 const STRUM = 'D-D-D-DUDUD-D-DU';                         // chorus, one bar of sixteenths
 const CHANGE_SLOT = 10;                                   // second chord of a strummed bar lands on "3 +"
-const COUNTS = ['1', 'e', '+', 'a', '2', 'e', '+', 'a', '3', 'e', '+', 'a', '4', 'e', '+', 'a'];
+const AND = L('+', '&amp;');                                // counting sixteenths: German "1 e + a", English "1 e & a" (display only, goes into innerHTML)
+const COUNTS = ['1', 'e', AND, 'a', '2', 'e', AND, 'a', '3', 'e', AND, 'a', '4', 'e', AND, 'a'];
 const INTRO = 'Dsus2 Dmaj7 | Dsus2 Dmaj7', VERSE = 'Dsus2 Dmaj7 | Dsus2 Dmaj7 | Gp | Dsus2 Dmaj7', PRE = 'Gp | A7', CHORUS = 'Em G | D A';
 
 const P = (bars, o) => Object.assign({ kind: 'pick', bars }, o), ST = (bars, o) => Object.assign({ kind: 'strum', bars }, o);
 const STAGES = [
-  { time: '04:40', name: 'Aufsetzen', quests: [
-    { id: 's1a', lead: 'Zupf die vier Saiten je dreimal, zuerst mit dem Daumen die D-Saite. Lass dir Zeit.', type: 'free', title: 'Vier Finger, vier Saiten', parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
-      text: 'Kapo in den 3. Bund, alle Saiten leer. Leg die Zupfhand über das Schallloch: <b class="pc">Daumen (p)</b> an die D-Saite, <b class="ic">Zeigefinger (i)</b> an G, <b class="mc">Mittelfinger (m)</b> an H, <b class="ac">Ringfinger (a)</b> an die hohe e. Jeder Finger besitzt genau eine Saite. Zupf jede dreimal: Der Daumen schlägt Richtung Boden, die Finger ziehen zur Handfläche.' },
-    { id: 's1b', lead: 'Roll p, i, m, a gleichmäßig ab, zwei Takte lang. Zupf, wenn die Perle ihren Finger erreicht.', type: 'tempo', title: 'Abrollen', parts: [P('open | open', { pat: ['p', 'i', 'm', 'a'], step: 2 })], bpm: 50,
-      text: '<b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ac">a</b>, vier gleich lange Schritte, immer wieder. Die Hand bleibt ruhig, nur die Finger arbeiten. Zwei Takte in Achteln.' }
+  { time: '04:40', name: L('Aufsetzen', 'Settling In'), quests: [
+    { id: 's1a', lead: L('Zupf die vier Saiten je dreimal, zuerst mit dem Daumen die D-Saite. Lass dir Zeit.', 'Pluck each of the four strings three times, thumb on the D string first. Take your time.'), type: 'free', title: L('Vier Finger, vier Saiten', 'Four fingers, four strings'), parts: [P('open', { pat: ['p', 'i', 'm', 'a'], step: 4 })], bpm: 60,
+      text: L('Kapo in den 3. Bund, alle Saiten leer. Leg die Zupfhand über das Schallloch: <b class="pc">Daumen (p)</b> an die D-Saite, <b class="ic">Zeigefinger (i)</b> an G, <b class="mc">Mittelfinger (m)</b> an H, <b class="ac">Ringfinger (a)</b> an die hohe e. Jeder Finger besitzt genau eine Saite. Zupf jede dreimal: Der Daumen schlägt Richtung Boden, die Finger ziehen zur Handfläche.',
+        'Capo on the 3rd fret, all strings open. Rest your picking hand over the soundhole: <b class="pc">thumb (p)</b> on the D string, <b class="ic">index finger (i)</b> on G, <b class="mc">middle finger (m)</b> on B, <b class="ac">ring finger (a)</b> on the high E. Each finger owns exactly one string. Pluck each one three times: the thumb strokes down towards the floor, the fingers pull in towards the palm.') },
+    { id: 's1b', lead: L('Roll p, i, m, a gleichmäßig ab, zwei Takte lang. Zupf, wenn die Perle ihren Finger erreicht.', 'Roll p, i, m, a evenly for two bars. Pluck when the pearl reaches its finger.'), type: 'tempo', title: L('Abrollen', 'The roll'), parts: [P('open | open', { pat: ['p', 'i', 'm', 'a'], step: 2 })], bpm: 50,
+      text: L('<b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ac">a</b>, vier gleich lange Schritte, immer wieder. Die Hand bleibt ruhig, nur die Finger arbeiten. Zwei Takte in Achteln.',
+        '<b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ac">a</b>, four even steps, over and over. The hand stays still, only the fingers move. Two bars of eighth notes.') }
   ] },
-  { time: '05:10', name: 'Das Muster', quests: [
-    { id: 's2a', lead: 'Spiel das Muster Ton für Ton. Es wartet auf dich.', type: 'step', title: 'Acht Schritte', parts: [P('open | open')], bpm: 44,
-      text: 'Die ganze Strophe steckt in acht Anschlägen: <b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ic">i</b> · <b class="ac">a</b> <b class="mc">m</b> <b class="ic">i</b> <b class="mc">m</b>. Der Zeigefinger kehrt dreimal zurück, er ist dein Anker. Hier läuft keine Zeit, das Muster wartet auf dich. Viermal sauber durch.' },
-    { id: 's2b', lead: 'Dasselbe Muster, jetzt im Tempo. Lieber langsam und gleichmäßig.', type: 'tempo', title: 'Im Puls', parts: [P('open | open')], bpm: 44,
-      text: 'Jetzt läuft die Zeit. Der Daumen fällt auf die Zählzeit, der Ringfinger genau in die Mitte dazwischen. Lieber langsam und gleichmäßig als schnell und holprig.' },
-    { id: 's2c', lead: 'Vier Takte bei 60, ohne auf die eigene Hand zu schauen.', type: 'tempo', title: 'Ohne Hinsehen', parts: [P('open | open | open | open')], bpm: 60,
-      text: 'Schau auf die Perlen oder schließ die Augen, nur nicht auf die eigene Hand. Wenn vier Takte bei 60 BPM gleichmäßig laufen, sitzt das Muster im Körper.' }
+  { time: '05:10', name: L('Das Muster', 'The Pattern'), quests: [
+    { id: 's2a', lead: L('Spiel das Muster Ton für Ton. Es wartet auf dich.', 'Play the pattern note by note. It waits for you.'), type: 'step', title: L('Acht Schritte', 'Eight steps'), parts: [P('open | open')], bpm: 44,
+      text: L('Die ganze Strophe steckt in acht Anschlägen: <b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ic">i</b> · <b class="ac">a</b> <b class="mc">m</b> <b class="ic">i</b> <b class="mc">m</b>. Der Zeigefinger kehrt dreimal zurück, er ist dein Anker. Hier läuft keine Zeit, das Muster wartet auf dich. Viermal sauber durch.',
+        'The whole verse comes down to eight plucks: <b class="pc">p</b> <b class="ic">i</b> <b class="mc">m</b> <b class="ic">i</b> · <b class="ac">a</b> <b class="mc">m</b> <b class="ic">i</b> <b class="mc">m</b>. The index finger comes back three times; it is your anchor. No clock is running here, the pattern waits for you. Four clean times through.') },
+    { id: 's2b', lead: L('Dasselbe Muster, jetzt im Tempo. Lieber langsam und gleichmäßig.', 'The same pattern, now in time. Slow and even is what counts.'), type: 'tempo', title: L('Im Puls', 'In time'), parts: [P('open | open')], bpm: 44,
+      text: L('Jetzt läuft die Zeit. Der Daumen fällt auf die Zählzeit, der Ringfinger genau in die Mitte dazwischen. Lieber langsam und gleichmäßig als schnell und holprig.',
+        'Now the clock is running. The thumb lands on beats 1 and 3, the ring finger exactly halfway between, on 2 and 4. Better slow and even than fast and bumpy.') },
+    { id: 's2c', lead: L('Vier Takte bei 60, ohne auf die eigene Hand zu schauen.', 'Four bars at 60, without looking at your own hand.'), type: 'tempo', title: L('Ohne Hinsehen', 'Without looking'), parts: [P('open | open | open | open')], bpm: 60,
+      text: L('Schau auf die Perlen oder schließ die Augen, nur nicht auf die eigene Hand. Wenn vier Takte bei 60 BPM gleichmäßig laufen, sitzt das Muster im Körper.',
+        'Watch the pearls or close your eyes, just not your own hand. Once four bars run evenly at 60 BPM, the pattern has settled into your fingers.') }
   ] },
-  { time: '05:40', name: 'Zwei Griffe', quests: [
-    { id: 's3a', lead: 'Greif Dsus2, dann Dmaj7. Die Zupfhand spielt weiter dasselbe Muster.', type: 'step', title: 'Dsus2 und Dmaj7', parts: [P(INTRO)], bpm: 44,
-      text: 'Die Zupfhand macht exakt dasselbe wie eben. Neu ist die Greifhand, alle Bünde zählen ab Kapo: <b>Dsus2</b> mit Zeigefinger auf G im 2. Bund und Ringfinger auf H im 3. Bund. Für <b>Dmaj7</b> legt sich der Zeigefinger flach über G, H und e im 2. Bund, der Ringfinger hebt ab.' },
-    { id: 's3b', lead: 'Wechsle mitten im Takt von Dsus2 zu Dmaj7, auf der 3.', type: 'tempo', title: 'Halbe Takte', parts: [P(INTRO)], bpm: 50,
-      text: 'Der Wechsel passiert mitten im Takt, auf der 3. Greif um, während der letzte Ton noch klingt. Die Zupfhand wartet nicht auf die Greifhand.' },
-    { id: 's3c', lead: 'Das Intro des Songs: vier Takte am Stück.', type: 'tempo', title: 'Das Intro', parts: [P(INTRO)], reps: 2, bpm: 66,
-      text: 'Das ist das Intro des Songs: Dsus2, Dmaj7, wieder und wieder. Vier Takte am Stück, ohne dass der Puls stolpert.' }
+  { time: '05:40', name: L('Zwei Griffe', 'Two Chords'), quests: [
+    { id: 's3a', lead: L('Greif Dsus2, dann Dmaj7. Die Zupfhand spielt weiter dasselbe Muster.', 'Fret Dsus2, then Dmaj7. The picking hand keeps playing the same pattern.'), type: 'step', title: L('Dsus2 und Dmaj7', 'Dsus2 and Dmaj7'), parts: [P(INTRO)], bpm: 44,
+      text: L('Die Zupfhand macht exakt dasselbe wie eben. Neu ist die Greifhand, alle Bünde zählen ab Kapo: <b>Dsus2</b> mit Zeigefinger auf G im 2. Bund und Ringfinger auf H im 3. Bund. Für <b>Dmaj7</b> legt sich der Zeigefinger flach über G, H und e im 2. Bund, der Ringfinger hebt ab.',
+        'The picking hand does exactly what it did before. The fretting hand is new, and all frets are counted from the capo: <b>Dsus2</b> with the index finger on G at the 2nd fret and the ring finger on B at the 3rd fret. For <b>Dmaj7</b>, lay the index finger flat across G, B and high E at the 2nd fret and lift the ring finger.') },
+    { id: 's3b', lead: L('Wechsle mitten im Takt von Dsus2 zu Dmaj7, auf der 3.', 'Change from Dsus2 to Dmaj7 in the middle of the bar, on beat 3.'), type: 'tempo', title: L('Halbe Takte', 'Half bars'), parts: [P(INTRO)], bpm: 50,
+      text: L('Der Wechsel passiert mitten im Takt, auf der 3. Greif um, während der letzte Ton noch klingt. Die Zupfhand wartet nicht auf die Greifhand.',
+        'The change happens in the middle of the bar, on beat 3. Move your fingers while the last note is still ringing. The picking hand does not wait for the fretting hand.') },
+    { id: 's3c', lead: L('Das Intro des Songs: vier Takte am Stück.', 'The intro of the song: four bars in one go.'), type: 'tempo', title: L('Das Intro', 'The intro'), parts: [P(INTRO)], reps: 2, bpm: 66,
+      text: L('Das ist das Intro des Songs: Dsus2, Dmaj7, wieder und wieder. Vier Takte am Stück, ohne dass der Puls stolpert.',
+        'This is the intro of the song: Dsus2, Dmaj7, again and again. Four bars in one go, without the pulse stumbling.') }
   ] },
-  { time: '06:10', name: 'Der Sprung', quests: [
-    { id: 's4a', lead: 'Für G und A7 rutscht die Zupfhand eine Saite Richtung Bass.', type: 'step', title: 'Eine Saite Richtung Bass', parts: [P(PRE)], bpm: 44,
-      text: 'Bei <b>G</b> und <b>A7</b> wandert die ganze Zupfhand eine Saite Richtung Bass: i, m, a zupfen jetzt D, G, H. Der <b class="pc">Daumen</b> holt den Grundton, die tiefe E-Saite im 3. Bund bei G, die leere A-Saite bei A7. Das Fingermuster bleibt gleich.' },
-    { id: 's4b', lead: 'Die Strophe: zweimal Dsus2 Dmaj7, ein Takt G, zurück.', type: 'tempo', title: 'Die Strophe', parts: [P(VERSE)], bpm: 56,
-      text: 'Dsus2 Dmaj7, noch einmal, dann ein ganzer Takt G und zurück. Achte auf den <b class="pc">Daumen</b>: Vor dem G-Takt springt er zwei Saiten, die Hand rutscht mit.' },
-    { id: 's4c', lead: 'Strophe, dann G und A7 je einen Takt.', type: 'tempo', title: 'Strophe und Pre-Chorus', parts: [P(VERSE), P(PRE)], bpm: 70,
-      text: 'Nach der Strophe folgen G und A7, je ein ganzer Takt. Das A7 baut Spannung auf, direkt danach käme der Refrain.' }
+  { time: '06:10', name: L('Der Sprung', 'The Jump'), quests: [
+    { id: 's4a', lead: L('Für G und A7 rutscht die Zupfhand eine Saite Richtung Bass.', 'For G and A7 the picking hand shifts one string towards the bass.'), type: 'step', title: L('Eine Saite Richtung Bass', 'One string towards the bass'), parts: [P(PRE)], bpm: 44,
+      text: L('Bei <b>G</b> und <b>A7</b> wandert die ganze Zupfhand eine Saite Richtung Bass: i, m, a zupfen jetzt D, G, H. Der <b class="pc">Daumen</b> holt den Grundton, die tiefe E-Saite im 3. Bund bei G, die leere A-Saite bei A7. Das Fingermuster bleibt gleich.',
+        'For <b>G</b> and <b>A7</b> the whole picking hand moves one string towards the bass: i, m, a now pluck D, G, B. The <b class="pc">thumb</b> takes the root note: the low E string at the 3rd fret for G, the open A string for A7. The finger pattern stays the same.') },
+    { id: 's4b', lead: L('Die Strophe: zweimal Dsus2 Dmaj7, ein Takt G, zurück.', 'The verse: Dsus2 Dmaj7 twice, one bar of G, and back.'), type: 'tempo', title: L('Die Strophe', 'The verse'), parts: [P(VERSE)], bpm: 56,
+      text: L('Dsus2 Dmaj7, noch einmal, dann ein ganzer Takt G und zurück. Achte auf den <b class="pc">Daumen</b>: Vor dem G-Takt springt er zwei Saiten, die Hand rutscht mit.',
+        'Dsus2 Dmaj7, once more, then a full bar of G and back. Watch the <b class="pc">thumb</b>: before the G bar it jumps two strings, and the hand shifts with it.') },
+    { id: 's4c', lead: L('Strophe, dann G und A7 je einen Takt.', 'The verse, then one bar each of G and A7.'), type: 'tempo', title: L('Strophe und Pre-Chorus', 'Verse and pre-chorus'), parts: [P(VERSE), P(PRE)], bpm: 70,
+      text: L('Nach der Strophe folgen G und A7, je ein ganzer Takt. Das A7 baut Spannung auf, direkt danach käme der Refrain.',
+        'After the verse come G and A7, a full bar each. The A7 builds tension; the chorus would follow right after it.') }
   ] },
-  { time: '06:40', name: 'Das Pendel', quests: [
-    { id: 's5a', lead: 'Schlag Em in Achteln abwärts. Dazwischen pendelt die Hand weiter.', type: 'tempo', title: 'Pendeln', parts: [ST('Em | Em', { pat: 'D-D-D-D-D-D-D-D-' })], bpm: 60,
-      text: 'Im Refrain wird geschlagen. Die Hand pendelt in Sechzehnteln: runter auf Zahl und „+“, hoch auf „e“ und „a“. Sie pendelt immer, auch wenn sie keine Saite trifft. Zum Start: Abschläge auf jeder Achtel, Griff Em.' },
-    { id: 's5b', lead: 'Das Schlagmuster auf Em. Bei jedem Punkt schwingt die Hand, ohne zu treffen.', type: 'tempo', title: 'Das Schlagmuster', parts: [ST('Em | Em')], bpm: 60,
-      text: 'Ab, Ab, Ab, Ab-Auf-Ab-Auf-Ab, Ab, Ab-Auf. Jeder Punkt in der Zeile ist ein Luftschlag: Die Hand bewegt sich weiter, trifft aber nicht. Zwei Takte auf Em.' },
-    { id: 's5c', lead: 'Em G, dann D A. Der Wechsel kommt auf dem markierten Schlag.', type: 'tempo', title: 'Der Refrain', parts: [ST(CHORUS)], reps: 2, bpm: 66,
-      text: 'Em G, dann D A. Der zweite Griff kommt nicht auf der 3, sondern einen Abschlag später, auf dem markierten Schlag („3 +“). Diese kleine Verspätung gibt dem Refrain seinen Zug.' }
+  { time: '06:40', name: L('Das Pendel', 'The Pendulum'), quests: [
+    { id: 's5a', lead: L('Schlag Em in Achteln abwärts. Dazwischen pendelt die Hand weiter.', 'Strum Em in eighth-note downstrokes. In between, the hand keeps swinging.'), type: 'tempo', title: L('Pendeln', 'Keep swinging'), parts: [ST('Em | Em', { pat: 'D-D-D-D-D-D-D-D-' })], bpm: 60,
+      text: L('Im Refrain wird geschlagen. Die Hand pendelt in Sechzehnteln: runter auf Zahl und „+“, hoch auf „e“ und „a“. Sie pendelt immer, auch wenn sie keine Saite trifft. Zum Start: Abschläge auf jeder Achtel, Griff Em.',
+        'The chorus is strummed. The hand swings in sixteenth notes: down on the number and on “&amp;”, up on “e” and “a”. It never stops swinging, even when it does not touch a string. To start: downstrokes on every eighth note, on an Em chord.') },
+    { id: 's5b', lead: L('Das Schlagmuster auf Em. Bei jedem Punkt schwingt die Hand, ohne zu treffen.', 'The strumming pattern on Em. At each dot the hand swings without touching the strings.'), type: 'tempo', title: L('Das Schlagmuster', 'The strumming pattern'), parts: [ST('Em | Em')], bpm: 60,
+      text: L('Ab, Ab, Ab, Ab-Auf-Ab-Auf-Ab, Ab, Ab-Auf. Jeder Punkt in der Zeile ist ein Luftschlag: Die Hand bewegt sich weiter, trifft aber nicht. Zwei Takte auf Em.',
+        'Down, down, down, down-up-down-up-down, down, down-up. Every dot in the row is an air stroke (a ghost strum): the hand keeps moving but does not touch the strings. Two bars on Em.') },
+    { id: 's5c', lead: L('Em G, dann D A. Der Wechsel kommt auf dem markierten Schlag.', 'Em G, then D A. The change comes on the marked strum.'), type: 'tempo', title: L('Der Refrain', 'The chorus'), parts: [ST(CHORUS)], reps: 2, bpm: 66,
+      text: L('Em G, dann D A. Der zweite Griff kommt nicht auf der 3, sondern einen Abschlag später, auf dem markierten Schlag („3 +“). Diese kleine Verspätung gibt dem Refrain seinen Zug.',
+        'Em G, then D A. The second chord does not come on beat 3 but one downstroke later, on the marked strum (“3 &amp;”). That small delay gives the chorus its drive.') }
   ] },
-  { time: '07:00', name: 'Goldene Stunde', quests: [
-    { id: 's6a', lead: 'Alles am Stück: Intro, Strophe, Pre-Chorus, Refrain.', type: 'tempo', title: 'Durchlauf', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 70,
-      text: 'Intro, Strophe, Pre-Chorus, Refrain am Stück. Beim Übergang in den Refrain löst sich die Zupfhand von den Saiten und beginnt zu pendeln.' },
-    { id: 's6b', lead: 'Der ganze Durchlauf im Tempo der Aufnahme.', type: 'tempo', title: 'Originaltempo', parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 81,
-      text: '81 BPM, das Tempo der Aufnahme. Wenn das sitzt: Video starten und mitspielen. Die Sonne ist dann oben.' }
+  { time: '07:00', name: L('Goldene Stunde', 'Golden Hour'), quests: [
+    { id: 's6a', lead: L('Alles am Stück: Intro, Strophe, Pre-Chorus, Refrain.', 'Everything in one go: intro, verse, pre-chorus, chorus.'), type: 'tempo', title: L('Durchlauf', 'Run-through'), parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 70,
+      text: L('Intro, Strophe, Pre-Chorus, Refrain am Stück. Beim Übergang in den Refrain löst sich die Zupfhand von den Saiten und beginnt zu pendeln.',
+        'Intro, verse, pre-chorus and chorus in one go. Going into the chorus, the picking hand lets go of the strings and starts to swing.') },
+    { id: 's6b', lead: L('Der ganze Durchlauf im Tempo der Aufnahme.', 'The whole run-through at the tempo of the recording.'), type: 'tempo', title: L('Originaltempo', 'Original tempo'), parts: [P(INTRO), P(VERSE), P(PRE), ST(CHORUS), ST(CHORUS)], bpm: 81,
+      text: L('81 BPM, das Tempo der Aufnahme. Wenn das sitzt: Video starten und mitspielen. Die Sonne ist dann oben.',
+        '81 BPM, the tempo of the recording. Once that feels secure, start the video and play along. By then the sun is up.') }
   ] }
 ];
 const ALLQ = STAGES.flatMap(s => s.quests);
@@ -866,26 +957,26 @@ const doneCount = () => ALLQ.filter(q => store.done[q.id]).length;
 
 function renderStrip() {
   const st = $('#strip');
-  st.innerHTML = '<span class="lbl">Etappen</span>' + STAGES.map((s, i) => { const n = s.quests.filter(x => store.done[x.id]).length, all = n === s.quests.length;
-    return `<button class="node" data-i="${i}" aria-current="${i === S.si}" aria-label="Etappe ${i + 1}: ${s.name}, ${n} von ${s.quests.length} Aufgaben geschafft"><b>${s.time}</b><span>${s.name}</span><em class="${all ? 'all' : ''}">${all ? '✓' : n + '/' + s.quests.length}</em></button>`; }).join('');
+  st.innerHTML = `<span class="lbl">${L('Etappen', 'Stages')}</span>` + STAGES.map((s, i) => { const n = s.quests.filter(x => store.done[x.id]).length, all = n === s.quests.length;
+    return `<button class="node" data-i="${i}" aria-current="${i === S.si}" aria-label="${L(`Etappe ${i + 1}: ${s.name}, ${n} von ${s.quests.length} Aufgaben geschafft`, `Stage ${i + 1}: ${s.name}, ${n} of ${s.quests.length} exercises done`)}"><b>${s.time}</b><span>${s.name}</span><em class="${all ? 'all' : ''}">${all ? '✓' : n + '/' + s.quests.length}</em></button>`; }).join('');
   const cur = $('[aria-current="true"]', st); if (cur) st.scrollLeft = cur.offsetLeft - (st.clientWidth - cur.offsetWidth) / 2;   // keep the current stage in view on a phone
-  $('#prog').textContent = `${doneCount()} von ${ALLQ.length} geschafft`;
+  $('#prog').innerHTML = L(`${doneCount()} von ${ALLQ.length}<span class="w"> geschafft</span>`, `${doneCount()} of ${ALLQ.length}<span class="w"> done</span>`);   // .w steps aside on a phone
 }
 function renderTask() {
   const st = STAGES[S.si], q = S.quest, i = ALLQ.indexOf(q);
-  $('#qtabs').innerHTML = st.quests.map((x, k) => `<button data-q="${k}" aria-current="${k === S.qi}" aria-label="Aufgabe ${k + 1}: ${x.title}${store.done[x.id] ? ', geschafft' : ''}">Aufgabe ${k + 1}${store.done[x.id] ? '<i>✓</i>' : ''}</button>`).join('');
+  $('#qtabs').innerHTML = st.quests.map((x, k) => `<button data-q="${k}" aria-current="${k === S.qi}" aria-label="${L('Aufgabe', 'Exercise')} ${k + 1}: ${x.title}${store.done[x.id] ? L(', geschafft', ', done') : ''}">${L('Aufgabe', 'Exercise')} ${k + 1}${store.done[x.id] ? '<i>✓</i>' : ''}</button>`).join('');
   $('#qtitle').textContent = q.title; $('#qlead').textContent = q.lead; $('#qtext').innerHTML = q.text;
   const bars = S.chart.slots / 16, best = store.best[q.id];
-  let g = q.type === 'free' ? 'Ziel: jede der vier Saiten dreimal'
-    : q.type === 'step' ? `Ziel: ${S.chart.ev.length} Töne ohne Zeitdruck, höchstens 2 Fehlgriffe`
-    : `Ziel: ${bars} Takte bei mindestens <b>${q.bpm} BPM</b>, ${S.mode === 'mic' ? 72 : 85} % getroffen`;
-  if (q.type === 'tempo' && S.bpm < q.bpm) g = `Übungstempo: Die Aufgabe zählt ab <b>${q.bpm} BPM</b>.`;
+  let g = q.type === 'free' ? L('Ziel: jede der vier Saiten dreimal', 'Goal: each of the four strings three times')
+    : q.type === 'step' ? L(`Ziel: ${S.chart.ev.length} Töne ohne Zeitdruck, höchstens 2 Fehlgriffe`, `Goal: ${S.chart.ev.length} notes with no time pressure, 2 slips at most`)
+    : L(`Ziel: ${bars} Takte bei mindestens <b>${q.bpm} BPM</b>, ${S.mode === 'mic' ? 72 : 85} % getroffen`, `Goal: ${bars} bars at <b>${q.bpm} BPM</b> or faster, ${S.mode === 'mic' ? 72 : 85}% hit`);
+  if (q.type === 'tempo' && S.bpm < q.bpm) g = L(`Übungstempo: Die Aufgabe zählt ab <b>${q.bpm} BPM</b>.`, `Practice tempo: the exercise counts from <b>${q.bpm} BPM</b>.`);
   $('#goal').innerHTML = g;
-  $('#tempoLabel').textContent = best ? `Tempo · dein sauberes Tempo: ${best} BPM` : 'Tempo';
+  $('#tempoLabel').textContent = best ? L(`Tempo · dein sauberes Tempo: ${best} BPM`, `Tempo · your clean tempo: ${best} BPM`) : 'Tempo';
 }
 function chordSVG(ck) {
   const c = CH[ck]; let h = '<svg viewBox="0 0 84 92" aria-hidden="true">';
-  h += '<rect x="11" y="17" width="62" height="4" rx="1" fill="#f4ecdc"/><text x="80" y="13" font-size="7" text-anchor="end" fill="rgba(244,236,220,.5)" font-family="ui-monospace,monospace">Kapo 3</text>';
+  h += '<rect x="11" y="17" width="62" height="4" rx="1" fill="#f4ecdc"/><text x="80" y="13" font-size="7" text-anchor="end" fill="rgba(244,236,220,.5)" font-family="ui-monospace,monospace">' + L('Kapo 3', 'Capo 3') + '</text>';
   for (let f = 1; f <= 4; f++) h += `<line x1="12" x2="72" y1="${19 + f * 17}" y2="${19 + f * 17}" stroke="rgba(244,236,220,.25)"/>`;
   for (let s = 0; s < 6; s++) {
     const x = 12 + s * 12, fr = c.f[s];
@@ -898,7 +989,7 @@ function chordSVG(ck) {
 function renderChord() {
   const c = S.chart, slot = S.run ? Math.max(0, S.pos) : (c.ev[S.cursor] || c.ev[0]).slot;
   const seg = segAt(c, slot + 0.5), nx = c.segs[c.segs.indexOf(seg) + 1];
-  $('#chName').textContent = seg.chord === 'open' ? 'Leere Saiten' : CH[seg.chord].n;
+  $('#chName').textContent = seg.chord === 'open' ? L('Leere Saiten', 'Open strings') : CH[seg.chord].n;
   $('#chNext').textContent = nx && nx.chord !== seg.chord ? '→ ' + CH[nx.chord].n : '';
   $('#chDia').innerHTML = chordSVG(seg.chord);
 }
@@ -907,11 +998,11 @@ function renderTab() {
   const q = S.quest, c = S.chart, el = $('#tab');
   if (q.type === 'free' && !S.run) {
     // The four cards are the progress display and, without a guitar, the instrument itself.
-    el.innerHTML = `<div class="freegrid${S.mode === 'keys' ? ' keys' : ''}">` + 'pima'.split('').map(f => `<button class="card" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}, ${SNAMES[buildFreeString(f)]}-Saite"><b>${f}</b><span>${FING[f].name}<br>${SNAMES[buildFreeString(f)]}-Saite</span><em>${[0, 1, 2].map(k => `<i class="${S.free[f] > k ? 'on' : ''}"></i>`).join('')}</em>${S.mode === 'keys' ? `<kbd>${FING[f].key}</kbd>` : ''}</button>`).join('') + '</div>';
+    el.innerHTML = `<div class="freegrid${S.mode === 'keys' ? ' keys' : ''}">` + 'pima'.split('').map(f => `<button class="card" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}, ${sname(buildFreeString(f))}"><b>${f}</b><span>${FING[f].name}<br>${sname(buildFreeString(f))}</span><em>${[0, 1, 2].map(k => `<i class="${S.free[f] > k ? 'on' : ''}"></i>`).join('')}</em>${S.mode === 'keys' ? `<kbd>${FING[f].key}</kbd>` : ''}</button>`).join('') + '</div>';
     return;
   }
   const win = S.win, ws = S.winStart, W = LEFT + win * SW + 6, strum = segAt(c, ws).kind === 'strum';
-  let h = `<svg viewBox="0 0 ${W} 170" role="img" aria-label="Tabulatur des aktuellen Takts">`;
+  let h = `<svg viewBox="0 0 ${W} 170" role="img" aria-label="${L('Tabulatur des aktuellen Takts', 'Tab of the current bar')}">`;
   for (let b = 0; b < win / 4; b += 2) h += `<rect class="beat" x="${LEFT + b * 4 * SW}" y="24" width="${4 * SW}" height="126" rx="6"/>`;
   if (strum) h += `<line class="str" x1="${LEFT}" x2="${W - 6}" y1="84" y2="84"/>`;
   else for (let r = 0; r < 6; r++) h += `<line class="str" x1="${LEFT}" x2="${W - 6}" y1="${Y0 + r * DY}" y2="${Y0 + r * DY}"/><text class="sn" x="6" y="${Y0 + r * DY + 3.5}">${SNAMES[5 - r]}</text>`;
@@ -949,7 +1040,7 @@ function renderPads() {
   $('#chBox').hidden = free;
   el.className = 'pads' + (strum ? ' strum' : '');
   el.innerHTML = strum
-    ? `<button class="pad" data-dir="D" style="--c:var(--down)"><b>↓ Ab</b><kbd>Leertaste · J · ↓</kbd></button><button class="pad" data-dir="U" style="--c:var(--up)"><b>↑ Auf</b><kbd>K · ↑</kbd></button>`
+    ? `<button class="pad" data-dir="D" style="--c:var(--down)"><b>${L('↓ Ab', '↓ Down')}</b><kbd>${L('Leertaste', 'Space')} · J · ↓</kbd></button><button class="pad" data-dir="U" style="--c:var(--up)"><b>${L('↑ Auf', '↑ Up')}</b><kbd>K · ↑</kbd></button>`
     : 'pima'.split('').map(f => `<button class="pad" data-f="${f}" style="--c:${FING[f].color}" aria-label="${FING[f].name}"><b>${f}</b><kbd>${FING[f].key}</kbd></button>`).join('');
 }
 // The deck keeps one height for all quests, so the stage does not jump when the task changes.
@@ -978,38 +1069,39 @@ function renderAct() {
   const ph = S.phase = phase(), q = S.quest, c = S.chart, mic = S.mode === 'mic', B = (act, label, primary) => `<button class="btn${primary ? ' primary' : ''}" data-act="${act}">${label}</button>`;
   $('#app').dataset.phase = ph; $('#app').classList.toggle('busy', ph === 'demo' || ph === 'count' || ph === 'run');
   $('#setup').hidden = ph === 'result'; $('#tempoRow').hidden = q.type !== 'tempo' || ph === 'ask';
-  $('#setup').classList.toggle('ask', ph === 'ask'); $('#modeLabel').textContent = ph === 'ask' ? 'Womit spielst du?' : 'Ich spiele mit'; $('#keysLabel').textContent = coarse ? 'Tippen' : 'Tasten';
+  $('#setup').classList.toggle('ask', ph === 'ask'); $('#modeLabel').textContent = ph === 'ask' ? L('Womit spielst du?', 'What are you playing with?') : L('Ich spiele mit', 'I’m playing with'); $('#keysLabel').textContent = coarse ? L('Tippen', 'Touch') : L('Tasten', 'Keys');
   $('#bpm').textContent = S.bpm;
-  $('#clickTog').setAttribute('aria-pressed', store.click); $('#clickTog').textContent = store.click ? 'Metronom an' : 'Metronom aus';
+  $('#clickTog').setAttribute('aria-pressed', store.click); $('#clickTog').textContent = store.click ? L('Metronom an', 'Metronome on') : L('Metronom aus', 'Metronome off');
   $$('#modes button').forEach(b => b.setAttribute('aria-pressed', ph !== 'ask' && b.dataset.mode === S.mode));
   let h;
-  if (ph === 'ask') h = `<p class="fine">Mit Gitarre hört die App über das Mikrofon zu. Der Ton bleibt in deinem Gerät. Ohne Gitarre übst du das Muster mit ${coarse ? 'Tippen' : 'der Tastatur'}. Du kannst jederzeit wechseln.</p>`;
+  if (ph === 'ask') h = `<p class="fine">${L(`Mit Gitarre hört die App über das Mikrofon zu. Der Ton bleibt in deinem Gerät. Ohne Gitarre übst du das Muster mit ${coarse ? 'Tippen' : 'der Tastatur'}. Du kannst jederzeit wechseln.`, `With a guitar, the app listens through the microphone. The sound stays on your device. Without a guitar, you learn the pattern ${coarse ? 'by tapping' : 'on the keyboard'}. You can switch at any time.`)}</p>`;
   else if (ph === 'free') { const n = 'pima'.split('').reduce((a, f) => a + S.free[f], 0);
-    h = `<p class="ready live">${mic ? 'Du kannst sofort zupfen. Jeder erkannte Ton zählt.' : coarse ? 'Du kannst sofort loslegen: Tippe die Felder.' : 'Du kannst sofort loslegen: Tippe die Felder oder nimm Leertaste, J, K, L.'}</p><div class="row"><span class="prog">${n} von 12</span>${B('demo', 'Vorspielen')}</div>`; }
-  else if (ph === 'step') h = `<p class="ready live">Kein Start nötig. Das Muster wartet auf deinen nächsten Ton.</p><div class="row"><span class="prog">Ton ${Math.min(S.cursor + 1, c.ev.length)} von ${c.ev.length}${S.wrong ? ` · ${S.wrong} Fehlgriff${S.wrong > 1 ? 'e' : ''}` : ''}</span>${B('demo', 'Vorspielen')}</div>`;
-  else if (ph === 'idle') h = `<div class="row">${B('demo', 'Vorspielen')}${B('start', 'Übung starten', 1)}</div>`;
-  else if (ph === 'count') h = `<div class="row">${B('stop', 'Abbrechen')}<p class="ready">Einzählen. Nach der 4 spielst du.</p></div>`;
-  else if (ph === 'run') h = `<div class="row">${B('stop', 'Stopp')}<p class="ready">Jetzt spielen.</p></div>`;
-  else if (ph === 'demo') h = `<div class="row">${B('stop', 'Beispiel stoppen')}<p class="ready">Es zählt nichts. Schau auf die Hand.</p></div>`;
+    h = `<p class="ready live">${mic ? L('Du kannst sofort zupfen. Jeder erkannte Ton zählt.', 'You can start plucking right away. Every note the app hears counts.') : coarse ? L('Du kannst sofort loslegen: Tippe die Felder.', 'You can start right away: tap the cards.') : L('Du kannst sofort loslegen: Tippe die Felder oder nimm Leertaste, J, K, L.', 'You can start right away: tap the cards or use Space, J, K, L.')}</p><div class="row"><span class="prog">${n} ${L('von', 'of')} 12</span>${B('demo', L('Vorspielen', 'Play demo'))}</div>`; }
+  else if (ph === 'step') h = `<p class="ready live">${L('Kein Start nötig. Das Muster wartet auf deinen nächsten Ton.', 'No need to press start. The pattern waits for your next note.')}</p><div class="row"><span class="prog">${L('Ton', 'Note')} ${Math.min(S.cursor + 1, c.ev.length)} ${L('von', 'of')} ${c.ev.length}${S.wrong ? L(` · ${S.wrong} Fehlgriff${S.wrong > 1 ? 'e' : ''}`, ` · ${S.wrong} slip${S.wrong > 1 ? 's' : ''}`) : ''}</span>${B('demo', L('Vorspielen', 'Play demo'))}</div>`;
+  else if (ph === 'idle') h = `<div class="row">${B('demo', L('Vorspielen', 'Play demo'))}${B('start', L('Übung starten', 'Start exercise'), 1)}</div>`;
+  else if (ph === 'count') h = `<div class="row">${B('stop', L('Abbrechen', 'Cancel'))}<p class="ready">${L('Einzählen. Nach der 4 spielst du.', 'Count-in. You play after the 4.')}</p></div>`;
+  else if (ph === 'run') h = `<div class="row">${B('stop', L('Stopp', 'Stop'))}<p class="ready">${L('Jetzt spielen.', 'Play now.')}</p></div>`;
+  else if (ph === 'demo') h = `<div class="row">${B('stop', L('Beispiel stoppen', 'Stop demo'))}<p class="ready">${L('Es zählt nichts. Schau auf die Hand.', 'Nothing counts here. Watch the hand.')}</p></div>`;
   else { const r = S.result;
-    h = `<div class="res"><div class="big${r.pass ? ' pass' : ''}">${r.big}</div><div class="txt">${r.txt}</div></div><div class="row">${B('again', 'Noch einmal', !(r.pass && r.next))}${r.faster ? B('faster', `Schneller · ${Math.min(100, S.bpm + 4)} BPM`) : ''}${r.pass && r.next ? B('next', 'Nächste Aufgabe', 1) : ''}</div>`; }
+    h = `<div class="res"><div class="big${r.pass ? ' pass' : ''}">${r.big}</div><div class="txt">${r.txt}</div></div><div class="row">${B('again', L('Noch einmal', 'Once more'), !(r.pass && r.next))}${r.faster ? B('faster', `${L('Schneller', 'Faster')} · ${Math.min(100, S.bpm + 4)} BPM`) : ''}${r.pass && r.next ? B('next', L('Nächste Aufgabe', 'Next exercise'), 1) : ''}</div>`; }
   $('#act').innerHTML = h;
-  const bn = $('#banner'), bt = ph === 'demo' ? 'Beispiel · die App spielt' : ph === 'count' ? 'Einzählen · nach der 4 spielst du' : ph === 'run' ? 'Jetzt du' : '';
+  const bn = $('#banner'), bt = ph === 'demo' ? L('Beispiel · die App spielt', 'Demo · the app is playing') : ph === 'count' ? L('Einzählen · nach der 4 spielst du', 'Count-in · you play after the 4') : ph === 'run' ? L('Jetzt du', 'Your turn') : '';
   if (bt) bn.textContent = bt; bn.classList.toggle('on', !!bt);
   renderNow();
 }
 // The line under the notes: what is due, in words.
 function renderNow() {
   const ph = S.phase, c = S.chart, keys = S.mode === 'keys' && !coarse;
-  const what = e => e.kind === 'pick' ? `<b style="color:${FING[e.finger].color}">${SNAMES[e.string]}-Saite, ${FING[e.finger].name} (${e.finger})</b>${keys ? ` · Taste ${FING[e.finger].key}` : ''}` : `<b>${e.dir === 'D' ? 'Abschlag ↓' : 'Aufschlag ↑'}</b>${keys ? ` · Taste ${e.dir === 'D' ? 'Leertaste' : 'K'}` : ''}`;
+  const KEYW = L('Taste', 'key');
+  const what = e => e.kind === 'pick' ? `<b style="color:${FING[e.finger].color}">${sname(e.string)}, ${L(FING[e.finger].name, FING[e.finger].name.toLowerCase())} (${e.finger})</b>${keys ? ` · ${KEYW} ${FING[e.finger].key}` : ''}` : `<b>${e.dir === 'D' ? L('Abschlag ↓', 'downstroke ↓') : L('Aufschlag ↑', 'upstroke ↑')}</b>${keys ? ` · ${KEYW} ${e.dir === 'D' ? L('Leertaste', 'Space') : 'K'}` : ''}`;
   const bars = c.slots / 16, e = c.ev[S.cursor];
   let t = '', bar = 1;
-  if (ph === 'step' && e) { t = (e.kind === 'strum' ? 'Nächster Schlag: ' : 'Nächster Ton: ') + what(e); bar = Math.floor(e.slot / 16) + 1; }
-  else if (ph === 'idle' || ph === 'count' || ph === 'ask') t = (ph === 'ask' ? 'Los geht es mit: ' : c.ev[0].kind === 'strum' ? 'Erster Schlag: ' : 'Erster Ton: ') + what(c.ev[0]);
-  else if (ph === 'free') t = 'Farbe und Buchstabe zeigen den Finger, der zur Saite gehört.';
-  else if (ph === 'run' || ph === 'demo') { bar = clamp(Math.floor(Math.max(0, S.pos) / 16) + 1, 1, bars); t = S.handKind === 'strum' ? 'Schlag nur bei den Pfeilen. Bei einem Punkt schwingt die Hand weiter.' : 'Zupf, wenn die Perle ihren Finger erreicht.'; }
+  if (ph === 'step' && e) { t = (e.kind === 'strum' ? L('Nächster Schlag: ', 'Next strum: ') : L('Nächster Ton: ', 'Next note: ')) + what(e); bar = Math.floor(e.slot / 16) + 1; }
+  else if (ph === 'idle' || ph === 'count' || ph === 'ask') t = (ph === 'ask' ? L('Los geht es mit: ', 'You start with: ') : c.ev[0].kind === 'strum' ? L('Erster Schlag: ', 'First strum: ') : L('Erster Ton: ', 'First note: ')) + what(c.ev[0]);
+  else if (ph === 'free') t = L('Farbe und Buchstabe zeigen den Finger, der zur Saite gehört.', 'Color and letter show which finger belongs to each string.');
+  else if (ph === 'run' || ph === 'demo') { bar = clamp(Math.floor(Math.max(0, S.pos) / 16) + 1, 1, bars); t = S.handKind === 'strum' ? L('Schlag nur bei den Pfeilen. Bei einem Punkt schwingt die Hand weiter.', 'Strum only on the arrows. At a dot the hand keeps swinging.') : L('Zupf, wenn die Perle ihren Finger erreicht.', 'Pluck when the pearl reaches its finger.'); }
   $('#nowText').innerHTML = t; S.bar = bar;
-  $('#barPos').textContent = S.quest.type === 'free' && !S.run ? '' : `Takt ${bar} von ${bars}`;
+  $('#barPos').textContent = S.quest.type === 'free' && !S.run ? '' : L(`Takt ${bar} von ${bars}`, `Bar ${bar} of ${bars}`);
 }
 function resetChartState() {
   S.chart.ev.forEach(e => { e.state = 0; e.err = 0; e.fx = 0; e.off = 0; });
@@ -1040,7 +1132,7 @@ function syncContext(force) {
 
 /* ───────────── Transport ───────────── */
 function start(demo) {
-  if (!audio()) return toast('Dieser Browser unterstützt kein Web Audio.');
+  if (!audio()) return toast(L('Dieser Browser unterstützt kein Web Audio.', 'This browser does not support Web Audio.'));
   if (S.run) stop(true);
   // A demo must not cost anything: remember where the player stood in a free or step quest.
   S.stash = demo ? { free: Object.assign({}, S.free), cursor: S.cursor, wrong: S.wrong, ev: S.chart.ev.map(e => [e.state, e.off]), result: S.result } : null;
@@ -1129,14 +1221,14 @@ function finish() {
   const acc = S.hits / total, n = S.errs.length, mean = n ? S.errs.reduce((a, b) => a + b, 0) / n : 0;
   const sd = n > 1 ? Math.sqrt(S.errs.reduce((a, b) => a + (b - mean) ** 2, 0) / n) : 0;
   const need = S.mode === 'mic' ? 0.72 : 0.85, slow = S.bpm < q.bpm, pass = acc >= need && !slow;
-  let txt = `<b>${S.hits} von ${total}</b> getroffen bei ${S.bpm} BPM.`;
-  if (n > 3) txt += ` Gleichmäßigkeit ± ${Math.round(sd * 1000)} ms` + (S.mode !== 'mic' && Math.abs(mean) > 0.02 ? `, im Schnitt ${Math.round(Math.abs(mean) * 1000)} ms zu ${mean < 0 ? 'früh' : 'spät'}.` : '.');
+  let txt = L(`<b>${S.hits} von ${total}</b> getroffen bei ${S.bpm} BPM.`, `<b>${S.hits} of ${total}</b> hit at ${S.bpm} BPM.`);
+  if (n > 3) txt += L(` Gleichmäßigkeit ± ${Math.round(sd * 1000)} ms`, ` Timing spread ± ${Math.round(sd * 1000)} ms`) + (S.mode !== 'mic' && Math.abs(mean) > 0.02 ? L(`, im Schnitt ${Math.round(Math.abs(mean) * 1000)} ms zu ${mean < 0 ? 'früh' : 'spät'}.`, `, on average ${Math.round(Math.abs(mean) * 1000)} ms ${mean < 0 ? 'early' : 'late'}.`) : '.');
   txt += offText(c.ev.filter(e => e.off).length);
-  if (pass) txt += ' Aufgabe geschafft.';
-  else if (acc >= need && slow) txt += ` Sauber gespielt. Die Aufgabe zählt ab ${q.bpm} BPM.`;
-  else txt += acc < 0.5 ? ' Nimm das Tempo deutlich zurück, gleichmäßig schlägt schnell.' : ' Fast. Etwas langsamer, dann sitzt es.';
+  if (pass) txt += L(' Aufgabe geschafft.', ' Exercise complete.');
+  else if (acc >= need && slow) txt += L(` Sauber gespielt. Die Aufgabe zählt ab ${q.bpm} BPM.`, ` Cleanly played. The exercise counts from ${q.bpm} BPM.`);
+  else txt += acc < 0.5 ? L(' Nimm das Tempo deutlich zurück, gleichmäßig schlägt schnell.', ' Bring the tempo right down. Steady beats fast.') : L(' Fast. Etwas langsamer, dann sitzt es.', ' Almost. A little slower and you have it.');
   resetChartStateKeepMarks(); syncContext(true);
-  complete(pass, Math.round(acc * 100) + ' %', txt);
+  complete(pass, Math.round(acc * 100) + L(' %', '%'), txt);
 }
 function resetChartStateKeepMarks() { Object.assign(S, { missIdx: 0, animIdx: 0, schedIdx: 0, cursor: 0, pos: 0 }); }
 function complete(pass, big, txt) {
@@ -1145,7 +1237,7 @@ function complete(pass, big, txt) {
     const first = !store.done[q.id]; store.done[q.id] = 1;
     if (q.type === 'tempo') store.best[q.id] = Math.max(store.best[q.id] || 0, S.bpm);
     save(); S.glow = clamp(S.glow + 0.35, 0, 1);
-    if (first && doneCount() === ALLQ.length) toast('Goldene Stunde. Alle 16 Aufgaben gespielt.', 5000);
+    if (first && doneCount() === ALLQ.length) toast(L('Goldene Stunde. Alle 16 Aufgaben gespielt.', 'Golden hour. All 16 exercises played.'), 5000);
   }
   const nxt = ALLQ[ALLQ.indexOf(q) + 1];
   S.result = { pass, big, txt, next: !!nxt, faster: pass && q.type === 'tempo' && S.bpm < 100 };
@@ -1166,7 +1258,7 @@ function freeOn(f, key, inp) {
   if (s3) { s3.hand(f); s3.ring(string, FING[f].color, 1); }
   S.free[f] = Math.min(3, S.free[f] + 1); S.glow = clamp(S.glow + 0.05, 0, 1); renderTab(); renderAct();
   if ('pima'.split('').every(x => S.free[x] >= 3) && !S.freeDone) {
-    S.freeDone = true; setTimeout(() => { complete(true, '4 × 3', 'Jeder Finger kennt jetzt seine Saite. Weiter geht es mit dem Abrollen.'); S.free = { p: 0, i: 0, m: 0, a: 0 }; S.freeDone = false; renderTab(); }, 500);
+    S.freeDone = true; setTimeout(() => { complete(true, '4 × 3', L('Jeder Finger kennt jetzt seine Saite. Weiter geht es mit dem Abrollen.', 'Every finger now knows its string. Next up: the roll.')); S.free = { p: 0, i: 0, m: 0, a: 0 }; S.freeDone = false; renderTab(); }, 500);
   }
 }
 function stepOn(e, key, inp) {
@@ -1180,11 +1272,13 @@ function stepOn(e, key, inp) {
   syncContext(); markNext(); renderAct();
   if (S.cursor >= c.ev.length) {
     const pass = S.wrong <= 2, off = c.ev.filter(x => x.off).length;
-    complete(pass, S.wrong ? S.wrong + ' ×' : 'sauber', (pass ? `Das Muster stimmt${S.wrong ? ', mit ' + S.wrong + ' Fehlgriff' + (S.wrong > 1 ? 'en' : '') : ''}. Als Nächstes läuft die Zeit mit.` : `${S.wrong} Fehlgriffe. Sprich die Finger leise mit: p, i, m, i, a, m, i, m.`) + offText(off));
+    complete(pass, S.wrong ? S.wrong + ' ×' : L('sauber', 'clean'), (pass
+      ? L(`Das Muster stimmt${S.wrong ? ', mit ' + S.wrong + ' Fehlgriff' + (S.wrong > 1 ? 'en' : '') : ''}. Als Nächstes läuft die Zeit mit.`, `The pattern is right${S.wrong ? ', with ' + S.wrong + ' slip' + (S.wrong > 1 ? 's' : '') : ''}. Next, the clock joins in.`)
+      : L(`${S.wrong} Fehlgriffe. Sprich die Finger leise mit: p, i, m, i, a, m, i, m.`, `${S.wrong} slips. Say the fingers quietly as you play: p, i, m, i, a, m, i, m.`)) + offText(off));
     setTimeout(() => { if (S.result && !S.run) { resetChartState(); renderTab(); syncContext(true); markNext(); renderNow(); } }, 900);
   }
 }
-const offText = n => n ? ` ${n === 1 ? 'Ein Ton lag' : n + ' Töne lagen'} auf der richtigen Saite, aber im falschen Bund.` : '';
+const offText = n => n ? L(` ${n === 1 ? 'Ein Ton lag' : n + ' Töne lagen'} auf der richtigen Saite, aber im falschen Bund.`, ` ${n === 1 ? 'One note was' : n + ' notes were'} on the right string but at the wrong fret.`) : '';
 function input(inp) {
   const c = S.chart, q = S.quest, key = true;
   if (S.run) {
@@ -1242,22 +1336,23 @@ function heard(h) {
   say(h, { verdict: 'none' });
 }
 // One line under the level meter: what was heard and what it means.
-const NOTE_DE = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'];
+const NOTE_DE = L(['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'], ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']);   // note names in the page language
+const ORD = ['', '1st', '2nd', '3rd', '4th'], cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 function say(h, m) {
-  const el = $('#micSay'), name = s => SNAMES[s] + '-Saite'; let txt, warn = false;
-  if (h.strum) txt = m.verdict === 'hit' ? 'Schlag ✓' : 'Schlag über mehrere Saiten';
-  else if (m.verdict === 'hit') txt = name(m.string) + ' ✓';
-  else if (m.verdict === 'fret') { txt = `${name(m.string)} ✓ <small>aber ${Math.abs(m.dFret) === 1 ? 'einen Bund' : 'zwei Bünde'} zu ${m.dFret < 0 ? 'tief' : 'hoch'} gegriffen</small>`; warn = true; }
-  else if (m.verdict === 'string') { txt = `${name(m.string)} erkannt. <small>Versuch die ${name(m.e.string)}.</small>`; warn = true; }
+  const el = $('#micSay'), name = sname; let txt, warn = false;
+  if (h.strum) txt = m.verdict === 'hit' ? L('Schlag ✓', 'Strum ✓') : L('Schlag über mehrere Saiten', 'A strum across several strings');
+  else if (m.verdict === 'hit') txt = L(name(m.string), cap(name(m.string))) + ' ✓';
+  else if (m.verdict === 'fret') { txt = L(`${name(m.string)} ✓ <small>aber ${Math.abs(m.dFret) === 1 ? 'einen Bund' : 'zwei Bünde'} zu ${m.dFret < 0 ? 'tief' : 'hoch'} gegriffen</small>`, `${cap(name(m.string))} ✓ <small>but ${Math.abs(m.dFret) === 1 ? 'one fret' : 'two frets'} too ${m.dFret < 0 ? 'low' : 'high'}</small>`); warn = true; }
+  else if (m.verdict === 'string') { txt = L(`${name(m.string)} erkannt. <small>Versuch die ${name(m.e.string)}.</small>`, `Heard the ${name(m.string)}. <small>Try the ${name(m.e.string)}.</small>`); warn = true; }
   else {
     // Not what the chart wants: say where on the fretboard that note lives, preferring a string of the current chord.
     const here = chordMidis(S.chordKey).find(n => n.midi === h.midi);
     let s = here ? here.string : -1, fret = 0;
     if (s < 0) for (let k = 5; k >= 0; k--) { const f = h.midi - TUNING[k] - CAPO; if (f >= 0 && f <= 4) { s = k; fret = f; break; } }
-    txt = s < 0 ? `Ton ${NOTE_DE[h.midi % 12]}` : here ? name(s) : `${name(s)}, ${fret ? fret + '. Bund' : 'leer'}`;
-    txt += ' erkannt.'; if (m.e) { txt += ` <small>Versuch die ${name(m.e.string)}.</small>`; warn = true; }
+    txt = s < 0 ? L(`Ton ${NOTE_DE[h.midi % 12]}`, `the note ${NOTE_DE[h.midi % 12]}`) : here ? L(name(s), 'the ' + name(s)) : L(`${name(s)}, ${fret ? fret + '. Bund' : 'leer'}`, `the ${name(s)}, ${fret ? ORD[fret] + ' fret' : 'open'}`);
+    txt = L(txt + ' erkannt.', 'Heard ' + txt + '.'); if (m.e) { txt += L(` <small>Versuch die ${name(m.e.string)}.</small>`, ` <small>Try the ${name(m.e.string)}.</small>`); warn = true; }
     // Three notes in a row exactly a capo too low: the capo is probably missing.
-    if (m.e && h.midi === m.e.midi - CAPO) { if (++S.capoLow === 3) toast('Das klingt drei Halbtöne zu tief. Sitzt der Kapo im 3. Bund?', 6000); } else if (m.e) S.capoLow = 0;
+    if (m.e && h.midi === m.e.midi - CAPO) { if (++S.capoLow === 3) toast(L('Das klingt drei Halbtöne zu tief. Sitzt der Kapo im 3. Bund?', 'That sounds three semitones too low. Is the capo on the 3rd fret?'), 6000); } else if (m.e) S.capoLow = 0;
   }
   el.innerHTML = txt; el.classList.toggle('warn', warn);
 }
@@ -1309,13 +1404,13 @@ $('#clickTog').addEventListener('click', () => { store.click = !store.click; sav
 async function setMode(m) {
   if (S.run) return;
   if (m === 'mic' && !A.mic) {
-    $('#act').innerHTML = '<p class="ready">Mikrofon erlauben …</p><p class="fine">Dein Browser fragt jetzt nach dem Zugriff. Der Ton bleibt in deinem Gerät.</p>';
-    try { await micStart(); if (store.click) { store.click = false; toast('Mikrofon an. Das Metronom ist aus, damit das Mikro nur die Gitarre hört.', 4500); } }
-    catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Kein Zugriff auf das Mikrofon. Du kannst mit Tasten üben.' : 'Mikrofon nicht verfügbar. Du kannst mit Tasten üben.', 5000); m = 'keys'; }
+    $('#act').innerHTML = L('<p class="ready">Mikrofon erlauben …</p><p class="fine">Dein Browser fragt jetzt nach dem Zugriff. Der Ton bleibt in deinem Gerät.</p>', '<p class="ready">Allow the microphone …</p><p class="fine">Your browser is now asking for access. The sound stays on your device.</p>');
+    try { await micStart(); if (store.click) { store.click = false; toast(L('Mikrofon an. Das Metronom ist aus, damit das Mikro nur die Gitarre hört.', 'Microphone on. The metronome is off so the mic hears only the guitar.'), 4500); } }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? L('Kein Zugriff auf das Mikrofon. Du kannst mit Tasten üben.', `No access to the microphone. You can use ${coarse ? 'touch' : 'the keys'} instead.`) : L('Mikrofon nicht verfügbar. Du kannst mit Tasten üben.', `Microphone not available. You can use ${coarse ? 'touch' : 'the keys'} instead.`), 5000); m = 'keys'; }
   }
   if (m === 'keys') micStop();
   S.mode = store.mode = m; store.asked = 1; save();
-  $('#micSay').textContent = 'Mikrofon an · spiel einen Ton'; $('#micSay').classList.remove('warn');
+  $('#micSay').textContent = L('Mikrofon an · spiel einen Ton', 'Microphone on · play a note'); $('#micSay').classList.remove('warn');
   renderPads(); renderTab(); renderTask(); renderAct(); markNext(); micCandidates();
 }
 $('#modes').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && (b.dataset.mode !== S.mode || !store.asked)) setMode(b.dataset.mode); });
@@ -1336,9 +1431,14 @@ $('#menuBtn').addEventListener('click', () => menu($('#menu').hidden));
 addEventListener('pointerdown', ev => { if (!$('#menu').hidden && !ev.target.closest('#menu,#menuBtn')) menu(false); });
 $('#resetRow').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.id === 'resetBtn') { $('#resetRow').innerHTML = 'Wirklich alles löschen? <button id="resetYes">Ja</button><button id="resetNo">Nein</button>'; return; }
-  if (b.id === 'resetYes') { store.done = {}; store.best = {}; store.at = 0; save(); S.glow = 0; arm(0, 0); toast('Fortschritt zurückgesetzt. Es ist wieder 04:40.'); }
-  $('#resetRow').innerHTML = '<button id="resetBtn">Fortschritt zurücksetzen</button>'; menu(false);
+  if (b.id === 'resetBtn') { $('#resetRow').innerHTML = L('Wirklich alles löschen? <button id="resetYes">Ja</button><button id="resetNo">Nein</button>', 'Really delete everything? <button id="resetYes">Yes</button><button id="resetNo">No</button>'); return; }
+  if (b.id === 'resetYes') { store.done = {}; store.best = {}; store.at = 0; save(); S.glow = 0; arm(0, 0); toast(L('Fortschritt zurückgesetzt. Es ist wieder 04:40.', 'Progress reset. It is 04:40 again.')); }
+  $('#resetRow').innerHTML = `<button id="resetBtn">${L('Fortschritt zurücksetzen', 'Reset progress')}</button>`; menu(false);
+});
+// Language switch: reloads the page in the other language (progress lives in localStorage). Locked while something plays.
+$('#lang').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || S.run || b.dataset.lang === LANG) return;
+  const u = new URL(location.href); u.searchParams.set('lang', b.dataset.lang); location.replace(u);
 });
 // A clicked button gives the focus back, so that Enter and the space bar keep meaning "start" and "thumb".
 addEventListener('click', ev => { const b = ev.detail > 0 && ev.target.closest && ev.target.closest('button'); if (b) b.blur(); });
